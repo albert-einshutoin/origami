@@ -10,7 +10,7 @@ So load time and the kernel's peak-memory counters belong to that row only.
 Workers run with `HF_HUB_OFFLINE=1`.
 
 ## Timing
-* **Load time** (`load_s`): `AutoTokenizer.from_pretrained` + `AutoModelForCausalLM.from_pretrained(dtype=…)` + `.to(device)` + device sync, `time.perf_counter`. Warm OS file cache (the weights were read before); cold-cache load is not measured.
+* **Load time** (`load_s`): `AutoTokenizer.from_pretrained` + `AutoModelForCausalLM.from_pretrained(dtype=…)` + `.to(device)` + device sync, `time.perf_counter`. Warm OS file cache (the weights were read before); cold-cache load is not measured. `load_s` varied 0.5–9 s between runs on a shared machine (experiment-log H5), so treat it as indicative only.
 * **Prompt**: first N tokens of `evals/prompts/perf_text_ja.txt` (self-written, 649 tokens), raw ids, no chat template. N ∈ {128, 512}.
 * **Output**: exactly 128 tokens (`min_new_tokens = max_new_tokens = 128`, greedy).
 * **TTFT**: from just before `generate()` to the moment HF hands the first generated token to the streamer. HF moves each token to the CPU before `streamer.put`, so this includes a device sync.
