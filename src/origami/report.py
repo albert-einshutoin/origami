@@ -128,6 +128,11 @@ def _perf_section(r: dict) -> list[str]:
                 f"| {row['device']} | {row['dtype']} | {c['prompt_tokens']} | {c['output_tokens']} | "
                 f"{row['load_s']:.2f} | {_stat(c['ttft_s'])} | {_stat(c['decode_tok_s'], 1)} | {_stat(c['e2e_s'], 2)} |"
             )
+    lines += ["", "System load average (1/5/15 min) at row start → after perf; this is a shared machine and "
+              "competing load widens the spread:", ""]
+    for row in r["rows"]:
+        fmt = lambda t: "/".join(f"{x:.1f}" for x in t)
+        lines.append(f"* {row['device']}/{row['dtype']}: {fmt(row['load_avg_start'])} → {fmt(row['load_avg_after_perf'])}")
     lines += [
         "", "## Memory (MiB)", "",
         "RSS = resident set size (psutil). Footprint = macOS phys_footprint (libproc), which also counts "

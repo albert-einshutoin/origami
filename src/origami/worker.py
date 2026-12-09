@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from origami import memory
@@ -18,6 +19,7 @@ from origami.perf import bench_case
 
 def run_row(device: str, dtype: str, profile: dict) -> tuple[dict, list[dict]]:
     seed_all(profile["seed"])
+    load_avg_start = os.getloadavg()
     before = memory.MemorySnapshot.now()
     loaded = load(device, dtype)
     after = memory.MemorySnapshot.now()
@@ -36,6 +38,9 @@ def run_row(device: str, dtype: str, profile: dict) -> tuple[dict, list[dict]]:
         # Kernel-tracked peaks over load + perf (read before eval starts).
         "peak_footprint_bytes": memory.lifetime_peak_footprint_bytes(),
         "peak_rss_bytes": memory.max_rss_bytes(),
+        # Other processes share this machine; 1/5/15-min load averages give context for spread.
+        "load_avg_start": load_avg_start,
+        "load_avg_after_perf": os.getloadavg(),
     }
     seed_all(profile["seed"])
     summary, records = runner.run(loaded, limit=profile["eval_limit"] or None)
