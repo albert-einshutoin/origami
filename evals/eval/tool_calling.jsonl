@@ -1,0 +1,28 @@
+{"id": "tool-001", "tools": ["get_weather", "set_alarm"], "user": "大阪の天気を教えて。", "expected": {"name": "get_weather", "arguments": {"city": "大阪"}}}
+{"id": "tool-002", "tools": ["get_weather", "set_timer"], "user": "明日の札幌の天気はどう？", "expected": {"name": "get_weather", "arguments": {"city": "札幌", "date": {"$any": ["tomorrow", "2026-04-02"]}}}}
+{"id": "tool-003", "tools": ["set_alarm", "set_timer"], "user": "朝7時にアラームをかけて。", "expected": {"name": "set_alarm", "arguments": {"time": {"$any": ["07:00", "7:00"]}}}}
+{"id": "tool-004", "tools": ["set_alarm", "send_message"], "user": "6時半に「ゴミ出し」という名前でアラームを設定して。", "expected": {"name": "set_alarm", "arguments": {"time": "06:30", "label": "ゴミ出し"}}}
+{"id": "tool-005", "tools": ["set_timer", "set_alarm"], "user": "3分のタイマーをお願い。", "expected": {"name": "set_timer", "arguments": {"minutes": 3}}}
+{"id": "tool-006", "tools": ["set_timer", "search_recipes"], "user": "カップ麺を作るので5分計って。", "expected": {"name": "set_timer", "arguments": {"minutes": 5}}}
+{"id": "tool-007", "tools": ["send_message", "add_calendar_event"], "user": "田中さんに「少し遅れます」と送って。", "expected": {"name": "send_message", "arguments": {"to": {"$any": ["田中", "田中さん"]}, "body": {"$contains": "遅れ"}}}}
+{"id": "tool-008", "tools": ["send_message", "play_music"], "user": "母に「今夜は外で食べます」とメッセージして。", "expected": {"name": "send_message", "arguments": {"to": {"$any": ["母", "お母さん"]}, "body": {"$contains": "外で食べ"}}}}
+{"id": "tool-009", "tools": ["add_calendar_event", "set_alarm"], "user": "4月10日の14時に歯医者の予定を入れて。", "expected": {"name": "add_calendar_event", "arguments": {"title": {"$contains": "歯医者"}, "date": "2026-04-10", "time": "14:00"}}}
+{"id": "tool-010", "tools": ["add_calendar_event", "send_message"], "user": "来週の月曜日に会議の予定を追加して。", "expected": {"name": "add_calendar_event", "arguments": {"title": {"$contains": "会議"}, "date": "2026-04-06"}}}
+{"id": "tool-011", "tools": ["convert_currency", "get_weather"], "user": "100ドルは日本円でいくら？", "expected": {"name": "convert_currency", "arguments": {"amount": 100, "from_currency": "USD", "to_currency": "JPY"}}}
+{"id": "tool-012", "tools": ["convert_currency", "set_timer"], "user": "50ユーロを円に換算して。", "expected": {"name": "convert_currency", "arguments": {"amount": 50, "from_currency": "EUR", "to_currency": "JPY"}}}
+{"id": "tool-013", "tools": ["convert_currency", "search_recipes"], "user": "3000円をアメリカドルにするといくら？", "expected": {"name": "convert_currency", "arguments": {"amount": 3000, "from_currency": "JPY", "to_currency": "USD"}}}
+{"id": "tool-014", "tools": ["search_recipes", "play_music"], "user": "鶏肉を使ったレシピを探して。", "expected": {"name": "search_recipes", "arguments": {"ingredient": {"$any": ["鶏肉", "鶏", "とり肉"]}}}}
+{"id": "tool-015", "tools": ["search_recipes", "get_weather"], "user": "冷蔵庫に豆腐があるんだけど、何か作れる料理を調べて。", "expected": {"name": "search_recipes", "arguments": {"ingredient": "豆腐"}}}
+{"id": "tool-016", "tools": ["play_music", "control_light"], "user": "ジャズを流して。", "expected": {"name": "play_music", "arguments": {"genre": {"$any": ["ジャズ", "jazz"]}}}}
+{"id": "tool-017", "tools": ["control_light", "play_music"], "user": "リビングの電気をつけて。", "expected": {"name": "control_light", "arguments": {"room": "リビング", "power": "on"}}}
+{"id": "tool-018", "tools": ["control_light", "set_alarm"], "user": "寝室の照明を消して。", "expected": {"name": "control_light", "arguments": {"room": "寝室", "power": "off"}}}
+{"id": "tool-019", "tools": ["get_weather", "convert_currency"], "user": "那覇の明後日の天気を調べて。", "expected": {"name": "get_weather", "arguments": {"city": "那覇", "date": "2026-04-03"}}}
+{"id": "tool-020", "tools": ["set_alarm", "set_timer"], "user": "22時にアラームをセットして。名前は「就寝」で。", "expected": {"name": "set_alarm", "arguments": {"time": "22:00", "label": "就寝"}}}
+{"id": "tool-021", "tools": ["set_timer", "set_alarm"], "user": "10分のタイマーをかけて。", "expected": {"name": "set_timer", "arguments": {"minutes": 10}}}
+{"id": "tool-022", "tools": ["get_weather", "control_light", "set_timer"], "user": "福岡は今日、雨が降りそう？", "expected": {"name": "get_weather", "arguments": {"city": "福岡"}}}
+{"id": "tool-023", "tools": ["send_message", "get_weather"], "user": "鈴木さんに「明日の会議は10時からです」と伝えて。", "expected": {"name": "send_message", "arguments": {"to": {"$any": ["鈴木", "鈴木さん"]}, "body": {"$contains": "10時"}}}}
+{"id": "tool-024", "tools": ["control_light", "set_timer"], "user": "キッチンのライトをオフにして。", "expected": {"name": "control_light", "arguments": {"room": {"$any": ["キッチン", "台所"]}, "power": "off"}}}
+{"id": "tool-025", "tools": ["get_weather", "set_alarm"], "user": "こんにちは、元気？", "expected": null}
+{"id": "tool-026", "tools": ["get_weather", "convert_currency"], "user": "日本で一番高い山は何？", "expected": null}
+{"id": "tool-027", "tools": ["set_timer", "send_message"], "user": "ありがとう、助かったよ。", "expected": null}
+{"id": "tool-028", "tools": ["play_music", "search_recipes"], "user": "春をテーマにした俳句を一つ作って。", "expected": null}

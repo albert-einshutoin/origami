@@ -1,0 +1,15 @@
+{"id": "cal-ext-001", "schema": {"name": "氏名", "age": "年齢（整数）", "job": "職業"}, "text": "私は高橋大輔、35歳です。地元の小学校で教師をしています。", "reference": {"name": "高橋大輔", "age": 35, "job": "教師"}}
+{"id": "cal-ext-002", "schema": {"event": "イベント名", "date": "開催日（YYYY-MM-DD）", "fee": "参加費（円、整数）"}, "text": "2026年10月4日に、ひまわり公園で秋のフリーマーケットを開きます。参加費は500円です。", "reference": {"event": "秋のフリーマーケット", "date": "2026-10-04", "fee": 500}}
+{"id": "cal-ext-003", "schema": {"store": "店名", "item": "購入品", "price": "価格（円、整数）"}, "text": "駅前のことり書店で、料理の本を1冊1980円で買った。", "reference": {"store": "ことり書店", "item": "料理の本", "price": 1980}}
+{"id": "cal-ext-004", "schema": {"city": "都市名", "weather": "天気", "low": "最低気温（整数、℃）"}, "text": "週末の金沢は曇りのち雨。最低気温は4度まで下がる見込みです。", "reference": {"city": "金沢", "weather": "曇りのち雨", "low": 4}}
+{"id": "cal-ext-005", "schema": {"name": "氏名", "department": "部署", "start_date": "入社日（YYYY-MM-DD）"}, "text": "2026年4月1日付で、営業部に新しく岡田奈々さんが入社しました。", "reference": {"name": "岡田奈々", "department": "営業部", "start_date": "2026-04-01"}}
+{"id": "cal-ext-006", "schema": {"restaurant": "店名", "people": "人数（整数）", "time": "予約時刻（HH:MM）"}, "text": "ご予約を承りました。イタリア料理ルーチェ、19時30分から3名様でお待ちしております。", "reference": {"restaurant": "イタリア料理ルーチェ", "people": 3, "time": "19:30"}}
+{"id": "cal-ext-007", "schema": {"title": "映画のタイトル", "director": "監督", "minutes": "上映時間（分、整数）"}, "text": "映画『星降る港町』は、監督を西村葵が務めた作品で、上映時間は118分です。", "reference": {"title": "星降る港町", "director": "西村葵", "minutes": 118}}
+{"id": "cal-ext-008", "schema": {"item": "商品", "reason": "返品理由", "order_id": "注文番号（文字列）"}, "text": "注文番号A-20931の電気ケトルについて、届いた時点で電源が入らなかったため返品をお願いします。", "reference": {"item": "電気ケトル", "reason": "電源が入らなかった", "order_id": "A-20931"}}
+{"id": "cal-ext-009", "schema": {"pet_name": "ペットの名前", "animal": "動物の種類", "color": "毛の色"}, "text": "迷子の犬を探しています。名前はポチ、茶色い毛の柴犬です。", "reference": {"pet_name": "ポチ", "animal": "犬", "color": "茶色"}}
+{"id": "cal-ext-010", "schema": {"school": "学校名", "grade": "学年（整数）", "club": "部活動"}, "text": "娘は青葉中学校の2年生で、吹奏楽部に入っています。", "reference": {"school": "青葉中学校", "grade": 2, "club": "吹奏楽部"}}
+{"id": "cal-ext-011", "schema": {"bus": "路線名", "stop": "降りる停留所", "minutes": "所要時間（分、整数）"}, "text": "駅から市民病院へは、緑ヶ丘線のバスに乗って「病院前」で降りてください。約15分です。", "reference": {"bus": "緑ヶ丘線", "stop": "病院前", "minutes": 15}}
+{"id": "cal-ext-012", "schema": {"name": "氏名", "favorite_food": "好きな食べ物", "birthday": "誕生日（MM-DD）"}, "text": "木村ゆいです。誕生日は7月21日で、好きな食べ物はオムライスです。", "reference": {"name": "木村ゆい", "favorite_food": "オムライス", "birthday": "07-21"}}
+{"id": "cal-ext-013", "schema": {"service": "サービス名", "monthly_fee": "月額料金（円、整数）", "trial_days": "無料期間（日数、整数）"}, "text": "動画配信サービス「みらいシアター」は月額990円で、最初の14日間は無料で使えます。", "reference": {"service": "みらいシアター", "monthly_fee": 990, "trial_days": 14}}
+{"id": "cal-ext-014", "schema": {"place": "場所", "problem": "不具合の内容", "reported_by": "報告者"}, "text": "三階の女子トイレの水が止まらないと、清掃担当の松田さんから連絡がありました。", "reference": {"place": "三階の女子トイレ", "problem": "水が止まらない", "reported_by": "松田"}}
+{"id": "cal-ext-015", "schema": {"exam": "試験名", "date": "試験日（YYYY-MM-DD）", "venue": "会場"}, "text": "漢字検定2級の試験は、2026年6月14日に県立文化会館で行われます。", "reference": {"exam": "漢字検定2級", "date": "2026-06-14", "venue": "県立文化会館"}}

@@ -1,0 +1,25 @@
+[project]
+name = "origami"
+version = "0.0.1"
+description = "ORIGAMI research foundation (Phase 0): reproducible Qwen3-0.6B baseline, eval set, FFN activation capture."
+requires-python = "==3.12.*"
+dependencies = [
+    "huggingface-hub>=2.6.0",
+    "numpy>=2.5.5",
+    "psutil>=7.2.2",
+    "safetensors>=0.8.0",
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
+]
+
+[project.scripts]
+origami-baseline = "origami.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

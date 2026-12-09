@@ -1,0 +1,39 @@
+# Phase 0 measurement methodology
+
+Everything here is implemented in `src/origami/` and parameterized by
+`experiments/baseline.toml`. `uv run origami-baseline` runs it end to end.
+
+## Process isolation
+Each row (device, dtype) runs in a **fresh Python process** (`origami.worker`):
+load → perf cases → eval. Activation capture runs in another fresh process.
+So load time and the kernel's peak-memory counters belong to that row only.
+Workers run with `HF_HUB_OFFLINE=1`.
+
+## Timing
+* **Load time** (`load_s`): `AutoTokenizer.from_pretrained` + `AutoModelForCausalLM.from_pretrained(dtype=…)` + `.to(device)` + device sync, `time.perf_counter`. Warm OS file cache (the weights were read before); cold-cache load is not measured.
+* **Prompt**: first N tokens of `evals/prompts/perf_text_ja.txt` (self-written, 649 tokens), raw ids, no chat template. N ∈ {128, 512}.
+* **Output**: exactly 128 tokens (`min_new_tokens = max_new_tokens = 128`, greedy).
+* **TTFT**: from just before `generate()` to the moment HF hands the first generated token to the streamer. HF moves each token to the CPU before `streamer.put`, so this includes a device sync.
+* **Decode tok/s**: `(128 − 1) / (t_last_token − t_first_token)`.
+* **End-to-end**: `generate()` call including the final device sync.
+* **Repeats**: 2 warmup runs (discarded; they also absorb MPS kernel compilation), then 5 measured runs. Reported as median [min–max]; stdev is in `baseline.json`.
+
+## Memory
+Measured on the worker process only (`src/origami/memory.py`):
+* **RSS** (psutil): resident pages. Includes clean file-backed pages of the mmap'd safetensors file; on MPS it does **not** reliably include Metal buffers.
+* **phys_footprint** (`proc_pid_rusage(RUSAGE_INFO_V4)`): the kernel's per-process accounting (Activity Monitor's "Memory"). Includes dirty anonymous memory and GPU/IOKit allocations; excludes clean file-backed pages.
+* "after load": snapshot right after loading. "during gen (sampled)": max of a 10 ms poller over the measured runs. "(process)": kernel-tracked peaks over load + perf (`ri_lifetime_max_phys_footprint`, `getrusage ru_maxrss`), read before eval starts.
+
+How to read them:
+* cpu/fp32: weights are converted bf16→fp32 at load, so they are anonymous memory: RSS ≈ footprint ≈ 2× the file. Peak RSS is higher because the mmap'd bf16 file is resident during conversion.
+* cpu/bf16: no conversion, so weights can stay as **mmap'd file pages**. They count in RSS (once touched) but not in footprint. **RSS during generation** is the fair "RAM used" number for this row.
+* mps/bf16: weights are copied into Metal buffers, which count in footprint but not RSS. **Footprint** is the fair number for this row.
+
+## Quality eval
+See `evals/README.md` for data and scoring rules. Batch 1, greedy, thinking off, one fixed prompt builder per category (`src/origami/evals/prompts.py`). Outputs are decoded with `skip_special_tokens=True` (`<tool_call>` tags are normal added tokens and stay in the text). Per-item outputs are saved, so rows can be diffed item by item.
+
+## Activation capture
+See `src/origami/capture.py` docstring. Calibration items (separate from the eval set) are rendered with the same builders plus their reference answer and run through one teacher-forced forward pass on cpu/fp32. Hooks are forward-pre-hooks on `model.model.layers[i].mlp.down_proj`, and they store its input. The values are cast to fp16 after an overflow check (counts of |x| > 65504 and non-finite values are recorded per layer). Storage is safetensors chunks plus `manifest.json`, which holds the model revision, data-file SHA-256s, seed, layers, tensor definition, token counts, devices, dtypes, library versions, git state and chunk hashes. Per-token metadata (`token_ids`, `item_index`, `category`, `position`, `is_assistant`) is stored alongside. The size cap stops before the first item that would exceed it (a deterministic prefix).
+
+## Determinism
+Seeds are fixed (`torch.manual_seed`, `torch.mps.manual_seed`) and decoding is greedy, so CPU runs are expected to repeat exactly. Small differences between cpu/bf16 and mps/bf16 are expected from different kernels and accumulation order. `torch.use_deterministic_algorithms` is not enabled because some MPS ops do not support it.

@@ -1,0 +1,49 @@
+# ORIGAMI
+
+> **Status: concept, not spec.** The vision below summarizes `docs/concept-v0.1.md`
+> (Concept v0.1, a proposal). Nothing in it is a committed design. This repository
+> currently contains **Phase 0 only**: a research foundation and a reproducible,
+> measured baseline. Phase 1 (FFN reduction) and Lean 4 formalization are not started.
+
+## ビジョン（概要・構想段階）
+
+ORIGAMI は、知能を表現するために必要な情報量・記憶容量・計算量を、数学・物理学・情報科学に
+基づいて最小化する研究プロジェクトの構想です。高価な GPU やクラウドに頼らず、小型で安価な
+機器でも実用的な AI を動かすことを目指します。「知能を大きくするのではなく、知能の密度を高くする」。
+最初の研究対象は Qwen3-0.6B で、最初の独自研究は流体力学の縮約モデル（POD/SVD/DEIM など）に
+着想を得た FFN 縮約の予定です（Phase 1、未着手）。詳細は `docs/concept-v0.1.md`（確定仕様ではありません）。
+
+## Vision (summary, concept stage)
+
+ORIGAMI is a proposed research project on minimizing the information, memory and
+compute needed to represent useful intelligence, so that capable AI runs on small,
+cheap, offline hardware. "Increase the density of intelligence, not its size."
+The first research target is Qwen3-0.6B; the first original study is planned to be
+FFN reduction inspired by reduced-order models from fluid dynamics (POD/SVD/DEIM),
+which is Phase 1 and not started. See `docs/concept-v0.1.md` (Japanese, not a spec).
+
+## Phase 0 contents
+
+| path | what |
+|---|---|
+| `src/origami/` | baseline harness: loading, perf, memory, eval runner + scoring, activation capture, report |
+| `experiments/baseline.toml` | the baseline definition (rows, lengths, repeats, capture settings), `full` and `quick` |
+| `evals/eval/` | self-written eval set: conversation (25), extraction (25), tool calling (28) |
+| `evals/calibration/` | separate self-written calibration set (15 per category) with reference answers |
+| `results/` | generated baseline: `baseline.md`, `baseline.json`, `baseline_perf.csv`, `baseline_eval.csv`, per-item outputs |
+| `docs/` | concept copy, methodology, decisions, experiment log (incl. failed hypotheses) |
+
+Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e47ca`
+(`src/origami/paths.py`). Python 3.12.13 (`.python-version`), dependencies locked in `uv.lock`.
+
+## Reproduce
+
+```sh
+uv sync                    # creates .venv from uv.lock
+uv run origami-baseline    # or: make baseline   (~30 min on Mac mini M4; downloads ~1.4 GiB once)
+uv run origami-baseline --quick   # or: make quick   (~2 min smoke test -> results/quick/)
+make test                  # scoring unit tests
+```
+
+The Hugging Face cache lives in `.cache/hf/` and activations in `artifacts/`
+(both gitignored; `make clean-cache clean-artifacts` removes them).

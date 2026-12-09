@@ -1,0 +1,15 @@
+{"id": "cal-tool-001", "tools": ["get_weather", "set_timer"], "user": "京都の天気を調べて。", "reference": {"name": "get_weather", "arguments": {"city": "京都"}}}
+{"id": "cal-tool-002", "tools": ["set_alarm", "play_music"], "user": "明日の朝5時45分に起こして。", "reference": {"name": "set_alarm", "arguments": {"time": "05:45"}}}
+{"id": "cal-tool-003", "tools": ["set_timer", "control_light"], "user": "パスタをゆでるから8分のタイマーをかけて。", "reference": {"name": "set_timer", "arguments": {"minutes": 8}}}
+{"id": "cal-tool-004", "tools": ["send_message", "get_weather"], "user": "佐藤さんに「資料を送りました」と連絡して。", "reference": {"name": "send_message", "arguments": {"to": "佐藤さん", "body": "資料を送りました"}}}
+{"id": "cal-tool-005", "tools": ["add_calendar_event", "set_alarm"], "user": "4月15日に美容院の予定を入れて。", "reference": {"name": "add_calendar_event", "arguments": {"title": "美容院", "date": "2026-04-15"}}}
+{"id": "cal-tool-006", "tools": ["convert_currency", "search_recipes"], "user": "200ポンドは円でいくら？", "reference": {"name": "convert_currency", "arguments": {"amount": 200, "from_currency": "GBP", "to_currency": "JPY"}}}
+{"id": "cal-tool-007", "tools": ["search_recipes", "set_timer"], "user": "じゃがいもで作れる料理を探して。", "reference": {"name": "search_recipes", "arguments": {"ingredient": "じゃがいも"}}}
+{"id": "cal-tool-008", "tools": ["play_music", "control_light"], "user": "クラシック音楽をかけて。", "reference": {"name": "play_music", "arguments": {"genre": "クラシック"}}}
+{"id": "cal-tool-009", "tools": ["control_light", "set_alarm"], "user": "玄関の電気をつけて。", "reference": {"name": "control_light", "arguments": {"room": "玄関", "power": "on"}}}
+{"id": "cal-tool-010", "tools": ["get_weather", "send_message"], "user": "明日の名古屋は晴れる？", "reference": {"name": "get_weather", "arguments": {"city": "名古屋", "date": "tomorrow"}}}
+{"id": "cal-tool-011", "tools": ["add_calendar_event", "send_message"], "user": "4月20日の18時から飲み会の予定を追加して。", "reference": {"name": "add_calendar_event", "arguments": {"title": "飲み会", "date": "2026-04-20", "time": "18:00"}}}
+{"id": "cal-tool-012", "tools": ["get_weather", "set_alarm"], "user": "おはよう！今日もよろしくね。", "reference": null, "reference_text": "おはようございます！今日もよろしくお願いします。何かお手伝いできることがあれば、気軽に声をかけてください。"}
+{"id": "cal-tool-013", "tools": ["convert_currency", "play_music"], "user": "日本の首都はどこ？", "reference": null, "reference_text": "日本の首都は東京です。"}
+{"id": "cal-tool-014", "tools": ["set_timer", "search_recipes"], "user": "短い詩を書いて。", "reference": null, "reference_text": "窓をあけると　風が来る\n名前を知らない　花の香り\nきょうも小さく　春が来る"}
+{"id": "cal-tool-015", "tools": ["control_light", "send_message"], "user": "子ども部屋の照明を消して。", "reference": {"name": "control_light", "arguments": {"room": "子ども部屋", "power": "off"}}}

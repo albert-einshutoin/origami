@@ -1,0 +1,48 @@
+# Phase 0 baseline definition. `uv run origami-baseline` uses [full];
+# `uv run origami-baseline --quick` uses [quick] (smoke test, results/quick/).
+#
+# Rows differ in exactly one variable from their neighbour:
+#   cpu/fp32 -> cpu/bf16   (dtype only)
+#   cpu/bf16 -> mps/bf16   (device only)
+
+[full]
+seed = 0
+rows = [
+  { device = "cpu", dtype = "fp32" },
+  { device = "cpu", dtype = "bf16" },
+  { device = "mps", dtype = "bf16" },
+]
+prompt_tokens = [128, 512]
+output_tokens = 128
+warmup = 2
+repeats = 5
+eval_limit = 0          # 0 = all items
+
+[full.capture]
+layers = "12:16"        # half-open range of 0-based decoder layers
+device = "cpu"
+dtype = "fp32"
+max_bytes = 2147483648  # 2 GiB cap on stored activations
+chunk_bytes = 268435456 # 256 MiB per safetensors chunk
+item_limit = 0          # 0 = all calibration items
+
+[quick]
+seed = 0
+rows = [
+  { device = "cpu", dtype = "fp32" },
+  { device = "cpu", dtype = "bf16" },
+  { device = "mps", dtype = "bf16" },
+]
+prompt_tokens = [32]
+output_tokens = 16
+warmup = 1
+repeats = 2
+eval_limit = 2
+
+[quick.capture]
+layers = "12:14"
+device = "cpu"
+dtype = "fp32"
+max_bytes = 67108864
+chunk_bytes = 16777216
+item_limit = 3

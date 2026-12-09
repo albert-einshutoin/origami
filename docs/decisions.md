@@ -1,0 +1,18 @@
+# Phase 0 decisions
+
+Each decision is fixed for all Phase 0 numbers. Changing one is a new experiment
+and must be logged in `experiment-log.md`.
+
+| # | decision | choice | why |
+|---|---|---|---|
+| D1 | model | `Qwen/Qwen3-0.6B` @ `c1899de289a04d12100db370d81485cdf75e47ca` | concept §7 initial target; exact commit so weights/tokenizer/chat template cannot drift |
+| D2 | runtime | transformers 5.27.0 + torch 2.15.0, `attn_implementation="sdpa"` | reuse existing tools (concept §10); sdpa is the library default, pinned explicitly |
+| D3 | rows / dtype policy | `cpu/fp32`, `cpu/bf16`, `mps/bf16` | fp32 on CPU is the full-precision reference. bf16 is the checkpoint's native dtype (no conversion) and works on both CPU and MPS. Adjacent rows differ in exactly one variable: fp32→bf16 (dtype), cpu→mps (device). fp16 on MPS was not added: it would be a dtype change and a lossy cast of bf16 weights |
+| D4 | thinking mode | **off** (`enable_thinking=False`) for eval, calibration and capture | target tasks (chat, extraction, tool calls) are latency-bound on small devices; thinking multiplies output tokens and makes fixed-budget scoring depend on think length. The template still emits an empty `<think></think>` block, which is part of every prompt |
+| D5 | decoding | greedy (`do_sample=False`), batch 1, seeds fixed (`seed=0`) | deterministic scoring; Qwen3's sampling defaults in generation_config are explicitly cleared |
+| D6 | perf input | raw token ids from a fixed self-written Japanese text, prompt 128 and 512 tokens, output forced to exactly 128 | identical input for every row; no chat-template or EOS variance in timing |
+| D7 | memory metric | report both RSS and macOS phys_footprint | RSS misses Metal buffers (MPS); footprint misses clean file-backed mmap pages (CPU bf16 weights). See methodology |
+| D8 | eval budget | max new tokens: conversation 512, extraction 192, tool calling 128 | at 256 every conversation answer in a smoke test was truncated (see experiment log H3) |
+| D9 | capture tensor | input of `mlp.down_proj` (= `silu(gate_proj(x)) * up_proj(x)`), layers 12–15, cpu/fp32 compute, fp16 storage, 2 GiB cap | this is the 3072-d FFN state that down_proj maps back; the snapshot matrix for POD/DEIM. Middle layers as a neutral default; configurable |
+| D10 | CPU threads | torch default (4 = performance cores), recorded, not overridden | avoid inventing a setting; record it |
+| D11 | tool-call date | tool prompts state "today is 2026-04-01 (Wed)" | relative dates ("明日", "来週の月曜") get one correct answer |
