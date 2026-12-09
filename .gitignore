@@ -1,0 +1,20 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local caches and large artifacts (never commit)
+.cache/
+artifacts/
+results/quick/
+*.safetensors
+
+# OS
+.DS_Store
+
+# eval_v2 is kept private (contamination); its items and per-item records stay local and are never committed
+evals/eval_v2/
+results/**/*own_records.jsonl
+results/**/e19_*_records.jsonl
