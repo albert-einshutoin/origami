@@ -6,8 +6,10 @@ up). ``python -m origami.quiet --out LOG --exclude PID`` runs as a separate
 process during a benchmark and appends one JSON line per sample: load average,
 total CPU %, and the busiest processes other than the benchmark's own.
 
-Never kills anything. System daemons (binaries under the OS paths below) are
-recorded but do not block a run: they are outside our control.
+Never kills anything. A process named like a known competitor (HEAVY_NAME) is
+heavy at >= 10 % wherever its binary lives, system paths included; the >= 50 %
+any-process rule skips binaries under the OS paths below (system daemons are
+recorded but do not block a run: they are outside our control).
 """
 
 from __future__ import annotations

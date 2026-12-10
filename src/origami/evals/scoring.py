@@ -104,8 +104,8 @@ def parse_tool_calls(output: str) -> list[dict] | None:
     """Parsed <tool_call> blocks, or None if the output is malformed.
 
     Malformed means: unbalanced or unclosed tool tags, a block that is not valid
-    JSON with a ``name``, or ``arguments`` that is not a JSON object (a missing
-    ``arguments`` key counts as ``{}``).
+    JSON with a ``name``, or ``arguments`` that is not a JSON object (a JSON
+    string such as ``"{}"`` is not one; a missing ``arguments`` key counts as ``{}``).
     """
     if not _tags_balanced(output):
         return None
@@ -118,11 +118,6 @@ def parse_tool_calls(output: str) -> list[dict] | None:
         if not isinstance(call, dict) or "name" not in call:
             return None
         args = call.get("arguments", {})
-        if isinstance(args, str):
-            try:
-                args = json.loads(args)
-            except json.JSONDecodeError:
-                return None
         if not isinstance(args, dict):
             return None
         calls.append({"name": call["name"], "arguments": args})

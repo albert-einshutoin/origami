@@ -1,6 +1,8 @@
 .PHONY: results baseline h2 rescore quick test capture clean-artifacts clean-cache
 
-results: h2 baseline  ## everything: controlled H2b run, then the full baseline that links it (~45 min)
+results:         ## everything: controlled H2b run, then the full baseline that links it (~45 min)
+	$(MAKE) h2
+	$(MAKE) baseline
 
 baseline:        ## full Phase 0 baseline -> results/baseline.{md,json} + CSVs
 	uv run origami-baseline

@@ -88,3 +88,11 @@ def test_non_object_arguments_never_match_expected_empty_arguments():
     ok = score_tool_call('<tool_call>{"name": "play_music", "arguments": {}}</tool_call>', {"name": "play_music", "arguments": {}})
     assert ok["exact"]
     assert score_tool_call('<tool_call>{"name": "play_music"}</tool_call>', {"name": "play_music", "arguments": {}})["exact"]
+
+
+def test_json_string_arguments_are_not_an_object():
+    # '"{}"' is a JSON string holding an object's text, not an object: malformed, fails every field.
+    for args in ('"{}"', '"{\\"genre\\": \\"jazz\\"}"'):
+        out = '<tool_call>{"name": "play_music", "arguments": ' + args + '}</tool_call>'
+        result = score_tool_call(out, {"name": "play_music", "arguments": {}})
+        assert not any(result[k] for k in ("parse_ok", "decision_ok", "name_ok", "exact")), args

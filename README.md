@@ -41,7 +41,7 @@ Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e4
 
 ```sh
 uv sync                    # creates .venv from uv.lock
-make results               # everything: `make h2` then `make baseline` (~45 min)
+make results               # everything: `make h2`, then `make baseline` (sequential, also under -j; ~45 min)
 make baseline              # full baseline -> results/baseline.{md,json} + CSVs (~21 min; downloads ~1.4 GiB once)
 make h2                    # controlled CPU fp32 vs bf16 -> results/h2_cpu_dtype/ (~25 min; waits up to 45 min for a quiet machine)
 make rescore               # re-score saved eval outputs with the current scorer, no model run -> results/rescore.md

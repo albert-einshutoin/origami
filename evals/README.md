@@ -46,7 +46,8 @@ The output is parsed as the first JSON object (code fences allowed). Reported: *
 * no-call items: no `<tool_call>` block and no stray tool tag.
 * malformed output fails every metric of the item (parse, decision, name, exact): tool tags that are
   unbalanced or unclosed (e.g. `<tool_call>` with no `</tool_call>`), a block that is not JSON with a
-  `name`, or `arguments` that is not a JSON object (`[]`, `null`, a number…). A missing `arguments` key
+  `name`, or `arguments` that is not a JSON object (`[]`, `null`, a number, a string, including a
+  JSON-encoded string such as `"{}"`…). A missing `arguments` key
   is read as `{}`. Strict since the Phase 0 re-score (`docs/experiment-log.md`, H7).
 
 Reported: **exact rate**, **name accuracy**, **decision accuracy** (right number of calls: 1 or 0), parse rate.
