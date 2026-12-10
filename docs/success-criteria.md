@@ -98,10 +98,12 @@ Each tier reports:
 
 Every research area (R01–R32) has exactly one state, with its reason, in
 [`research-backlog.md`](research-backlog.md#kill-tests-and-review-verdicts-r01r32):
-- **dropped:** proven wrong. Currently R04 (stochastic computing as a runtime speed-up) and the 30–35B MoE in
-  1–8 GB RAM target. The v0.5 "10.6×" framing is also retired: sizes are compared with plain 4-bit (≈ 1.32×).
+- **dropped:** proven wrong. Currently R04 (stochastic computing as a runtime speed-up) and one statement: the raw
+  30–35B MoE weights at 4-bit in 1–8 GB RAM (≈ 15 GB). The goal of 30–35B-class quality, compressed (MOE30), is
+  kill-test-first. The v0.5 "10.6×" framing is also retired: sizes are compared with plain 4-bit (≈ 1.32×).
 - **kill-test-first:** may not claim a gate result until its ≤ ½-day kill test passes.
 - **active:** R01 (next), R02 and R03 (Phase 1).
+- MOE30's kill test is a desk estimate against the Gate 2 tolerances and the RAM tiers in this file.
 
 States decide which areas get work. They do not change any gate or threshold above. A kill test's pass only earns an
 area experiment time; passing the gates is still required for any claim.

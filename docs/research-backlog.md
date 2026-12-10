@@ -8,8 +8,9 @@ Priorities follow v0.4 §11:
 - P2: Capability Recovery, OPD, Next-Token Diff, Cross-Compute Self-Distillation.
 - P3: Hardware-in-the-Loop, Learnable Architecture, Token-Level Speculation, state sharing.
 - P4: Adaptive Branching Looped Intelligence, Reasoning-Level Speculation, Patch Codec.
-- P5: Latent-Level Speculation, large MoE, integrated runtime. (The 30–35B MoE in 1–8 GB RAM target is dropped; see
-  [Dropped](#dropped-proven-wrong). Small-MoE expert caching stays under R09.)
+- P5: Latent-Level Speculation, large MoE, integrated runtime. ("Large MoE" means **30–35B-class quality,
+  compressed**: MOE30, kill-test-first. Only the raw 30–35B weights at 4-bit in 1–8 GB is dropped; see
+  [Dropped](#dropped-proven-wrong).)
 
 §11 names only some items. Priorities marked * are our own mapping by closest §11 item.
 
@@ -85,7 +86,7 @@ Gemini is gemini-4-neon. **Source** names the falsifying experiment in a review'
 - G = Gemini A1–A9.
 
 **State** (every area has exactly one, with a reason):
-- **dropped:** proven wrong by arithmetic or a published bound, and called wrong by at least two reviews. No work.
+- **dropped:** proven wrong by arithmetic or a published bound. No work.
   See [Dropped](#dropped-proven-wrong).
 - **kill-test-first:** not proven wrong. It gets no experiment time until its kill test passes. "After Rxx" means the
   kill test waits on that area's result.
@@ -101,12 +102,12 @@ original experiment as the next step. None of these checks has been run.
 | R01 | active: owner's next step after Phase 1 and E01-per-tier; its kill test runs first | P P P | Trim the vocabulary to tokens seen in a JA+EN corpus (32k and 48k), remap the embedding and the tied head, no training. | **Pass:** ≥ 18 % of params removed, Gate 2 met, token count on own-eval prompts up ≤ 5 %. **Fail:** otherwise. | G A4; F R01 |
 | R02 | active: Phase 1 activation-SVD/DEIM rows are being measured | D P D | Activation-whitened SVD of the FFN matrices in layers 12–15 at the rank that keeps 80 % of their bytes, then Q4_K_M, vs plain Q4_K_M at equal file bytes. | **Pass:** better PPL or own-eval mean than plain Q4 by > 2 SE at equal bytes. **Fail:** never better. | A ③; F A3 |
 | R03 | active: Phase 1 E02–E05 rows are being measured | P P D | Phase 1 E02–E05 (run), plus a random-selection + LS control at keep 0.5, plus reduction + Q4_K_M vs Q4_K_M at equal bytes. | **Pass:** some reduction + quant point beats plain quant by > 2 SE at equal bytes. DEIM survives only if DEIM + LS beats activation + LS by > 1.5 pts own-eval or > 5 % PPL at keep ≤ 0.5. **Fail:** otherwise; DEIM is dropped. | F A3, A4; A ①; G A1 |
-| R04 | **dropped:** proven wrong (1/√s error; Fable W, Gemini W). See Dropped | W D W | Sampled (Monte Carlo) GEMV vs exact GEMV on one 1024 × 3072 FFN matrix on the M4 CPU. | **Pass:** reaches Q4_K_M-level relative output error at < 50 % of exact-GEMV time. **Fail:** otherwise. | F R04; G R04 |
+| R04 | **dropped:** proven wrong (1/√s error; Fable W, Gemini W). See Dropped | W D W | None. Dropped as a runtime speed-up. Randomized SVD may stay as an **offline** analysis tool inside R02 / R28 (basis estimation), never on the inference path. | — | F R04; G R04; Drineas et al. 2006 |
 | R05 | kill-test-first: no review says W | P P D | Entropy-code (zstd -19) the Q4_K_M GGUF; measure size and the added cold-load time. | **Pass:** ≥ 10 % smaller with ≤ 1 s added load on M4, *and* cold start is a measured problem in E01-per-tier. **Fail:** otherwise. | F R05; G R05 |
 | R06 | kill-test-first: no review says W | D P P | Oracle router between two existing configs (original and keep-0.5 activation + LS) on the own eval: the upper bound of per-request routing. | **Pass:** the oracle saves ≥ 15 % time at equal own-eval pass rate. **Fail:** even the oracle saves less. | A R06; G R06 |
 | R07 | kill-test-first: no review says W | D D D | Time-split personal calibration: calibrate the LS map on one own-eval category, test on held-out items of it and on the others. | **Pass:** target set + > 5 pts while other sets and PPL meet Gate 2, and break-even is < 5,000 queries. **Fail:** otherwise. Prior evidence: LS on JA task text raised own-eval in 8/8 and worsened PPL in 6/8 baseline pairs. | F A6; G A5 |
 | R08 | kill-test-first: no review says W | P P P | Schema validator + constrained retry around the original model on the tool-calling eval. | **Pass:** tool exact match + ≥ 10 pts with ≤ 100 MB extra RAM. **Fail:** otherwise. | F R08; G R08 |
-| R09 | kill-test-first: no review says W | P P P | Record expert traces of a small MoE (OLMoE-1B-7B class) on the own eval; replay through an LRU cache holding 25 % of experts. | **Pass:** ≥ 90 % per-token hit rate. **Fail:** < 70 %. In between: measure p95 latency. A 30B MoE under a 4/6 GB cap with < 5 tok/s or TTFT > 5 s also fails. | F A7; G A9 |
+| R09 | kill-test-first: no review says W | P P P | Record expert traces of a small MoE (OLMoE-1B-7B class) on the own eval; replay through an LRU cache holding 25 % of experts. Its hit rates also feed MOE30's SSD-streaming route. | **Pass:** ≥ 90 % per-token hit rate. **Fail:** < 70 %. In between: measure p95 latency. | F A7; G A9 |
 | R10 | kill-test-first: no review says W | P P D | Time-box ½ day to prove, in Lean 4, one property the code relies on (ridge-LS map optimality or the DEIM-map identity). | **Pass:** the proof surfaces an assumption the numeric tests miss. **Fail:** nothing new, so park R10. | F R10; G R10 |
 | R11 | kill-test-first: no review says W | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. | **Pass:** recovers ≥ 50 % of the own-eval gap with PPL not worse. **Fail:** < 50 %, or 50M tokens would take > 1 week. | F A9; F R11 |
 | R12 | kill-test-first: no review says W | P P P | Measure decode time and peak memory for ≥ 3 candidates (Q4_K_M, Q3_K_M, keep-0.5 + Q4) at 2 thread counts on the M4, vs their bytes and FLOPs ranking. | **Pass:** measured ranking differs from the bytes/FLOPs ranking, so measurement changes a decision. **Fail:** same ranking. | A R12; F A1 |
@@ -122,24 +123,26 @@ original experiment as the next step. None of these checks has been run.
 | R22 | kill-test-first: no review says W | D D D | E19 decode penalties (repetition / no-repeat-n-gram) on the original model's conversation eval. | **Fail (R22 killed):** penalties remove ≥ 80 % of loops, so no weight patch is needed. **Pass:** otherwise; then rotation edit vs direct LoRA. | G A8; F R22 |
 | R23 | kill-test-first: no review says W; after R22 | D P D | Bytes of a rotation-edit diff vs a LoRA delta for the same behavior change. | **Pass:** < 50 % of LoRA bytes at equal effect. **Fail:** otherwise. | A R23; G R23 |
 | R24 | kill-test-first: no review says W | D P D | Same timing as R17, plus a draft-model run (llama.cpp speculative) on the M4 CPU. | **Pass:** ≥ 1.2× speed-up at ≤ 1.5× RAM. **Fail:** slower or > 1.5× RAM. | F A8; G A7 |
-| R25 | kill-test-first: only Gemini says W | D D W | Best-of-N (N = 4) parallel branches vs one branch at equal wall time on the CPU, own eval. | **Pass:** higher pass rate per second. **Fail:** otherwise. | A ⑥ |
-| R26 | kill-test-first: only Gemini says W | D P W | A confidence-based pruning rule on R25's branches: measure false-prune rate with CI. | **Pass:** false prune ≤ 5 % while cutting ≥ 30 % compute. **Fail:** otherwise. | A R26; G R26 |
-| R27 | kill-test-first: only Gemini says W | D D W | On one small ontology QA, compare box embeddings vs relation table + retrieval at equal total bytes, and check whether any LLM weights can be removed. | **Pass:** removes LLM bytes at equal QA accuracy. **Fail:** no LLM weights removable. | A ⑦; G R27 |
+| R25 | kill-test-first: only Gemini says W | D D W | Desk check of Gemini's objection (per-branch depth / width / dimension breaks SIMD batching across branches and the shared prefix KV cache). For each of the 9 axes, decide on paper whether varying it per branch (i) changes the prompt-prefix KV (Qwen3-0.6B: 28 layers × 2 × 8 KV heads × 128 × 2 B = 112 KiB per token) or (ii) changes the matmul shapes, so branches can no longer share one batched GEMM. | **Objection holds → drop R25:** every axis changes the prefix KV or the matmul shape. **Refuted → keep:** ≥ 2 axes keep both shared; R25 narrows to them and the next step is best-of-N (N = 4) vs one branch at equal wall time on the own eval. | G R25; A ⑥ |
+| R26 | kill-test-first: only Gemini says W | D P W | Desk check of Gemini's objection (branch-and-bound needs an admissible upper bound; none exists for language generation). Per own-eval category, write the best bound on a partial output's final score that never underestimates it. Then count, on existing E00 outputs, how many failing generations that bound would prune before the end. | **Objection holds → drop R26:** no admissible bound exists, or the only one is a schema / grammar check, which is R08's constrained decoding. **Refuted → keep:** a non-schema admissible bound prunes ≥ 30 % of failing generations early; next step is R26's false-prune test on R25's branches. | G R26; A R26 |
+| R27 | kill-test-first: only Gemini says W | D D W | Desk check of Gemini's objection (box / hyperbolic embeddings represent explicit KGs and ontologies, not weights; LLM concept studies use SAEs, which *expand* dimension). Literature search, ≤ ½ day: any published method that stores transformer weights or activations as box / hyperbolic regions and reports fewer weight bytes at measured LM quality. | **Objection holds → drop R27 (and R32):** no such method. **Refuted → keep:** ≥ 1 such result; next step is box embeddings vs relation table + retrieval at equal bytes on one ontology QA. | G R27; A ⑦ |
 | R28 | kill-test-first: no review says W | D P D | One embedding and one FFN matrix at 3.0 bpw: local basis + coordinates + residual vs Q3_K and k-means AQ, real bytes including indices. | **Pass:** lower output error than both at equal bytes. **Fail:** otherwise. | F A5; A ④; G A3 |
-| R29 | kill-test-first: only Gemini says W | D D W | Write a testable definition: what a primitive is, how reconstruction is scored, and which model bytes it removes. | **Pass:** a definition exists that maps to removable bytes. **Fail:** none within ½ day, so drop R29. | F R29; A R29 |
-| R30 | kill-test-first: only Gemini says W; after R28 | D D W | R28's test, since R30 is R05 + R28 as a container. | **Pass/fail:** as R28. | F R30 |
+| R29 | kill-test-first: only Gemini says W | D D W | Desk check of Gemini's objection (GOFAI-style concept algebra with no bridge to the weights). Literature search, ≤ ½ day: any published method where composing concept primitives reconstructs a transformer's weights or activations and removes weight bytes. SAE / dictionary methods count only if they shrink bytes. | **Objection holds → drop R29:** no such method. **Refuted → keep:** next step is a testable definition (what a primitive is, how reconstruction is scored, which bytes it removes). | G R29; F R29; A R29 |
+| R30 | kill-test-first: only Gemini says W; after R28 | D D W | Arithmetic check of Gemini's objection (pointer-chasing across 10 tables destroys sequential bandwidth; progressive levels need training at every truncation). For one 1024 × 3072 matrix at 3 bpw: count bytes read and dependent table lookups per GEMV for a 10-table layout, vs Q4_K_M's sequential block read. Use the M4's measured sequential bandwidth and its cache sizes (`sysctl hw`). The training half is checked by running R28 at two bit rates. | **Objection holds → drop R30:** the tables do not fit in cache, so the estimate is slower than Q4_K_M at equal bytes, or R28 needs separate training per level. **Refuted → keep:** tables fit in L2 and the estimate is ≤ Q4_K_M time. | G R30; F R30 |
 | R31 | kill-test-first: no review says W | D P D | Time A(Bx) + Rx vs Q4_K_M GEMV for one 1024 × 3072 matrix on the M4, at the rank that gives equal output error. | **Pass:** faster at equal error. **Fail:** otherwise (break-even needs r ≤ 216 in fp16). | A ④; G R31 |
-| R32 | kill-test-first: only Gemini says W; after R27 | D P W | None of its own; R32 verifies R27's regions. | **Pass/fail:** killed if R27 fails. | G R32 |
+| R32 | kill-test-first: only Gemini says W; after R27 | D P W | Desk check of Gemini's objection (proving ball containment is trivial and says nothing about the LLM). Write the property R32 would prove in Lean and check, on paper, whether it implies any bound on the model's outputs. | **Objection holds → drop R32:** the property implies nothing about outputs. Also dropped if R27 is dropped. **Refuted → keep:** an output-level implication exists. | G R32 |
+| MOE30 | kill-test-first: not proven wrong; only raw 4-bit 30–35B weights in 1–8 GB is impossible | — | Desk estimate from published expert pruning / merging and 2–3 bit MoE quantization results: smallest size per RAM tier at which a 30–35B MoE stays within the pass line. Routes: REAP-style pruning, ≈ 2-bit quant, SSD expert streaming, distillation. See [MOE30](#moe30-3035b-class-quality-compressed-kill-test-first). | **Pass:** ≥ 1 tier fits within the Gate 2 tolerances on published evidence. **Fail → drop MOE30:** no tier does. | owner 2026-12-11; A (15.25 GB) |
 
 ### Dropped (proven wrong)
 
 Dropped means: proven wrong by arithmetic or a published bound. Nothing else is dropped.
 
-1. **30–35B MoE in 1–8 GB RAM** (the "large MoE" part of P5). The weights alone do not fit:
+1. **The raw 30–35B weights at 4-bit in 1–8 GB RAM.** Only this single statement is dropped. The arithmetic:
    - 30.5B params × 4 bit ÷ 8 = **15.25 GB** at plain 4-bit (Astra). At Q4_K_M (≈ 4.85 bpw) it is ≈ 18.5 GB.
    - 35B × 4 bit ÷ 8 = 17.5 GB.
-   - Even at 2 bit, 30.5B is ≈ 7.6 GB, which fills the 8 GB tier before the KV cache, the runtime and the OS.
-   - Streaming experts from storage is a different claim; R09 tests it on a small MoE.
+   - Both exceed the 8 GB tier before the KV cache, the runtime and the OS.
+   - The owner's actual goal, **30–35B-class quality compressed to a much smaller size**, is *not* dropped. It is
+     MOE30 below, kill-test-first.
 2. **R04 Stochastic computing as a runtime speed-up.** Monte Carlo matrix multiplication with s samples has error
    ∝ 1/√s (Drineas, Kannan & Mahoney 2006, "Fast Monte Carlo Algorithms for Matrices I"). Halving the error needs
    4× the samples, so reaching quantization-level error costs about as much as the exact GEMV, and random sampling
@@ -153,6 +156,29 @@ Dropped means: proven wrong by arithmetic or a published bound. Nothing else is 
    - All three numbers are unmeasured: they assume a 5 % residual is enough.
    - The concept file `concept-update-v0.5.md` is kept byte-identical. This restatement replaces its framing everywhere
      else.
+
+### MOE30: 30–35B-class quality, compressed (kill-test-first)
+
+Owner's intent (2026-12-11 correction): a model with the quality of a 30–35B-class MoE, compressed to a much smaller
+size. It is not the raw 30–35B weights in 1–8 GB. "MOE30" is our label; v0.4 §11 lists it only as P5 "large MoE".
+
+- **State:** kill-test-first. Reason: not proven wrong. Only the raw 4-bit version is impossible (Dropped, item 1).
+- **Possible routes** (any mix):
+  - expert pruning or merging (REAP-style);
+  - about 2-bit quantization;
+  - streaming experts from SSD ("LLM in a flash" style; R09 measures cache hit rates on a small MoE);
+  - distillation into a smaller dense model.
+- **Kill test (desk estimate, ≤ ½ day; not run):** from published results on MoE expert pruning / merging and on
+  2–3 bit MoE quantization, estimate the smallest size at which a 30–35B MoE keeps quality within the pass line
+  (Gate 2 tolerances in `success-criteria.md`, as far as the published metrics allow). Do this for each RAM tier
+  (≤ 1 GB, 2 GB, 4–8 GB), counting weights plus KV cache plus runtime, and cite every source number.
+  - **Pass:** at least one tier has a published configuration (or a direct combination of two) that fits and stays
+    within the tolerances. MOE30 then gets experiment time, starting at that tier.
+  - **Fail → drop MOE30:** no tier fits within the tolerances on published evidence, with or without distillation.
+- **PA's rough arithmetic, unverified:**
+  - 30B weights at 2 bits ≈ 7.5 GB; with half the experts removed ≈ 4 GB.
+  - So the 8 GB tier looks possible, and the 1–2 GB tier looks unlikely without distillation.
+  - The kill test replaces these guesses with sourced numbers.
 
 ## Experiments
 
