@@ -69,7 +69,7 @@ def serve(loaded: Loaded, profile: dict) -> tuple[dict, list[dict]]:
         "load_avg_start": os.getloadavg(),
     }
     seed_all(profile["seed"])
-    summary, records = runner.run(loaded, limit=profile["eval_limit"] or None)
+    summary, records = runner.run(loaded, limit=profile["eval_limit"] or None, eval_set=profile.get("eval_set", "eval"))
     out["eval"] = summary
     return out, records
 

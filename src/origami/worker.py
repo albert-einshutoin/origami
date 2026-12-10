@@ -43,7 +43,7 @@ def run_row(device: str, dtype: str, profile: dict) -> tuple[dict, list[dict]]:
         "load_avg_after_perf": os.getloadavg(),
     }
     seed_all(profile["seed"])
-    summary, records = runner.run(loaded, limit=profile["eval_limit"] or None)
+    summary, records = runner.run(loaded, limit=profile["eval_limit"] or None, eval_set=profile.get("eval_set", "eval"))
     row["eval"] = summary
     return row, records
 

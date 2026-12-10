@@ -24,8 +24,8 @@ def render(tokenizer, messages: list[dict], tools: list[dict] | None, add_genera
     )
 
 
-def _generate(loaded: Loaded, category: str, item: dict) -> tuple[str, bool, int]:
-    messages, tools = prompts.build_messages(category, item)
+def _generate(loaded: Loaded, category: str, item: dict, eval_set: str) -> tuple[str, bool, int]:
+    messages, tools = prompts.build_messages(category, item, eval_set)
     enc = render(loaded.tokenizer, messages, tools, add_generation_prompt=True)
     ids = enc["input_ids"].to(loaded.device)
     with torch.inference_mode():
@@ -75,15 +75,15 @@ def aggregate(category: str, scores: list[dict]) -> dict:
     }
 
 
-def run(loaded: Loaded, limit: int | None = None) -> tuple[dict, list[dict]]:
-    """Returns (summary per category, per-item records)."""
+def run(loaded: Loaded, limit: int | None = None, eval_set: str = "eval") -> tuple[dict, list[dict]]:
+    """Returns (summary per category, per-item records). eval_set: "eval" (default) or "eval_v2"."""
     summary, records = {}, []
     for category in prompts.CATEGORIES:
-        items = prompts.load_split("eval", category)[:limit]
+        items = prompts.load_split(eval_set, category)[:limit]
         start = time.perf_counter()
         scores = []
         for item in items:
-            text, finished, n_tokens = _generate(loaded, category, item)
+            text, finished, n_tokens = _generate(loaded, category, item, eval_set)
             item_score = score(category, item, text, finished)
             scores.append(item_score)
             records.append({"id": item["id"], "category": category, "output": text,

@@ -7,6 +7,8 @@ All data in this directory was written for this project (no third-party datasets
 | `eval/conversation.jsonl` | 25 Japanese daily-conversation prompts with keyword groups |
 | `eval/extraction.jsonl` | 25 Japanese texts, a key schema, and expected field values |
 | `eval/tool_calling.jsonl` | 28 requests (24 should call exactly one tool, 4 should call none) |
+| `eval_v2/*.jsonl` | larger eval set, 200 + 200 + 200 items (see below) |
+| `tools_v2.json` | `tools.json` plus `navigate_to`, `make_call`, `set_thermostat`; used only with `eval_v2` |
 | `tools.json` | tool library (JSON schema) passed via Qwen3's chat template `tools=` |
 | `calibration/*.jsonl` | **separate** 15+15+15 items with reference answers, used only for activation capture |
 | `prompts/perf_text_ja.txt` | fixed text whose first N tokens are the perf-benchmark prompt |
@@ -51,3 +53,17 @@ The output is parsed as the first JSON object (code fences allowed). Reported: *
   is read as `{}`. Strict since the Phase 0 re-score (`docs/experiment-log.md`, H7).
 
 Reported: **exact rate**, **name accuracy**, **decision accuracy** (right number of calls: 1 or 0), parse rate.
+
+## eval_v2 (larger set)
+`eval_v2/` has the same schema and scoring rules as `eval/`, with 200 items per category
+(ids `conv2-*`, `ext2-*`, `tool2-*`): 200 conversation prompts, 200 extraction texts, and 200 tool-calling
+requests (170 call items, 30 no-call items) that use `tools_v2.json`.
+It adds harder cases: several fields, numbers and dates that need normalization (kanji numerals, 万円, wareki, 午後),
+distractor values, negation and cancellation, absent fields (null) and two-tool choices.
+No item duplicates or paraphrases `eval/` or `calibration/` (checked in `tests/test_eval_v2.py`).
+The v1 files are unchanged.
+
+* Standard error at p = 0.5 is sqrt(0.25 / 200) = 0.035, i.e. about 3.5 points per category (v1: about 9-10 points).
+* Not yet used for any Phase 1 verdict. First use: the E01-per-RAM-tier step.
+* Run it by passing `eval_set="eval_v2"` to `origami.evals.runner.run`, or `eval_set = "eval_v2"` in a profile
+  (read by `worker.py` and `ffn/row.py`). The default `"eval"` keeps the current behaviour and outputs.
