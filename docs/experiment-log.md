@@ -128,4 +128,30 @@ Hypotheses (verdicts come after the runs, each as supported / not supported / in
 
 Out of scope here: reduction plus quantization (E06), all-layer sensitivity, sequential recalibration, small devices.
 
+### Amendment (2026-12-11, before any Phase 1 verdict): success criteria and review findings
+
+**Quality rule.**
+- Whether a row *keeps quality* is now decided by Gate 2 of [`success-criteria.md`](success-criteria.md), committed in 956412b before any verdict was computed.
+- H13 stays as the descriptive collapse band ("where does it break") and keeps deciding the collapse point.
+- Reason (review finding, Fable): under H13, magnitude slice at keep 0.75 counted as "holds" while its own-eval conversation pass rate fell from 44 % to 8 %.
+- The verdicts of H10–H12 and H14–H15 are unchanged in wording. The report shows both the H13 band and Gate 2.
+
+**Review findings, and how they are handled:**
+- **Results not committed at af2f997.** The Phase 1 rows were run from af2f997, with `results/` excluded from the dirty check. They are committed together with the close-out.
+- **E04 changes two variables.** E04 changes the selection (activation → DEIM) and the map (slice → DEIM interpolation) at once, so E04 vs E02 cannot attribute the effect to either one. No new rows are run; the 2 × 2 minus one cell separates them:
+  - The **selection effect at a fixed map** is E05 vs E03-activation (both use LS).
+  - The **map effect at a fixed selection** is E04 vs E05 (DEIM selection) and E02 vs E03 (activation selection).
+  - Only the E04 vs E02 comparison, which is H10 itself, is confounded. H10's verdict is stated with that confound.
+  - DEIM selection with the plain slice map is the missing cell. It is not run, because H12 compares selections under LS.
+- **Peak memory includes the fp32 build.** Each serve process builds its variant from the fp32 checkpoint, and that lifetime peak (`peak_footprint_bytes`) includes the build.
+  - The report now shows both values: `peak w/ build` (that lifetime peak) and `peak serve` (the highest footprint sampled during the speed cases, which excludes the build).
+  - It also still shows `after build`.
+  - No row is re-run.
+- **Gram size.** D19 said 37 MB per layer. `calib.py` keeps two float64 3,072 × 3,072 Grams per layer, which is 144 MiB per layer and 576 MiB for 4 layers. D19 is corrected; the code is unchanged.
+- **Small eval.** Phase 1 is judged on the current eval:
+  - public n = 200 per task;
+  - own eval n = 25 / 25 / 28.
+  - Every Gate 2 difference carries a 95 % CI.
+  - The per-task 2-pt and mean 1-pt checks cannot be resolved at this n. The bigger own eval (`evals/eval_v2/`) applies from the E01-per-RAM-tier step onward.
+
 <!-- Phase 1 results go below, one entry per run, citing the E00 row they compare against. -->

@@ -181,3 +181,42 @@ def test_time_l_memory_lines_are_parsed():
               "                   0  average shared memory size\n"
               "           195051008  peak memory footprint\n")
     assert parse_time_l(stderr) == {"max_rss_bytes": 669204480, "peak_footprint_bytes": 195051008}
+
+
+# --- Gate 2 (docs/success-criteria.md) ---------------------------------------------
+
+def test_wilson_interval_matches_known_values():
+    lo, hi = report.wilson(0.44, 25)
+    assert lo == pytest.approx(0.2667, abs=1e-3) and hi == pytest.approx(0.6293, abs=1e-3)
+    assert report.wilson(0.0, 25)[0] == 0.0 and report.wilson(1.0, 25)[1] == 1.0
+    with pytest.raises(ValueError):
+        report.wilson(0.5, 0)
+
+
+def _g2row(ppl=20.0, acc=50.0, own=(0.44, 0.76, 0.61), n=200, drops=None):
+    drops = drops or {}
+    return {"ppl": ppl, "acc": {t: acc - drops.get(t, 0.0) for t in report.TASKS},
+            "acc_n": {t: n for t in report.TASKS},
+            "own": dict(zip(report.OWN, own)), "own_n": dict(zip(report.OWN, (25, 25, 28)))}
+
+
+def test_gate2_meets_when_every_check_passes():
+    g = report.gate2(_g2row(ppl=20.9), _g2row())
+    assert g["verdict"] == "meets" and g["failed"] == []
+    assert g["noise_limited"]  # at n = 200 every public check is within its CI
+
+
+@pytest.mark.parametrize(("row", "needle", "noise"), [
+    (_g2row(ppl=21.1), "PPL", False),                              # +5.5 % PPL: firm
+    (_g2row(own=(0.08, 0.76, 0.61)), "conversation_pass", False),  # the 44 % -> 8 % loophole
+    (_g2row(drops={"arc_easy": 4.5}), "arc_easy", True),           # within the +-9.7 pt CI
+    (_g2row(drops={t: 20.0 for t in report.TASKS}), "mean drop", False),
+])
+def test_gate2_fails_and_flags_noise(row, needle, noise):
+    g = report.gate2(row, _g2row())
+    assert g["verdict"] == "fails" and any(needle in f for f in g["failed"])
+    assert g["noise_limited"] is noise
+
+
+def test_gate2_needs_public_and_own_eval():
+    assert report.gate2({"ppl": 20.0}, _g2row()) is None
