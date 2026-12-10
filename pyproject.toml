@@ -14,6 +14,8 @@ dependencies = [
 
 [project.scripts]
 origami-baseline = "origami.cli:main"
+origami-h2 = "origami.dtype_bench:main"
+origami-rescore = "origami.evals.rescore:main"
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]

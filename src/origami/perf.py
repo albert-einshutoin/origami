@@ -54,7 +54,7 @@ class RunTiming:
     e2e_s: float
 
 
-def _one_run(loaded: Loaded, ids: torch.Tensor, output_tokens: int) -> RunTiming:
+def one_run(loaded: Loaded, ids: torch.Tensor, output_tokens: int) -> RunTiming:
     streamer = _TimingStreamer()
     attention = torch.ones_like(ids)
     sync(loaded.device)
@@ -94,9 +94,9 @@ def summarize(values: list[float]) -> dict[str, float]:
 def bench_case(loaded: Loaded, prompt_tokens: int, output_tokens: int, warmup: int, repeats: int) -> dict:
     ids = prompt_ids(loaded.tokenizer, prompt_tokens).to(loaded.device)
     for _ in range(warmup):
-        _one_run(loaded, ids, output_tokens)
+        one_run(loaded, ids, output_tokens)
     with PeakSampler() as sampler:
-        runs = [_one_run(loaded, ids, output_tokens) for _ in range(repeats)]
+        runs = [one_run(loaded, ids, output_tokens) for _ in range(repeats)]
         during = MemorySnapshot.now()
     return {
         "prompt_tokens": prompt_tokens,

@@ -42,7 +42,7 @@ def _generate(loaded: Loaded, category: str, item: dict) -> tuple[str, bool, int
     return loaded.tokenizer.decode(new, skip_special_tokens=True), finished, len(new)
 
 
-def _score(category: str, item: dict, text: str, finished: bool) -> dict:
+def score(category: str, item: dict, text: str, finished: bool) -> dict:
     if category == "conversation":
         return scoring.score_conversation(text, item["must_include_any"], finished)
     if category == "extraction":
@@ -84,9 +84,9 @@ def run(loaded: Loaded, limit: int | None = None) -> tuple[dict, list[dict]]:
         scores = []
         for item in items:
             text, finished, n_tokens = _generate(loaded, category, item)
-            score = _score(category, item, text, finished)
-            scores.append(score)
+            item_score = score(category, item, text, finished)
+            scores.append(item_score)
             records.append({"id": item["id"], "category": category, "output": text,
-                            "finished": finished, "new_tokens": n_tokens, "score": score})
+                            "finished": finished, "new_tokens": n_tokens, "score": item_score})
         summary[category] = {**aggregate(category, scores), "seconds": time.perf_counter() - start}
     return summary, records

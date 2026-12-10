@@ -1,0 +1,197 @@
+{
+  "cpu-bf16": {
+    "file": "results/eval_outputs/cpu-bf16.jsonl",
+    "n": 78,
+    "categories": {
+      "conversation": {
+        "old": {
+          "n": 25,
+          "pass_rate": 0.4,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 1.0,
+            "finished": 0.68,
+            "no_loop": 0.44,
+            "no_think_tag": 1.0,
+            "on_topic": 0.64
+          }
+        },
+        "new": {
+          "n": 25,
+          "pass_rate": 0.4,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 1.0,
+            "finished": 0.68,
+            "no_loop": 0.44,
+            "no_think_tag": 1.0,
+            "on_topic": 0.64
+          }
+        }
+      },
+      "extraction": {
+        "old": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        },
+        "new": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        }
+      },
+      "tool_calling": {
+        "old": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        },
+        "new": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        }
+      }
+    },
+    "changed": []
+  },
+  "cpu-fp32": {
+    "file": "results/eval_outputs/cpu-fp32.jsonl",
+    "n": 78,
+    "categories": {
+      "conversation": {
+        "old": {
+          "n": 25,
+          "pass_rate": 0.44,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.92,
+            "finished": 0.68,
+            "no_loop": 0.48,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          }
+        },
+        "new": {
+          "n": 25,
+          "pass_rate": 0.44,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.92,
+            "finished": 0.68,
+            "no_loop": 0.48,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          }
+        }
+      },
+      "extraction": {
+        "old": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        },
+        "new": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        }
+      },
+      "tool_calling": {
+        "old": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        },
+        "new": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        }
+      }
+    },
+    "changed": []
+  },
+  "mps-bf16": {
+    "file": "results/eval_outputs/mps-bf16.jsonl",
+    "n": 78,
+    "categories": {
+      "conversation": {
+        "old": {
+          "n": 25,
+          "pass_rate": 0.52,
+          "rubric_mean": 0.8266666666666667,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.96,
+            "finished": 0.76,
+            "no_loop": 0.56,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          }
+        },
+        "new": {
+          "n": 25,
+          "pass_rate": 0.52,
+          "rubric_mean": 0.8266666666666667,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.96,
+            "finished": 0.76,
+            "no_loop": 0.56,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          }
+        }
+      },
+      "extraction": {
+        "old": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        },
+        "new": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0
+        }
+      },
+      "tool_calling": {
+        "old": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        },
+        "new": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0
+        }
+      }
+    },
+    "changed": []
+  }
+}

@@ -18,6 +18,7 @@ import unicodedata
 _BRACKETS = "「」『』\"'“”‘’()（）【】[]"
 _THINK = re.compile(r"</?think>")
 _TOOL_CALL = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.S)
+_TOOL_TAG = re.compile(r"</?tool_call>")
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S)
 _KANA = re.compile(r"[぀-ヿ]")
 _LATIN = re.compile(r"[A-Za-z]")
@@ -93,8 +94,21 @@ def score_extraction(output: str, expected: dict) -> dict:
     }
 
 
+def _tags_balanced(output: str) -> bool:
+    """Tool tags strictly alternate open/close and every opened block is closed."""
+    tags = _TOOL_TAG.findall(output)
+    return len(tags) % 2 == 0 and all(tag == ("<tool_call>", "</tool_call>")[i % 2] for i, tag in enumerate(tags))
+
+
 def parse_tool_calls(output: str) -> list[dict] | None:
-    """Parsed <tool_call> blocks; None if any block is not valid JSON with a name."""
+    """Parsed <tool_call> blocks, or None if the output is malformed.
+
+    Malformed means: unbalanced or unclosed tool tags, a block that is not valid
+    JSON with a ``name``, or ``arguments`` that is not a JSON object (a missing
+    ``arguments`` key counts as ``{}``).
+    """
+    if not _tags_balanced(output):
+        return None
     calls = []
     for block in _TOOL_CALL.findall(output):
         try:
@@ -109,7 +123,9 @@ def parse_tool_calls(output: str) -> list[dict] | None:
                 args = json.loads(args)
             except json.JSONDecodeError:
                 return None
-        calls.append({"name": call["name"], "arguments": args if isinstance(args, dict) else {}})
+        if not isinstance(args, dict):
+            return None
+        calls.append({"name": call["name"], "arguments": args})
     return calls
 
 

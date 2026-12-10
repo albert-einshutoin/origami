@@ -1,0 +1,22 @@
+# H2 controlled re-measurement: CPU bf16 vs fp32 in one session, interleaved.
+# `make h2` (= uv run origami-h2) reads this file; results go to results/h2_cpu_dtype/.
+# The decision rule is fixed in docs/experiment-log.md (H2b) before the run.
+
+seed = 0
+device = "cpu"
+dtypes = ["fp32", "bf16"]
+prompt_tokens = [128, 512]
+output_tokens = 128
+torch_threads = 4          # = performance cores; D10 default, now set explicitly
+warmup = 3                 # per (dtype, length) cell, discarded
+repeats = 40               # measured runs per cell
+monitor_interval_s = 5.0
+
+[quiet]
+window_s = 10.0            # CPU sample window for the pre-run check
+recheck_s = 300.0          # wait between checks while a heavy job runs
+give_up_s = 2700.0         # 45 min, then stop and report
+
+[rule]                     # see docs/experiment-log.md H2b
+min_ratio_change = 0.05    # |median_bf16 / median_fp32 - 1| must exceed 5 %
+stability_tol = 0.03       # median of first half vs all runs, per cell

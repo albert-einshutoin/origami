@@ -68,3 +68,23 @@ def test_score_conversation_rubric():
     assert ok["pass"] and ok["rubric"] == 1.0
     loop = score_conversation("同じ文を繰り返します。同じ文を繰り返します。" * 5, [], finished=False)
     assert not loop["checks"]["no_loop"] and not loop["checks"]["finished"] and not loop["pass"]
+
+
+def test_unclosed_or_unbalanced_tool_tag_is_not_a_correct_no_call():
+    unclosed = '<tool_call>\n{"name": "get_weather", "arguments": {"city": "東京"}}'
+    stray_close = '東京は晴れです。</tool_call>'
+    extra_open = '<tool_call>{"name": "x", "arguments": {}}</tool_call><tool_call>{"name": "x"'
+    for out in (unclosed, stray_close, extra_open):
+        result = score_tool_call(out, None)
+        assert not result["parse_ok"] and not result["decision_ok"] and not result["exact"]
+    assert not score_tool_call(unclosed, {"name": "get_weather", "arguments": {"city": "東京"}})["exact"]
+
+
+def test_non_object_arguments_never_match_expected_empty_arguments():
+    for args in ("[]", '["jazz"]', '"[]"', "null", "3"):
+        out = '<tool_call>{"name": "play_music", "arguments": ' + args + '}</tool_call>'
+        result = score_tool_call(out, {"name": "play_music", "arguments": {}})
+        assert not result["parse_ok"] and not result["exact"], args
+    ok = score_tool_call('<tool_call>{"name": "play_music", "arguments": {}}</tool_call>', {"name": "play_music", "arguments": {}})
+    assert ok["exact"]
+    assert score_tool_call('<tool_call>{"name": "play_music"}</tool_call>', {"name": "play_music", "arguments": {}})["exact"]

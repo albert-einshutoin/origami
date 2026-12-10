@@ -103,6 +103,8 @@ def main() -> None:
         "activations": activations,
         "wall_times_s": timings,
     }
+    if not args.quick:
+        results["h2_controlled"] = report.h2_summary(RESULTS_DIR / "h2_cpu_dtype" / "h2.json")
     report.write(results, out_dir)
     print(f"wrote {rel(out_dir / 'baseline.md')} in {timings['total']:.0f} s")
 

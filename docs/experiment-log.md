@@ -46,5 +46,24 @@ Format: ID, date, hypothesis, setup (baseline + the one changed variable), resul
 * **Observation**: eval outputs were byte-identical for 78/78 items on all three rows. The activation chunk sha256 (`b8353ea6…`) was identical.
 * **Status**: confirmed. Quality scores and captures are deterministic for a fixed commit, model revision and device/dtype, even when timings are noisy.
 
+### H7: the tool-calling scorer is strict enough (2026-12-10): rejected, fixed, no score changed
+* **Hypothesis**: `score_tool_call` never credits malformed output.
+* **Observation** (independent verifier, minimal inputs): (a) an output with `<tool_call>` and no `</tool_call>` was scored a correct "no call"; (b) a call whose `arguments` was a JSON array (or any non-object) was coerced to `{}`, so it matched an expectation of empty arguments.
+* **Change**: unbalanced/unclosed tool tags and non-object `arguments` now make the item malformed: parse, decision, name and exact all fail (`evals/README.md`). One unit test per gap; both fail on the old scorer and pass on the new one. Eval data and expected answers unchanged.
+* **Re-score** (`make rescore`, saved outputs only, no generation; `results/rescore.md`): 0 of 234 items changed (3 configs × 78), every metric identical before/after. Why: each config's 78 outputs contain 16 `<tool_call>` and 16 `</tool_call>` tags, every parsed `arguments` is an object, and no eval item expects empty arguments.
+* **Status**: scorer fixed; Phase 0 quality numbers stand.
+
+### H2b: bf16 is slower than fp32 on CPU, controlled re-measurement (rule declared 2026-12-10T11:45+09:00, before the run)
+* **Why**: H2 data conflict. Run 2 (`results/baseline.json`, a13a221) had bf16 slower at both prompt lengths (e2e 7.31 vs 5.46 s at 128, 10.45 vs 6.35 s at 512). The verifier's re-run had bf16 faster at 128 (4.14 vs 5.37 s) and slower at 512 (9.01 vs 6.22 s). Load averages were ≈ 3–4, and fp32 and bf16 ran minutes apart in separate processes; within-run bf16 e2e stdev at 128 was 2.5 s on a 7.3 s median.
+* **Setup** (`make h2`, `experiments/h2_cpu_dtype.toml`, `src/origami/dtype_bench.py`): cpu/fp32 and cpu/bf16 loaded in one process; 3 discarded warm-up runs per (dtype, length) cell; then 40 rounds, each running all four cells once, dtype order flipped every round and length order every 2 rounds (drift hits both dtypes). Prompts 128 and 512 tokens, output exactly 128, greedy, torch intra-op threads fixed at 4 with OMP/MKL/VECLIB_MAXIMUM_THREADS=4. A separate monitor process logs load average, total CPU and the busiest other processes every 5 s.
+* **Repetitions**: 40 per cell (5 in the baseline). With the baseline's worst within-run spread (CV ≈ 0.34), the standard error of a median at n = 40 is ≈ 1.25 × 0.34 / √40 ≈ 7 %; on a quiet machine the CV should be far lower (fp32 had < 1 %). 40 rounds take ≈ 20 min, which keeps the whole session short enough to stay quiet. Spread is checked, not assumed: see the stability condition.
+* **Quiet-machine gate** (`src/origami/quiet.py`): before starting, sample every process for 10 s. A heavy job is a process named like servo-render, RenderSift, ollama, mlx, llama, python or torch using ≥ 10 % of a core, or any non-system process using ≥ 50 %. If one is present, wait 5 min and re-check; after 45 min, stop and report. System daemons (binaries under /System, /usr/libexec, …) are recorded, not gating. Nothing is killed.
+* **Decision rule** (per prompt length, on end-to-end seconds; `src/origami/h2stats.py`):
+  * **confirmed** (bf16 slower): bf16 median > fp32 median × 1.05 **and** bf16 Q1 > fp32 Q3.
+  * **rejected** (bf16 faster): bf16 median < fp32 median × 0.95 **and** bf16 Q3 < fp32 Q1.
+  * **inconclusive**: anything else; also if either cell is unstable (median of its first 20 runs differs from the median of all 40 by more than 3 %), or if heavy jobs appear in more than 5 % of the monitor samples during the measured runs.
+  * Overall H2 is confirmed (or rejected) only if both lengths are; if the lengths disagree it is reported as length-dependent with each length's verdict.
+* **Result**: _pending; filled in after the run._
+
 ---
 <!-- Phase 1 entries go below. Each must cite the baseline row it compares against. -->
