@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 QUANT_PAPER = "https://arxiv.org/html/2505.02214"  # "An Empirical Study of Qwen3 Quantization"
-SWALLOW_BASE = "https://swallow-llm.github.io/leaderboard/Qwen_Qwen3-0.6B-Base.en.html"
+# Swallow leaderboard v1 (the current leaderboard lists 0.334 but does not state shots).
+SWALLOW_V1_BASE = "https://swallow-llm.github.io/leaderboard-v1/Qwen_Qwen3-0.6B-Base.en.html"
+SWALLOW_V1_ABOUT = "https://swallow-llm.github.io/leaderboard-v1/about.en.html#jmmlu"
 
 # Values as printed (percent for accuracies). The quantization paper's FP16 row of the
 # post-trained Qwen3-0.6B (Table 2; Table 4 is identical). It does not name its harness or
@@ -17,9 +19,10 @@ PUBLISHED: dict[str, dict] = {
     "hellaswag": {"value": 37.6, "model": "Qwen3-0.6B", "n_shot": 0, "metric": "acc (type unstated)", "source": f"{QUANT_PAPER} Table 2"},
     "winogrande": {"value": 56.2, "model": "Qwen3-0.6B", "n_shot": 0, "metric": "acc (type unstated)", "source": f"{QUANT_PAPER} Table 2"},
     # No published JMMLU number for the post-trained model was found. The closest is the
-    # *Base* model on the Swallow leaderboard (shots/harness not shown on the page).
-    "jmmlu": {"value": 37.3, "model": "Qwen3-0.6B-Base (different model)", "n_shot": None, "metric": "score",
-              "source": SWALLOW_BASE},
+    # *Base* model on Swallow leaderboard v1: JMMLU 0.373, "Setting: 5-shot", "Metric:
+    # Accuracy", 53 subjects (its about page). Different model, shots and subject set.
+    "jmmlu": {"value": 37.3, "model": "Qwen3-0.6B-Base (different model)", "n_shot": 5, "metric": "acc (5-shot, 53 subjects)",
+              "source": f"{SWALLOW_V1_BASE} (setting: {SWALLOW_V1_ABOUT})"},
 }
 
 ORDER = ["wikitext2", "arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]

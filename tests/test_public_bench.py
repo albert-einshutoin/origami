@@ -163,3 +163,9 @@ def test_closest_metric_picks_nearest_and_signs_gap():
 def test_every_published_entry_has_a_source_url():
     for key, ref in published.PUBLISHED.items():
         assert ref["source"].startswith("https://"), key
+
+
+def test_jmmlu_reference_is_swallow_v1_five_shot():
+    ref = published.PUBLISHED["jmmlu"]
+    assert ref["value"] == 37.3 and ref["n_shot"] == 5
+    assert "leaderboard-v1/Qwen_Qwen3-0.6B-Base" in ref["source"] and "about.en.html#jmmlu" in ref["source"]

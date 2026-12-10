@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
-from origami.public import jmmlu
+from origami.public import datafiles, jmmlu
 from origami.public.pins import revision
 
 STOCK_TASKS = ("arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande")
@@ -41,6 +42,8 @@ def task_specs(names: list[str], task_manager) -> list[dict[str, Any]]:
             raise ValueError(f"unknown public task {name!r}")
         cfg = load_yaml(task_manager.task_index[name].yaml_path, resolve_func=True)
         cfg.pop("tag", None)
+        # Read the pinned, hash-checked parquet files instead of datasets' hub resolution.
+        cfg["custom_dataset"] = partial(datafiles.load_splits, cfg["dataset_path"], cfg.get("dataset_name"))
         specs.append(pin(cfg))
     return specs
 

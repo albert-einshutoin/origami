@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import torch
 
+from origami.public import datafiles
 from origami.public.pins import revision
 
 DATASET = "Salesforce/wikitext"
@@ -52,9 +53,8 @@ def perplexity(total_nll: float, n_scored: int) -> float:
 
 
 def load_text() -> str:
-    from datasets import load_dataset
-
-    ds = load_dataset(DATASET, CONFIG, split=SPLIT, revision=revision(DATASET))
+    """The pinned test split, read only from files whose sha256 matches the pin."""
+    ds = datafiles.load_splits(DATASET, CONFIG)[SPLIT]
     return JOINER.join(ds["text"])
 
 
@@ -81,6 +81,6 @@ def evaluate(model, tokenizer, context: int, stride: int, max_windows: int = 0) 
         scored += n
     return {
         "dataset": DATASET, "config": CONFIG, "split": SPLIT, "revision": revision(DATASET),
-        "joiner": JOINER, "context": context, "stride": stride, "n_tokens": len(ids),
+        "files": datafiles.manifest(DATASET, CONFIG)["files"], "joiner": JOINER, "context": context, "stride": stride, "n_tokens": len(ids),
         "n_windows": len(ws), "n_scored": scored, "total_nll": total, "ppl": perplexity(total, scored),
     }

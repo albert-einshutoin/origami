@@ -16,10 +16,10 @@ import io
 import zipfile
 from pathlib import Path
 
-from origami.public.pins import revision
+from origami.public import datafiles
+from origami.public.pins import files, revision
 
 REPO = "nlp-waseda/JMMLU"
-ARCHIVE = "JMMLU.zip"
 PREFIX = "JMMLU/test/"
 HEADER = ["question", "A", "B", "C", "D", "answer"]
 LETTERS = "ABCD"
@@ -49,15 +49,15 @@ def read_archive(path: Path) -> list[dict]:
 
 
 def archive_path() -> Path:
-    from huggingface_hub import hf_hub_download
+    """The pinned zip, fetched at the pinned commit and checked against its sha256."""
+    return datafiles.fetch(REPO, files(REPO, None)["test"])
 
-    return Path(hf_hub_download(REPO, ARCHIVE, repo_type="dataset", revision=revision(REPO)))
 
-
-def load(**_ignored):
+def load(revision: str | None = None, **_metadata):
     """lm-eval ``custom_dataset`` hook."""
     from datasets import Dataset, DatasetDict
 
+    datafiles.check_revision(REPO, revision)
     return DatasetDict({"test": Dataset.from_list(read_archive(archive_path()))})
 
 

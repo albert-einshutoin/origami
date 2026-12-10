@@ -14,7 +14,7 @@ from origami.cli import _check_disk, _ensure_model
 from origami.modeling import load, seed_all
 from origami.paths import EXPERIMENTS_DIR, RESULTS_DIR, rel
 from origami.public import harness, jmmlu, published, wikitext
-from origami.public.pins import DATASET_REVISIONS
+from origami.public.pins import DATASET_REVISIONS, PINS
 
 CONFIG = EXPERIMENTS_DIR / "public_bench.toml"
 PACKAGES = ["lm-eval", "datasets", "accelerate"]
@@ -74,6 +74,8 @@ def main() -> None:
     results = {
         "profile": name, "config_file": rel(CONFIG), "config_sha256": envinfo.sha256_file(CONFIG),
         "profile_settings": profile, "env": env, "dataset_revisions": DATASET_REVISIONS,
+        "dataset_files": {repo: {str(c): {s: {"path": f.path, "sha256": f.sha256} for s, f in sp.items()}
+                                 for c, sp in p.configs.items()} for repo, p in PINS.items()},
         "seed": SEED, "chat_template": False, "thinking": "n/a (log-likelihood scoring on raw text, no chat template)",
         "wikitext2": ppl, "tasks": tasks, "published": published.PUBLISHED, "wall_times_s": timings,
     }
