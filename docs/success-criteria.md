@@ -26,8 +26,9 @@ passes all three.
   equal quality, or better quality at equal size. "Equal" is defined by the Gate 2 tolerances below.
 - Bytes are the real on-disk weight file that the runtime loads. That includes every basis, index, residual, scale
   and metadata (v0.5 §17). No nominal bit counts.
-- Compare at equal precision. Reduction plus 4-bit is compared to 4-bit, never to fp32. The 10.6× figure in v0.5 is
-  relative to fp32 and does not count here.
+- Compare at equal precision. Reduction plus 4-bit is compared to 4-bit, never to fp32. The v0.5 capacity model
+  (3.02 bits per weight, unmeasured) is **≈ 1.32× smaller than plain 4-bit**, and ≈ 1.5–1.6× smaller than Q4_K_M as
+  built. *Comparison only:* v0.5's "10.6×" is relative to fp32 and does not count here.
 
 ## Gate 2: quality vs the original fp model
 
@@ -92,3 +93,15 @@ Each tier reports:
 - decode tok/s;
 - absolute quality on the bigger eval;
 - the E19 decode-penalty loop check.
+
+## Area states
+
+Every research area (R01–R32) has exactly one state, with its reason, in
+[`research-backlog.md`](research-backlog.md#kill-tests-and-review-verdicts-r01r32):
+- **dropped:** proven wrong. Currently R04 (stochastic computing as a runtime speed-up) and the 30–35B MoE in
+  1–8 GB RAM target. The v0.5 "10.6×" framing is also retired: sizes are compared with plain 4-bit (≈ 1.32×).
+- **kill-test-first:** may not claim a gate result until its ≤ ½-day kill test passes.
+- **active:** R01 (next), R02 and R03 (Phase 1).
+
+States decide which areas get work. They do not change any gate or threshold above. A kill test's pass only earns an
+area experiment time; passing the gates is still required for any claim.
