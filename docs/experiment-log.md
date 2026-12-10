@@ -155,3 +155,73 @@ Out of scope here: reduction plus quantization (E06), all-layer sensitivity, seq
   - The per-task 2-pt and mean 1-pt checks cannot be resolved at this n. The bigger own eval (`evals/eval_v2/`) applies from the E01-per-RAM-tier step onward.
 
 <!-- Phase 1 results go below, one entry per run, citing the E00 row they compare against. -->
+
+### Phase 1 results (2026-12-11): verdicts H10–H15 and Gate 2
+
+**Source and baseline.**
+- Every row was run from clean code `af2f997` (`dirty = false`; `results/` ignored by the dirty check). The rows and the report are committed with this entry.
+- Full table: [`results/ffn/ffn.md`](../results/ffn/ffn.md). Plot: [`results/ffn/pareto.png`](../results/ffn/pareto.png). E01 in llama.cpp: [`results/ffn/e01/e01.md`](../results/ffn/e01/e01.md).
+- Baseline: **E00 of the same sweep** (`orig`): PPL 19.55 (40 windows), mean public acc 46.9, own eval 44 / 76 / 61 %.
+- The quality rule is Gate 2 of [`success-criteria.md`](success-criteria.md) (956412b), per the amendment above.
+
+**Gate 2: no reduced row and not E01 meets it.**
+- The closest rows are `activation:none:0.75` and `deim:ls:0.75` (E05). Both fail only on public-set checks that lie within their CIs, so their fails are *noise-limited*:
+  - `activation:none:0.75`: PPL ×1.023, own eval 32 / 76 / 46 % (all above the floors), arc_easy −4.5 ± 9.7.
+  - `deim:ls:0.75`: PPL ×1.043, own eval 40 / 76 / 64 %, mean −1.3 ± 3.8, arc_easy −2.5 ± 9.7.
+- Every other row fails firmly, on PPL > 1.05× or an own-eval floor, or both.
+- **E01 Q4_K_M fails Gate 2 too.**
+  - Subset: PPL ×1.083; tool calling 36 % < floor 42 %.
+  - Full public bench vs Phase 0 E00 (same windowing, all items): PPL 22.65 vs 20.95 (×1.081). arc_easy 56.2 vs 60.9 (−4.7, outside the full-bench CI). Mean drop over the 6 tasks 1.9 pts.
+  - llama.cpp `llama-perplexity` agrees: ×1.078.
+  - So on a 0.6B model, the Gate 1 reference point itself does not keep quality by Gate 2's proposed defaults. This is a point for the owner (thresholds are proposed defaults); nothing was changed.
+
+**H13 collapse band (descriptive).**
+- E04 (DEIM selection + DEIM map) is **collapsed at every keep** (PPL ×61–357, own eval ≈ 0), so its collapse point is 0.75.
+- No other method collapses, even at keep 0.125.
+- Removing the FFN of layers 12–15 entirely (keep 0) is only *degraded* (PPL ×1.40, mean −4.7). Its own eval does collapse: conversation 0 %, extraction 20 %.
+
+**H10 (E04 PPL < both E02 slicings at every keep ≤ 0.5): not supported**, as expected from the diagnostic.
+- E04 PPL is 3,747 / 6,984 / 1,195 at keep 0.5 / 0.25 / 0.125.
+- E02 magnitude: 24.3 / 24.5 / 25.9. E02 activation: 20.8 / 22.4 / 23.4.
+- Confound (amendment): E04 vs E02 changes selection and map at once. The unconfounded cells say the **map** causes it: E04 vs E05 (same DEIM selection, DEIM map vs LS) is PPL 3,747 vs 21.5 at keep 0.5. The **selection** is close to activation's (H12).
+
+**H11 (LS lowers PPL for every selection at every keep): not supported.**
+- LS lowers PPL in 6 of 12 pairs:
+  - all 4 DEIM pairs (E05 vs E04);
+  - magnitude at keep 0.75 and 0.5.
+- LS **raises** PPL in the other 6 of 12 pairs:
+  - magnitude at keep 0.25 and 0.125 (+0.82, +0.58);
+  - activation at every keep (+0.60, +0.59, +0.45, +0.59).
+- Within the slicing baselines alone (E02 vs E03), LS raised PPL in 6 of the 8 pairs.
+- LS does raise the own eval in most pairs, for example activation at keep 0.5: conversation 16 → 56 %. Since PPL is measured on WikiText-2 and the LS map is calibrated on JA task text, this fits LS fitting the calibration distribution (held-out calibration error also rises; see the diagnostic table in `ffn.md`).
+
+**H12 (with LS, DEIM selection beats activation selection): not supported.**
+- PPL E05 vs E03-activation: 20.38 vs 20.59 at keep 0.75 (DEIM lower), then 21.51 vs 21.35, 22.98 vs 22.83, 24.46 vs 24.03 (DEIM higher). DEIM is lower at 1 of 4 keeps, not a majority.
+- Mean public acc is within 1 pt at every keep.
+- **DEIM is dropped** (R03 rule: DEIM survives only if DEIM + LS beats activation + LS by > 1.5 pts own-eval mean or > 5 % PPL at keep ≤ 0.5).
+  - Own-eval mean at keep 0.5 / 0.25 / 0.125: DEIM 59.0 / 50.3 / 36.7 vs activation 63.0 / 50.3 / 37.7.
+  - PPL is never more than 5 % better.
+
+**H14 (keep ≥ 0.5 speed within E00's run-to-run spread): not supported, in the expected direction.**
+- TTFT is within E00's min–max spread in 23 of 24 comparisons. The exception is `magnitude:none:0.5` at 512 tokens, 8.8 ms faster vs a spread of 8.4 ms.
+- Decode is *faster* than E00 by more than the spread in 20 of 24 comparisons:
+  - +0.3 to +0.5 tok/s at keep 0.75 and +0.5 to +1.0 tok/s at keep 0.5;
+  - that is ≤ 3.0 %.
+  - The other 4 are within the spread: `activation:ls:0.75` and `deim:none:0.75`, at both prompt lengths. None is slower.
+- This matches the ≤ 3 % of weights removed. E00's 5-repeat decode spread (max − min 0.23–0.24 tok/s) is narrower than this effect, so the effect is real but practically small.
+
+**H15 (E01 has lower PPL than every FFN row with keep ≤ 0.5, and is smaller): not supported as worded.**
+- E01 PPL 21.16 is lower than 17 of the 18 rows with keep 0.5 or less (and lower than the removed row). The exception is `activation:none:0.5` at 20.76.
+- E01 is smaller than every row: 484 MB vs ≥ 1,117 MB (bf16 sizes).
+- On the size–quality plot, E01 dominates every FFN row except that one PPL point. Reducing layers 12–15 saves at most 6.3 % of parameters, so no FFN row comes close on size.
+
+**Memory (review finding).**
+- Every serve process builds its variant from the fp32 checkpoint.
+- E00: after build 3,858 MB, peak with build 5,236 MB, peak serve 4,073 MB.
+- Reduced rows: peak serve 4,075–4,116 MB.
+- E01 in torch is dequantized, so its memory there is not 4-bit memory. llama.cpp Q4_K_M on the CPU: max RSS 1,026 MB, 153 tok/s decode.
+
+**Decisions.**
+- DEIM is dropped.
+- R02 and R03 go from active to kill-test-first. Their remaining kill-test parts are not run: the random-selection control, and reduction + Q4_K_M vs Q4_K_M at equal bytes.
+- Next per the owner: E01 Q4_K_M per RAM tier on eval v2, then R01. Not started.

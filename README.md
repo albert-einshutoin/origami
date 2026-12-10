@@ -2,8 +2,9 @@
 
 > **Status: concept, not spec.** The vision below summarizes `docs/concept-v0.1.md`
 > (Concept v0.1, a proposal). Nothing in it is a committed design. This repository
-> currently contains **Phase 0 only**: a research foundation and a reproducible,
-> measured baseline. Phase 1 (FFN reduction) and Lean 4 formalization are not started.
+> contains **Phase 0** (a research foundation and a reproducible, measured baseline) and
+> **Phase 1** (FFN reduction of layers 12–15, results in `results/ffn/`; no reduced row met the
+> quality gate of `docs/success-criteria.md`). Lean 4 formalization is not started.
 
 ## ビジョン（概要・構想段階）
 
@@ -11,7 +12,7 @@ ORIGAMI は、知能を表現するために必要な情報量・記憶容量・
 基づいて最小化する研究プロジェクトの構想です。高価な GPU やクラウドに頼らず、小型で安価な
 機器でも実用的な AI を動かすことを目指します。「知能を大きくするのではなく、知能の密度を高くする」。
 最初の研究対象は Qwen3-0.6B で、最初の独自研究は流体力学の縮約モデル（POD/SVD/DEIM など）に
-着想を得た FFN 縮約の予定です（Phase 1、未着手）。詳細は `docs/concept-v0.1.md`（確定仕様ではありません）。
+着想を得た FFN 縮約です（Phase 1、結果は `results/ffn/ffn.md`）。詳細は `docs/concept-v0.1.md`（確定仕様ではありません）。
 
 ## Vision (summary, concept stage)
 
@@ -20,7 +21,7 @@ compute needed to represent useful intelligence, so that capable AI runs on smal
 cheap, offline hardware. "Increase the density of intelligence, not its size."
 The first research target is Qwen3-0.6B; the first original study is planned to be
 FFN reduction inspired by reduced-order models from fluid dynamics (POD/SVD/DEIM),
-which is Phase 1 and not started. See `docs/concept-v0.1.md` (Japanese, not a spec).
+which is Phase 1 (results: `results/ffn/ffn.md`). See `docs/concept-v0.1.md` (Japanese, not a spec).
 
 ## Phase 0 contents
 
@@ -49,7 +50,10 @@ make public-bench          # WikiText-2 PPL, zero-shot ARC-e/ARC-c/HellaSwag/PIQ
 make public-bench-quick    # same on a subset (100 items per task, 8 PPL windows), ~2.5 min -> results/quick/public_bench/
 make rescore               # re-score saved eval outputs with the current scorer, no model run -> results/rescore.md
 make quick                 # ~2 min smoke test -> results/quick/
-make test                  # unit tests (scoring, H2 rule)
+make phase1                # Phase 1 from scratch: FFN sweep + E01 in llama.cpp (~8 h) -> results/ffn/
+make ffn GROUPS=E04,E05     # one or more sweep groups; existing rows are kept (resume)
+make e01                   # E01 native: llama.cpp Q4_K_M vs BF16 -> results/ffn/e01/
+make test                  # unit tests (scoring, H2 rule, FFN reduction, Gate 2)
 ```
 
 `results/baseline.md` links the latest `make h2` result; run `make h2` first (or `make results`)

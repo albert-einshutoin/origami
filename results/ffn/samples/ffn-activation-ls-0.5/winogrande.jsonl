@@ -1,0 +1,200 @@
+{"doc_id": 0, "target": "always got the easier cases.", "loglik": [-26.38487434387207, -26.429981231689453], "acc": 0.0}
+{"doc_id": 1, "target": "always got the harder cases.", "loglik": [-28.916912078857422, -29.531158447265625], "acc": 1.0}
+{"doc_id": 2, "target": "was't ruined.", "loglik": [-19.852516174316406, -20.859376907348633], "acc": 0.0}
+{"doc_id": 3, "target": "was too big.", "loglik": [-5.214838981628418, -10.423227310180664], "acc": 1.0}
+{"doc_id": 4, "target": "wakes up late.", "loglik": [-10.392255783081055, -9.663301467895508], "acc": 0.0}
+{"doc_id": 5, "target": "is a responsible cat owner.", "loglik": [-20.29761505126953, -20.248794555664062], "acc": 0.0}
+{"doc_id": 6, "target": "was sophisticated.", "loglik": [-14.775157928466797, -14.801847457885742], "acc": 1.0}
+{"doc_id": 7, "target": "is trashy.", "loglik": [-16.851282119750977, -15.615254402160645], "acc": 1.0}
+{"doc_id": 8, "target": "needs to make her clothes.", "loglik": [-21.8336181640625, -21.764802932739258], "acc": 1.0}
+{"doc_id": 9, "target": "had a limited supply of what he wanted.", "loglik": [-25.872426986694336, -25.048686981201172], "acc": 0.0}
+{"doc_id": 10, "target": "had a substantial supply of what he wanted.", "loglik": [-34.30535888671875, -33.479148864746094], "acc": 1.0}
+{"doc_id": 11, "target": "was canceled.", "loglik": [-13.454943656921387, -10.634834289550781], "acc": 1.0}
+{"doc_id": 12, "target": "was short.", "loglik": [-6.559174537658691, -9.708470344543457], "acc": 1.0}
+{"doc_id": 13, "target": "because his paper could wait.", "loglik": [-33.102386474609375, -32.591285705566406], "acc": 0.0}
+{"doc_id": 14, "target": "because his paper was due soon.", "loglik": [-29.209033966064453, -26.398048400878906], "acc": 1.0}
+{"doc_id": 15, "target": "bought the new Frank Miller comic at the book store.", "loglik": [-48.30600357055664, -48.125667572021484], "acc": 0.0}
+{"doc_id": 16, "target": "wheels were new and perfect.", "loglik": [-29.698558807373047, -26.097238540649414], "acc": 1.0}
+{"doc_id": 17, "target": "wheels were old and used.", "loglik": [-28.487646102905273, -24.484813690185547], "acc": 0.0}
+{"doc_id": 18, "target": "was bitten by a bird early in life.", "loglik": [-27.138465881347656, -27.063114166259766], "acc": 0.0}
+{"doc_id": 19, "target": "was a Jew.", "loglik": [-14.331767082214355, -14.97214412689209], "acc": 0.0}
+{"doc_id": 20, "target": "was closer.", "loglik": [-15.129131317138672, -15.187539100646973], "acc": 0.0}
+{"doc_id": 21, "target": "was less experienced.", "loglik": [-7.843184471130371, -7.78804874420166], "acc": 1.0}
+{"doc_id": 22, "target": "had too much passivity with other people.", "loglik": [-38.14828109741211, -38.1303596496582], "acc": 1.0}
+{"doc_id": 23, "target": "was too much.", "loglik": [-10.436322212219238, -11.701438903808594], "acc": 1.0}
+{"doc_id": 24, "target": "was too little.", "loglik": [-14.52577018737793, -14.888456344604492], "acc": 0.0}
+{"doc_id": 25, "target": "is lower.", "loglik": [-9.688379287719727, -8.73009204864502], "acc": 0.0}
+{"doc_id": 26, "target": "very much.", "loglik": [-9.62743854522705, -9.680480003356934], "acc": 1.0}
+{"doc_id": 27, "target": "fed more people.", "loglik": [-18.337352752685547, -23.181249618530273], "acc": 1.0}
+{"doc_id": 28, "target": "was environmentally irresponsible.", "loglik": [-17.532896041870117, -20.277545928955078], "acc": 1.0}
+{"doc_id": 29, "target": "was a energetic person.", "loglik": [-16.791614532470703, -17.870162963867188], "acc": 1.0}
+{"doc_id": 30, "target": "to hold the papers.", "loglik": [-11.91995620727539, -15.167576789855957], "acc": 1.0}
+{"doc_id": 31, "target": "bought a small dog bed for their pet.", "loglik": [-32.12262725830078, -31.178489685058594], "acc": 0.0}
+{"doc_id": 32, "target": "bought a gigantic dog bed for their pet.", "loglik": [-37.13746643066406, -36.10890197753906], "acc": 1.0}
+{"doc_id": 33, "target": "felt abandoned when they finally moved out.", "loglik": [-39.5842170715332, -37.396602630615234], "acc": 0.0}
+{"doc_id": 34, "target": "was bored having a quiet existence.", "loglik": [-34.727046966552734, -34.209938049316406], "acc": 1.0}
+{"doc_id": 35, "target": "would be too full.", "loglik": [-16.210477828979492, -14.376428604125977], "acc": 1.0}
+{"doc_id": 36, "target": "is very good with kids.", "loglik": [-24.957439422607422, -27.556507110595703], "acc": 0.0}
+{"doc_id": 37, "target": "was lying.", "loglik": [-7.804407596588135, -9.200175285339355], "acc": 1.0}
+{"doc_id": 38, "target": "confesses at the dinner party.", "loglik": [-21.267629623413086, -22.33509635925293], "acc": 0.0}
+{"doc_id": 39, "target": "is more likely a professor.", "loglik": [-21.831066131591797, -21.643795013427734], "acc": 1.0}
+{"doc_id": 40, "target": "couldn't afford to buy a new car.", "loglik": [-7.780481338500977, -11.453354835510254], "acc": 1.0}
+{"doc_id": 41, "target": "were too small.", "loglik": [-8.670741081237793, -9.65377426147461], "acc": 1.0}
+{"doc_id": 42, "target": "would be less noticeable.", "loglik": [-21.09975814819336, -18.636377334594727], "acc": 1.0}
+{"doc_id": 43, "target": "would be more noticeable.", "loglik": [-17.789953231811523, -15.941068649291992], "acc": 0.0}
+{"doc_id": 44, "target": "does not like fried eggs.", "loglik": [-20.240262985229492, -19.337432861328125], "acc": 1.0}
+{"doc_id": 45, "target": "loves the color of their eyes.", "loglik": [-20.234962463378906, -20.084957122802734], "acc": 0.0}
+{"doc_id": 46, "target": "dislikes the color of their eyes.", "loglik": [-22.069976806640625, -21.32086181640625], "acc": 1.0}
+{"doc_id": 47, "target": "really missed the taste of chicken.", "loglik": [-27.65182876586914, -26.70465850830078], "acc": 1.0}
+{"doc_id": 48, "target": "made the kitchen a mess when they tried to make an apple pie.", "loglik": [-42.867252349853516, -42.78847885131836], "acc": 1.0}
+{"doc_id": 49, "target": "thought a magician was a good use of funds.", "loglik": [-48.505165100097656, -45.830684661865234], "acc": 0.0}
+{"doc_id": 50, "target": "was too wide.", "loglik": [-10.664545059204102, -9.19931411743164], "acc": 0.0}
+{"doc_id": 51, "target": "was too narrow.", "loglik": [-11.523582458496094, -11.106806755065918], "acc": 1.0}
+{"doc_id": 52, "target": "in this day and age.", "loglik": [-13.557766914367676, -14.090333938598633], "acc": 1.0}
+{"doc_id": 53, "target": "always went to bed early and got a good night's rest.", "loglik": [-33.104713439941406, -31.30590057373047], "acc": 1.0}
+{"doc_id": 54, "target": "always went to bed early and got a good night's rest.", "loglik": [-29.859722137451172, -29.751121520996094], "acc": 0.0}
+{"doc_id": 55, "target": "is a sober alcoholic.", "loglik": [-16.88922691345215, -15.486966133117676], "acc": 1.0}
+{"doc_id": 56, "target": "was too much.", "loglik": [-8.30306339263916, -8.67795467376709], "acc": 0.0}
+{"doc_id": 57, "target": "soon told them that they should have kept their heart to themselves.", "loglik": [-45.376251220703125, -44.795928955078125], "acc": 1.0}
+{"doc_id": 58, "target": "was disappointed.", "loglik": [-10.000476837158203, -11.478963851928711], "acc": 1.0}
+{"doc_id": 59, "target": "was a sinful criminal.", "loglik": [-20.55119514465332, -21.827173233032227], "acc": 1.0}
+{"doc_id": 60, "target": "lasted one year.", "loglik": [-16.095462799072266, -16.117576599121094], "acc": 0.0}
+{"doc_id": 61, "target": "needed to get to the doctor to separate their hands.", "loglik": [-36.260955810546875, -36.77004623413086], "acc": 0.0}
+{"doc_id": 62, "target": "is soft.", "loglik": [-11.4480562210083, -8.600652694702148], "acc": 1.0}
+{"doc_id": 63, "target": "is strong.", "loglik": [-12.595497131347656, -10.119647979736328], "acc": 0.0}
+{"doc_id": 64, "target": "is very warm.", "loglik": [-11.027690887451172, -10.884872436523438], "acc": 1.0}
+{"doc_id": 65, "target": "were dirty.", "loglik": [-8.477205276489258, -8.554800033569336], "acc": 0.0}
+{"doc_id": 66, "target": "was much too tiny.", "loglik": [-19.902915954589844, -19.354694366455078], "acc": 0.0}
+{"doc_id": 67, "target": "was much too huge.", "loglik": [-20.9257755279541, -20.25055503845215], "acc": 1.0}
+{"doc_id": 68, "target": "didn't have a second serving.", "loglik": [-27.013492584228516, -27.202247619628906], "acc": 0.0}
+{"doc_id": 69, "target": "was too drunk.", "loglik": [-9.370838165283203, -9.128326416015625], "acc": 0.0}
+{"doc_id": 70, "target": "was stuffy and old fashioned.", "loglik": [-24.64635467529297, -25.410493850708008], "acc": 1.0}
+{"doc_id": 71, "target": "was susceptible to heat.", "loglik": [-16.11308479309082, -15.972606658935547], "acc": 0.0}
+{"doc_id": 72, "target": "were too big.", "loglik": [-3.418410062789917, -2.2554118633270264], "acc": 0.0}
+{"doc_id": 73, "target": "was never cold.", "loglik": [-15.458700180053711, -15.229376792907715], "acc": 1.0}
+{"doc_id": 74, "target": "was always cold.", "loglik": [-11.532099723815918, -11.347850799560547], "acc": 0.0}
+{"doc_id": 75, "target": "was just cool to wear to school.", "loglik": [-25.1429386138916, -25.81491470336914], "acc": 0.0}
+{"doc_id": 76, "target": "watches a lot of makeup tutorials.", "loglik": [-20.670909881591797, -22.441997528076172], "acc": 0.0}
+{"doc_id": 77, "target": "watches a lot of makeup tutorials.", "loglik": [-21.404216766357422, -24.102025985717773], "acc": 1.0}
+{"doc_id": 78, "target": "was fun.", "loglik": [-9.624197006225586, -9.815974235534668], "acc": 0.0}
+{"doc_id": 79, "target": "made peanut chicken an ambulance was called.", "loglik": [-55.5651741027832, -55.96478271484375], "acc": 1.0}
+{"doc_id": 80, "target": "ate peanut chicken an ambulance was called.", "loglik": [-43.626190185546875, -44.03252029418945], "acc": 0.0}
+{"doc_id": 81, "target": "was too bright.", "loglik": [-11.669515609741211, -11.15275764465332], "acc": 0.0}
+{"doc_id": 82, "target": "felt burdened.", "loglik": [-19.01713752746582, -18.07537078857422], "acc": 1.0}
+{"doc_id": 83, "target": "was dirtier.", "loglik": [-14.081361770629883, -13.642071723937988], "acc": 0.0}
+{"doc_id": 84, "target": "was cleaner.", "loglik": [-12.032947540283203, -11.09725284576416], "acc": 1.0}
+{"doc_id": 85, "target": "was placid.", "loglik": [-17.88265609741211, -14.983108520507812], "acc": 0.0}
+{"doc_id": 86, "target": "never found out.", "loglik": [-16.34416389465332, -17.79922103881836], "acc": 0.0}
+{"doc_id": 87, "target": "hoped they never found out.", "loglik": [-29.98771095275879, -29.69367218017578], "acc": 0.0}
+{"doc_id": 88, "target": "could not be convinced to see the similarity.", "loglik": [-28.85972785949707, -28.93712043762207], "acc": 0.0}
+{"doc_id": 89, "target": "could not persuade her to see the similarity.", "loglik": [-27.68807029724121, -28.152572631835938], "acc": 1.0}
+{"doc_id": 90, "target": "was so casual.", "loglik": [-16.446083068847656, -17.201967239379883], "acc": 1.0}
+{"doc_id": 91, "target": "had a good job.", "loglik": [-10.718365669250488, -9.751482009887695], "acc": 1.0}
+{"doc_id": 92, "target": "material is cheaper.", "loglik": [-18.62859535217285, -19.046924591064453], "acc": 1.0}
+{"doc_id": 93, "target": "material is stronger.", "loglik": [-18.571985244750977, -20.345487594604492], "acc": 0.0}
+{"doc_id": 94, "target": "was flimsy.", "loglik": [-17.37512969970703, -16.905811309814453], "acc": 0.0}
+{"doc_id": 95, "target": "was hard.", "loglik": [-9.675627708435059, -8.592860221862793], "acc": 1.0}
+{"doc_id": 96, "target": "is large.", "loglik": [-11.235250473022461, -11.336760520935059], "acc": 1.0}
+{"doc_id": 97, "target": "is thin.", "loglik": [-8.385761260986328, -11.8427095413208], "acc": 1.0}
+{"doc_id": 98, "target": "is wide.", "loglik": [-10.472123146057129, -9.791875839233398], "acc": 1.0}
+{"doc_id": 99, "target": "resonates with the other decorations.", "loglik": [-31.997833251953125, -32.20148849487305], "acc": 0.0}
+{"doc_id": 100, "target": "is very realistic.", "loglik": [-14.805076599121094, -13.494629859924316], "acc": 1.0}
+{"doc_id": 101, "target": "is very materialistic.", "loglik": [-14.429288864135742, -13.193885803222656], "acc": 0.0}
+{"doc_id": 102, "target": "after the game.", "loglik": [-9.707658767700195, -8.588164329528809], "acc": 1.0}
+{"doc_id": 103, "target": "had a analytical mind.", "loglik": [-19.990726470947266, -19.746122360229492], "acc": 0.0}
+{"doc_id": 104, "target": "did not have an analytical mind.", "loglik": [-19.789278030395508, -19.160539627075195], "acc": 1.0}
+{"doc_id": 105, "target": "was not available.", "loglik": [-10.386980056762695, -11.2890625], "acc": 1.0}
+{"doc_id": 106, "target": "did not really try it.", "loglik": [-19.458391189575195, -20.876934051513672], "acc": 1.0}
+{"doc_id": 107, "target": "was full of sugar.", "loglik": [-9.085275650024414, -11.45729923248291], "acc": 1.0}
+{"doc_id": 108, "target": "because he felt it was dangerous.", "loglik": [-17.625049591064453, -16.265121459960938], "acc": 1.0}
+{"doc_id": 109, "target": "was the coach.", "loglik": [-10.692840576171875, -10.54615592956543], "acc": 0.0}
+{"doc_id": 110, "target": "was the athlete.", "loglik": [-14.19819450378418, -13.58006763458252], "acc": 1.0}
+{"doc_id": 111, "target": "excelled at angering other people.", "loglik": [-35.66961669921875, -35.55317687988281], "acc": 1.0}
+{"doc_id": 112, "target": "prefers using books.", "loglik": [-22.057435989379883, -23.333789825439453], "acc": 0.0}
+{"doc_id": 113, "target": "knows he wants to go to the zoo to see them.", "loglik": [-27.410802841186523, -29.916200637817383], "acc": 1.0}
+{"doc_id": 114, "target": "had a very healthy diet.", "loglik": [-16.960376739501953, -16.370361328125], "acc": 1.0}
+{"doc_id": 115, "target": "had a very unhealthy diet.", "loglik": [-18.590103149414062, -18.732275009155273], "acc": 1.0}
+{"doc_id": 116, "target": "is valuable.", "loglik": [-14.054537773132324, -12.001020431518555], "acc": 1.0}
+{"doc_id": 117, "target": "were too small.", "loglik": [-3.5927109718322754, -2.963205575942993], "acc": 1.0}
+{"doc_id": 118, "target": "were too massive.", "loglik": [-10.039203643798828, -10.950340270996094], "acc": 1.0}
+{"doc_id": 119, "target": "was bigger.", "loglik": [-7.847048759460449, -9.746639251708984], "acc": 1.0}
+{"doc_id": 120, "target": "was smaller.", "loglik": [-5.958166122436523, -8.320405960083008], "acc": 0.0}
+{"doc_id": 121, "target": "then became angry.", "loglik": [-14.05181884765625, -14.379779815673828], "acc": 1.0}
+{"doc_id": 122, "target": "became apologetic.", "loglik": [-17.46600341796875, -18.60215950012207], "acc": 0.0}
+{"doc_id": 123, "target": "has fewer.", "loglik": [-13.842069625854492, -14.890665054321289], "acc": 1.0}
+{"doc_id": 124, "target": "off after two years.", "loglik": [-20.159425735473633, -17.608774185180664], "acc": 1.0}
+{"doc_id": 125, "target": "off every day.", "loglik": [-9.032432556152344, -6.289858341217041], "acc": 0.0}
+{"doc_id": 126, "target": "using a strong conditioner.", "loglik": [-20.797571182250977, -21.6458797454834], "acc": 0.0}
+{"doc_id": 127, "target": "was the one with a restraining order against him.", "loglik": [-27.8752384185791, -27.567657470703125], "acc": 1.0}
+{"doc_id": 128, "target": "was the one with a restraining order against him.", "loglik": [-27.10173988342285, -27.537012100219727], "acc": 1.0}
+{"doc_id": 129, "target": ".", "loglik": [-7.587591648101807, -7.808737754821777], "acc": 0.0}
+{"doc_id": 130, "target": "being a cigar smoker.", "loglik": [-17.082544326782227, -17.308395385742188], "acc": 0.0}
+{"doc_id": 131, "target": "had taken woodshop in school.", "loglik": [-36.32170867919922, -37.90265655517578], "acc": 0.0}
+{"doc_id": 132, "target": "first in case they were bored.", "loglik": [-23.384471893310547, -23.704097747802734], "acc": 0.0}
+{"doc_id": 133, "target": "rented Saw from Redbox.", "loglik": [-42.75794219970703, -40.98957061767578], "acc": 1.0}
+{"doc_id": 134, "target": "lived farther away.", "loglik": [-14.925891876220703, -14.085482597351074], "acc": 1.0}
+{"doc_id": 135, "target": "wanted some company.", "loglik": [-15.449958801269531, -17.027542114257812], "acc": 1.0}
+{"doc_id": 136, "target": "is dark.", "loglik": [-6.5846781730651855, -2.796689987182617], "acc": 1.0}
+{"doc_id": 137, "target": "is a plumber.", "loglik": [-14.052099227905273, -14.10468864440918], "acc": 0.0}
+{"doc_id": 138, "target": "is a student.", "loglik": [-10.4989013671875, -8.289559364318848], "acc": 0.0}
+{"doc_id": 139, "target": "was a threat to him.", "loglik": [-19.948131561279297, -16.288917541503906], "acc": 1.0}
+{"doc_id": 140, "target": "was too strong.", "loglik": [-12.632415771484375, -5.712411880493164], "acc": 0.0}
+{"doc_id": 141, "target": "started cutting back on efficiency.", "loglik": [-27.189411163330078, -27.36321258544922], "acc": 0.0}
+{"doc_id": 142, "target": "was a civilian.", "loglik": [-14.226337432861328, -12.9891939163208], "acc": 1.0}
+{"doc_id": 143, "target": "was very common.", "loglik": [-12.350164413452148, -12.996705055236816], "acc": 0.0}
+{"doc_id": 144, "target": "could get their dreads treated professionally.", "loglik": [-34.39373016357422, -31.84121322631836], "acc": 0.0}
+{"doc_id": 145, "target": "could treat their dreads professionally.", "loglik": [-32.74007797241211, -30.8475341796875], "acc": 1.0}
+{"doc_id": 146, "target": "previously.", "loglik": [-7.6384711265563965, -12.41788387298584], "acc": 0.0}
+{"doc_id": 147, "target": "previously.", "loglik": [-9.088035583496094, -13.410628318786621], "acc": 1.0}
+{"doc_id": 148, "target": "asked them not to do it alone.", "loglik": [-24.300582885742188, -24.653398513793945], "acc": 0.0}
+{"doc_id": 149, "target": "thought it was scary.", "loglik": [-19.135955810546875, -17.587392807006836], "acc": 1.0}
+{"doc_id": 150, "target": "was a kidnapper trying to hide.", "loglik": [-32.68531036376953, -27.815021514892578], "acc": 0.0}
+{"doc_id": 151, "target": "were already worked on.", "loglik": [-21.13794708251953, -20.854190826416016], "acc": 1.0}
+{"doc_id": 152, "target": "was a truant that didn't follow the rules.", "loglik": [-34.37110137939453, -33.553428649902344], "acc": 0.0}
+{"doc_id": 153, "target": "is pouring in water.", "loglik": [-17.895713806152344, -18.293094635009766], "acc": 1.0}
+{"doc_id": 154, "target": ".", "loglik": [-7.111342906951904, -7.01485013961792], "acc": 0.0}
+{"doc_id": 155, "target": "is unconcerned about their health.", "loglik": [-26.386489868164062, -25.440204620361328], "acc": 1.0}
+{"doc_id": 156, "target": ".", "loglik": [-9.522316932678223, -8.796353340148926], "acc": 1.0}
+{"doc_id": 157, "target": "just inherited some money.", "loglik": [-18.313854217529297, -21.96105194091797], "acc": 1.0}
+{"doc_id": 158, "target": "just lost some money.", "loglik": [-18.42654037475586, -19.959718704223633], "acc": 0.0}
+{"doc_id": 159, "target": "had a very full suitcase.", "loglik": [-23.244544982910156, -21.390790939331055], "acc": 1.0}
+{"doc_id": 160, "target": "spent time arguing against getting a pool.", "loglik": [-46.595367431640625, -45.90835952758789], "acc": 1.0}
+{"doc_id": 161, "target": "spent time arguing for getting a pool.", "loglik": [-43.11391067504883, -42.884395599365234], "acc": 0.0}
+{"doc_id": 162, "target": ".", "loglik": [-7.235754013061523, -7.643459796905518], "acc": 1.0}
+{"doc_id": 163, "target": "has been trying to get better at ballet dancing.", "loglik": [-32.305580139160156, -31.344804763793945], "acc": 1.0}
+{"doc_id": 164, "target": "was hard.", "loglik": [-11.229118347167969, -14.384407043457031], "acc": 0.0}
+{"doc_id": 165, "target": "was soft.", "loglik": [-10.397153854370117, -14.591513633728027], "acc": 1.0}
+{"doc_id": 166, "target": "was used.", "loglik": [-6.8099164962768555, -5.894784450531006], "acc": 0.0}
+{"doc_id": 167, "target": "was brand new.", "loglik": [-11.332131385803223, -10.909516334533691], "acc": 1.0}
+{"doc_id": 168, "target": "is always lower.", "loglik": [-14.190147399902344, -14.321492195129395], "acc": 0.0}
+{"doc_id": 169, "target": "is a pushover.", "loglik": [-18.7658634185791, -18.803918838500977], "acc": 0.0}
+{"doc_id": 170, "target": "was less fragile.", "loglik": [-12.753605842590332, -12.057619094848633], "acc": 1.0}
+{"doc_id": 171, "target": "was more fragile.", "loglik": [-9.21494197845459, -8.68682861328125], "acc": 0.0}
+{"doc_id": 172, "target": "because she wanted to learn.", "loglik": [-18.086790084838867, -17.470251083374023], "acc": 0.0}
+{"doc_id": 173, "target": "is careful.", "loglik": [-11.24449348449707, -11.109021186828613], "acc": 0.0}
+{"doc_id": 174, "target": ".", "loglik": [-8.836100578308105, -9.976784706115723], "acc": 1.0}
+{"doc_id": 175, "target": "is very new.", "loglik": [-14.057188034057617, -14.74093246459961], "acc": 0.0}
+{"doc_id": 176, "target": "had sweaty feet.", "loglik": [-17.077945709228516, -15.669332504272461], "acc": 0.0}
+{"doc_id": 177, "target": "had sweaty feet too.", "loglik": [-29.200645446777344, -29.397605895996094], "acc": 0.0}
+{"doc_id": 178, "target": "got their dog back.", "loglik": [-9.103165626525879, -10.11878490447998], "acc": 1.0}
+{"doc_id": 179, "target": "is too bright.", "loglik": [-5.736443996429443, -14.51050853729248], "acc": 1.0}
+{"doc_id": 180, "target": ".", "loglik": [-7.88236665725708, -7.697728633880615], "acc": 0.0}
+{"doc_id": 181, "target": "is a tree cutter.", "loglik": [-21.82509422302246, -19.327852249145508], "acc": 1.0}
+{"doc_id": 182, "target": "needed to be filtered.", "loglik": [-9.784954071044922, -10.683053016662598], "acc": 1.0}
+{"doc_id": 183, "target": "needed to be scrubbed.", "loglik": [-14.757859230041504, -13.859000205993652], "acc": 1.0}
+{"doc_id": 184, "target": "were infectious.", "loglik": [-9.893743515014648, -11.887051582336426], "acc": 1.0}
+{"doc_id": 185, "target": "was much hotter.", "loglik": [-16.939369201660156, -15.957169532775879], "acc": 1.0}
+{"doc_id": 186, "target": "made it look expensive.", "loglik": [-19.047931671142578, -19.8768367767334], "acc": 0.0}
+{"doc_id": 187, "target": "is embarassed, because Samantha made snide comments about the shirt Rebecca was wearing.", "loglik": [-70.8505630493164, -76.33760070800781], "acc": 0.0}
+{"doc_id": 188, "target": "was able to control it.", "loglik": [-14.409276962280273, -15.127431869506836], "acc": 1.0}
+{"doc_id": 189, "target": "was a more superficial wound.", "loglik": [-16.11042022705078, -15.179452896118164], "acc": 1.0}
+{"doc_id": 190, "target": "polished the seashells before giving them away.", "loglik": [-28.78067970275879, -30.93807601928711], "acc": 1.0}
+{"doc_id": 191, "target": "was hard get through.", "loglik": [-26.410207748413086, -26.25655174255371], "acc": 0.0}
+{"doc_id": 192, "target": "was very hot.", "loglik": [-11.14883804321289, -11.60193157196045], "acc": 1.0}
+{"doc_id": 193, "target": "was very cold.", "loglik": [-10.941747665405273, -11.631429672241211], "acc": 0.0}
+{"doc_id": 194, "target": "is lighter.", "loglik": [-10.4884033203125, -9.314239501953125], "acc": 0.0}
+{"doc_id": 195, "target": "had no idea after he fell asleep.", "loglik": [-31.46126937866211, -31.802743911743164], "acc": 1.0}
+{"doc_id": 196, "target": "had had been driving after he fell asleep.", "loglik": [-43.71957778930664, -42.592254638671875], "acc": 1.0}
+{"doc_id": 197, "target": ".", "loglik": [-8.6120023727417, -8.190328598022461], "acc": 1.0}
+{"doc_id": 198, "target": "borrowed some money a while ago.", "loglik": [-26.113401412963867, -26.260780334472656], "acc": 1.0}
+{"doc_id": 199, "target": "lent him some money a while ago.", "loglik": [-28.404033660888672, -28.339862823486328], "acc": 1.0}
