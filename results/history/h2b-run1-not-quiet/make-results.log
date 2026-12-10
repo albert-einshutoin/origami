@@ -1,0 +1,33 @@
+START 2026-12-10T11:41:37+0900
+OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4 uv run origami-h2
+[quiet-check] 2026-12-10T11:41:48+0900 load (3.14404296875, 2.9189453125, 2.74951171875) heavy=[] top=[{'pid': 36605, 'name': 'ApplicationsStorageExtension', 'cpu': 53.1, 'system': True}, {'pid': 16833, 'name': 'OpenBot Helper (Renderer)', 'cpu': 19.7, 'system': False}, {'pid': 16780, 'name': 'OpenBot', 'cpu': 11.9, 'system': False}, {'pid': 35133, 'name': 'SkyComputerUseService', 'cpu': 11.3, 'system': False}, {'pid': 6556, 'name': 'com.apple.Virtualization.VirtualMachine', 'cpu': 11.0, 'system': True}]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4253.47it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 32980.09it/s]
+[h2] warm-up done in 80 s
+[h2] 16/160 runs, load (5.84375, 4.2900390625, 3.35107421875)
+[h2] 32/160 runs, load (6.302734375, 4.9267578125, 3.70947265625)
+[h2] 48/160 runs, load (4.69189453125, 4.78125, 3.78564453125)
+[h2] 64/160 runs, load (6.0244140625, 5.3310546875, 4.11865234375)
+[h2] 80/160 runs, load (6.0361328125, 5.65966796875, 4.39990234375)
+[h2] 96/160 runs, load (5.4345703125, 5.580078125, 4.51318359375)
+[h2] 112/160 runs, load (6.39697265625, 5.77587890625, 4.69921875)
+[h2] 128/160 runs, load (4.68310546875, 5.36865234375, 4.6611328125)
+[h2] 144/160 runs, load (6.208984375, 5.56787109375, 4.8046875)
+[h2] 160/160 runs, load (80.0654296875, 27.38427734375, 13.16455078125)
+wrote results/h2_cpu_dtype/h2.md; H2: inconclusive (1188 s)
+uv run origami-baseline
+[row] cpu-fp32
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4473.29it/s]
+[row] cpu-bf16
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 3746.30it/s]
+[row] mps-bf16
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 27595.27it/s]
+[capture]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4169.79it/s]
+{"n_items": 45, "n_tokens": 9553, "bytes_activations": 234774528, "truncated_by_cap": false}
+wrote results/baseline.md in 1478 s
+real 2691.47
+user 4968.55
+sys 153.84
+EXIT 0
+END 2026-12-10T12:26:28+0900

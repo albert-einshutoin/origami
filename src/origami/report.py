@@ -216,7 +216,8 @@ def _h2_section(r: dict) -> list[str]:
         d, p = key.split("/")
         lines.append(f"| {d} | {p} | {s['n']} | {s['median']:.3f} | {s['q1']:.3f}–{s['q3']:.3f} |")
     per = ", ".join(f"{p} tok: {v}" for p, v in h2["verdict_per_length"].items())
-    return lines + ["", f"H2 (bf16 slower than fp32 on CPU): **{h2['verdict']}** ({per}); quiet during run: "
+    verdict = h2["verdict"] if h2["verdict"].startswith("length-dependent") else f"{h2['verdict']} ({per})"
+    return lines + ["", f"H2 (bf16 slower than fp32 on CPU): **{verdict}**; quiet during run: "
                     f"{h2['quiet_during_run']}.", ""]
 
 

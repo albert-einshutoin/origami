@@ -16,7 +16,7 @@ Format: ID, date, hypothesis, setup (baseline + the one changed variable), resul
 * **Observation** (quick profile): mps/bf16 RSS after load ≈ 470 MiB while phys_footprint ≈ 1.6 GiB (Metal buffers are not in RSS). cpu/bf16 is the reverse: footprint ≈ 410 MiB but RSS ≈ 1.1–1.9 GiB, because weights stay as mmap'd clean file pages.
 * **Status**: rejected. Both metrics are reported, with a per-row "fair" metric (see `methodology.md`).
 
-### H2: bf16 on CPU is uniformly faster than fp32 (2026-12-10): rejected (quick profile)
+### H2: bf16 on CPU is uniformly faster than fp32 (2026-12-10): rejected (quick profile); superseded by H2b
 * **Hypothesis**: halving weight bytes speeds up both prefill and decode on CPU.
 * **Observation** (quick profile, 32-token prompt): decode improved (≈ 24 → 40 tok/s, memory-bound) but TTFT got worse (≈ 0.08 → 0.24 s). bf16 matmul for prefill is slower than fp32 on this CPU/torch build.
 * **Full profile** (`results/baseline.md`, commit a13a221): prefill is much slower in bf16. TTFT at 512 prompt tokens is 6.39 s vs 0.49 s (≈ 13×), and 1.38 s vs 0.155 s at 128. Decode is faster at 512 tokens (31.4 vs 21.7 tok/s). At 128 tokens the bf16 decode median (21.4 tok/s, range 14.2–34.8) is too noisy to call; run 1 gave 32.3 tok/s.
@@ -53,7 +53,7 @@ Format: ID, date, hypothesis, setup (baseline + the one changed variable), resul
 * **Re-score** (`make rescore`, saved outputs only, no generation; `results/rescore.md`): 0 of 234 items changed (3 configs × 78), every metric identical before/after. Why: each config's 78 outputs contain 16 `<tool_call>` and 16 `</tool_call>` tags, every parsed `arguments` is an object, and no eval item expects empty arguments.
 * **Status**: scorer fixed; Phase 0 quality numbers stand.
 
-### H2b: bf16 is slower than fp32 on CPU, controlled re-measurement (rule declared 2026-12-10T11:45+09:00, before the run)
+### H2b: bf16 is slower than fp32 on CPU, controlled re-measurement (rule committed in 788db39 at 2026-12-10T11:41:32+09:00; run started 11:41:37)
 * **Why**: H2 data conflict. Run 2 (`results/baseline.json`, a13a221) had bf16 slower at both prompt lengths (e2e 7.31 vs 5.46 s at 128, 10.45 vs 6.35 s at 512). The verifier's re-run had bf16 faster at 128 (4.14 vs 5.37 s) and slower at 512 (9.01 vs 6.22 s). Load averages were ≈ 3–4, and fp32 and bf16 ran minutes apart in separate processes; within-run bf16 e2e stdev at 128 was 2.5 s on a 7.3 s median.
 * **Setup** (`make h2`, `experiments/h2_cpu_dtype.toml`, `src/origami/dtype_bench.py`): cpu/fp32 and cpu/bf16 loaded in one process; 3 discarded warm-up runs per (dtype, length) cell; then 40 rounds, each running all four cells once, dtype order flipped every round and length order every 2 rounds (drift hits both dtypes). Prompts 128 and 512 tokens, output exactly 128, greedy, torch intra-op threads fixed at 4 with OMP/MKL/VECLIB_MAXIMUM_THREADS=4. A separate monitor process logs load average, total CPU and the busiest other processes every 5 s.
 * **Repetitions**: 40 per cell (5 in the baseline). With the baseline's worst within-run spread (CV ≈ 0.34), the standard error of a median at n = 40 is ≈ 1.25 × 0.34 / √40 ≈ 7 %; on a quiet machine the CV should be far lower (fp32 had < 1 %). 40 rounds take ≈ 20 min, which keeps the whole session short enough to stay quiet. Spread is checked, not assumed: see the stability condition.
@@ -63,7 +63,19 @@ Format: ID, date, hypothesis, setup (baseline + the one changed variable), resul
   * **rejected** (bf16 faster): bf16 median < fp32 median × 0.95 **and** bf16 Q3 < fp32 Q1.
   * **inconclusive**: anything else; also if either cell is unstable (median of its first 20 runs differs from the median of all 40 by more than 3 %), or if heavy jobs appear in more than 5 % of the monitor samples during the measured runs.
   * Overall H2 is confirmed (or rejected) only if both lengths are; if the lengths disagree it is reported as length-dependent with each length's verdict.
-* **Result**: _pending; filled in after the run._
+* **Run 1** (11:41:48–12:01:36, `results/history/h2b-run1-not-quiet/`): **not quiet**, so inconclusive by the rule. Heavy jobs were seen in 23 of 220 monitor samples, above the 5 % limit: a `python3.13` process from 11:50:24 to 11:51:54, then from 12:00:40 a burst of `node` processes that took total CPU to 100 % and the 1-min load average from 36 to 80. None were ours, and none were killed. For the record, the ratios pointed the same way as run 2 (bf16/fp32 e2e median 0.754 at 128, 1.423 at 512). The baseline that ran right after also overlapped the burst, so `make results` was run again in full.
+* **Run 2** (gate passed 12:27:04, quiet: 0 of 199 heavy samples; `results/h2_cpu_dtype/h2.md`). Load average 1/5/15: start 4.24/5.86/13.23, middle 4.10/4.68/9.33, end 4.70/4.42/7.12 (the 15-min value was still decaying from run 1's burst). Busiest other process: ApplicationsStorageExtension (system) at 87 % of one core; busiest non-system process: OpenBot Helper (Renderer) at 45 %. Threads: torch 4 intra-op / 10 inter-op (default), OMP/MKL/VECLIB_MAXIMUM_THREADS=4. Code `788db39`; tree dirty only in docs/results.
+
+  | dtype | prompt | n | e2e median s | IQR s | min–max s | stdev | TTFT median s | decode tok/s median |
+  |---|---:|---:|---:|---|---|---:|---:|---:|
+  | fp32 | 128 | 40 | 5.336 | 5.292–5.633 (0.340) | 5.274–6.933 | 0.377 | 0.149 | 24.5 |
+  | bf16 | 128 | 40 | 4.172 | 4.152–4.186 (0.034) | 4.137–4.468 | 0.091 | 0.971 | 39.8 |
+  | fp32 | 512 | 40 | 6.174 | 6.153–6.252 (0.099) | 5.864–7.345 | 0.323 | 0.485 | 22.3 |
+  | bf16 | 512 | 40 | 9.022 | 8.989–9.147 (0.159) | 8.962–9.658 | 0.215 | 5.372 | 34.8 |
+
+* **Verdict** (rule above): at 128 tokens, bf16/fp32 = 0.782 and bf16 Q3 4.186 < fp32 Q1 5.292 → **rejected** (bf16 faster). At 512, ratio 1.461 and bf16 Q1 8.989 > fp32 Q3 6.252 → **confirmed** (bf16 slower). All four cells were stable. **Overall H2: length-dependent.** bf16 decodes ≈ 1.6× faster (memory-bound), but its prefill is 6.5× (128) to 11× (512) slower, so the prompt length sets the end-to-end winner. With 128 output tokens, the crossover lies between 128 and 512 prompt tokens.
+* **Status**: closed for Phase 0. This explains the earlier contradiction: run 2's slower bf16 at 128 tokens (7.31 s) came with a within-run stdev of 2.5 s under load, while the verifier's 4.14 s matches the quiet 4.17 s here. Phase 1 CPU comparisons must state the prompt length and use the interleaved, quiet-gated method.
+
 
 ---
 <!-- Phase 1 entries go below. Each must cite the baseline row it compares against. -->

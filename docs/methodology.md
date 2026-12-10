@@ -37,3 +37,14 @@ See `src/origami/capture.py` docstring. Calibration items (separate from the eva
 
 ## Determinism
 Seeds are fixed (`torch.manual_seed`, `torch.mps.manual_seed`) and decoding is greedy, so CPU runs are expected to repeat exactly. Small differences between cpu/bf16 and mps/bf16 are expected from different kernels and accumulation order. `torch.use_deterministic_algorithms` is not enabled because some MPS ops do not support it.
+
+## Controlled CPU comparisons (`make h2`)
+
+Baseline rows run one after another in separate processes, so a load change between them
+shows up as a speed difference. For a CPU speed claim, `src/origami/dtype_bench.py` loads both
+variants in one process, discards warm-up runs, then interleaves them round by round (order
+flipped every round). Torch intra-op threads and OMP/MKL/VECLIB thread env vars are fixed and
+recorded. A quiet-machine gate (`src/origami/quiet.py`) blocks the start while a heavy job runs
+(re-check every 5 min, give up after 45 min, never kill anything). A separate monitor process logs
+load average and the busiest other processes every 5 s; a run with heavy jobs in more than 5 % of
+samples is reported as not quiet. Each cell reports n, median, IQR, min, max and stdev.

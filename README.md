@@ -28,9 +28,10 @@ which is Phase 1 and not started. See `docs/concept-v0.1.md` (Japanese, not a sp
 |---|---|
 | `src/origami/` | baseline harness: loading, perf, memory, eval runner + scoring, activation capture, report |
 | `experiments/baseline.toml` | the baseline definition (rows, lengths, repeats, capture settings), `full` and `quick` |
+| `experiments/h2_cpu_dtype.toml` | the controlled CPU fp32 vs bf16 run (H2b) |
 | `evals/eval/` | self-written eval set: conversation (25), extraction (25), tool calling (28) |
 | `evals/calibration/` | separate self-written calibration set (15 per category) with reference answers |
-| `results/` | generated baseline: `baseline.md`, `baseline.json`, `baseline_perf.csv`, `baseline_eval.csv`, per-item outputs |
+| `results/` | generated baseline: `baseline.md`, `baseline.json`, `baseline_perf.csv`, `baseline_eval.csv`, per-item outputs; `h2_cpu_dtype/` (controlled CPU dtype run); `rescore.md` |
 | `docs/` | concept copy, methodology, decisions, experiment log (incl. failed hypotheses) |
 
 Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e47ca`
@@ -40,10 +41,17 @@ Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e4
 
 ```sh
 uv sync                    # creates .venv from uv.lock
-uv run origami-baseline    # or: make baseline   (~30 min on Mac mini M4; downloads ~1.4 GiB once)
-uv run origami-baseline --quick   # or: make quick   (~2 min smoke test -> results/quick/)
-make test                  # scoring unit tests
+make results               # everything: `make h2` then `make baseline` (~45 min)
+make baseline              # full baseline -> results/baseline.{md,json} + CSVs (~21 min; downloads ~1.4 GiB once)
+make h2                    # controlled CPU fp32 vs bf16 -> results/h2_cpu_dtype/ (~25 min; waits up to 45 min for a quiet machine)
+make rescore               # re-score saved eval outputs with the current scorer, no model run -> results/rescore.md
+make quick                 # ~2 min smoke test -> results/quick/
+make test                  # unit tests (scoring, H2 rule)
 ```
+
+`results/baseline.md` links the latest `make h2` result; run `make h2` first (or `make results`)
+so the report includes it. The project lives at `/Volumes/Satechi/Developer/origami`; all paths
+in code and results are project-relative.
 
 The Hugging Face cache lives in `.cache/hf/` and activations in `artifacts/`
 (both gitignored; `make clean-cache clean-artifacts` removes them).
