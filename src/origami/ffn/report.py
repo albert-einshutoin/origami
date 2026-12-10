@@ -112,7 +112,7 @@ def summarize_row(group: str, spec: str, rows_dir: Path) -> dict | None:
             serve_device=f"{s['device']}/{s['dtype']}")
     full = _load(rows_dir / f"{v.name}.score_full.json")
     if full:
-        fs = full["score"]
+        fs = full["score_full"]  # row.py stores each stage under its own name
         row["full"] = {"ppl": fs["wikitext2"]["ppl"], "acc": {t: _acc(fs["tasks"], t) for t in TASKS}}
     return row
 

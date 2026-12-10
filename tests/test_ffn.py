@@ -1,3 +1,4 @@
+import json
 import math
 
 import pytest
@@ -220,3 +221,18 @@ def test_gate2_fails_and_flags_noise(row, needle, noise):
 
 def test_gate2_needs_public_and_own_eval():
     assert report.gate2({"ppl": 20.0}, _g2row()) is None
+
+
+def test_summarize_row_reads_the_full_bench_stage(tmp_path):
+    # the row writer stores each stage under its own name, so score_full.json holds a "score_full" key
+    tasks = {t: {"n_samples": 200, "metrics": {"acc": {"value": 0.5}}} for t in report.TASKS}
+    score = {"wikitext2": {"ppl": 20.0, "n_windows": 10}, "tasks": tasks}
+    base = {"build": {"params": {"total": 100, "ffn_layers": 10}, "gguf": {"bytes": 50}},
+            "env": {"git": {"commit": "x", "dirty": False}}, "profile": {"limit": 200}}
+    name = "gguf-m"
+    (tmp_path / f"{name}.score.json").write_text(json.dumps({**base, "score": score}))
+    full = {**score, "wikitext2": {"ppl": 21.0, "n_windows": 99}}
+    (tmp_path / f"{name}.score_full.json").write_text(json.dumps({**base, "score_full": full}))
+    row = report.summarize_row("E01", "gguf:/x/m.gguf", tmp_path)
+    assert row["full"]["ppl"] == 21.0
+    assert row["full"]["acc"]["arc_easy"] == 50.0
