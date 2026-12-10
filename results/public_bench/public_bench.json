@@ -1,0 +1,305 @@
+{
+  "profile": "full",
+  "config_file": "experiments/public_bench.toml",
+  "config_sha256": "c1fe106d6483e23a1956b45d7e11d5bf1ddd684b2531dc0a9a7a734a502b0f2d",
+  "profile_settings": {
+    "device": "cpu",
+    "dtype": "fp32",
+    "batch_size": 4,
+    "tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "limit": 0,
+    "wikitext": {
+      "context": 2048,
+      "stride": 2048,
+      "max_windows": 0
+    }
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2",
+      "lm-eval": "0.4.13",
+      "datasets": "5.2.0",
+      "accelerate": "1.16.0"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "be3f10e55fd06c2f638c9e8ba24f73004abeb5be",
+      "dirty": true
+    }
+  },
+  "dataset_revisions": {
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453",
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "allenai/winogrande": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+    "Salesforce/wikitext": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "nlp-waseda/JMMLU": "3637b25e444ccfdcde4d23a783cbe8e674faa01b"
+  },
+  "seed": 0,
+  "chat_template": false,
+  "thinking": "n/a (log-likelihood scoring on raw text, no chat template)",
+  "wikitext2": {
+    "dataset": "Salesforce/wikitext",
+    "config": "wikitext-2-raw-v1",
+    "split": "test",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "joiner": "\n\n",
+    "context": 2048,
+    "stride": 2048,
+    "n_tokens": 299078,
+    "n_windows": 146,
+    "n_scored": 298862,
+    "total_nll": 909216.431640625,
+    "ppl": 20.95257921574127
+  },
+  "tasks": {
+    "arc_easy": {
+      "metrics": {
+        "acc": {
+          "value": 0.6085858585858586,
+          "stderr": 0.010014917532627792
+        },
+        "acc_norm": {
+          "value": 0.5597643097643098,
+          "stderr": 0.010186228624515719
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 2376,
+      "n_samples_total": 2376,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Easy",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "arc_challenge": {
+      "metrics": {
+        "acc": {
+          "value": 0.31313993174061433,
+          "stderr": 0.013552671543623438
+        },
+        "acc_norm": {
+          "value": 0.3412969283276451,
+          "stderr": 0.013855831287497686
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1172,
+      "n_samples_total": 1172,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Challenge",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "hellaswag": {
+      "metrics": {
+        "acc": {
+          "value": 0.3760207130053774,
+          "stderr": 0.004833953712521647
+        },
+        "acc_norm": {
+          "value": 0.47301334395538736,
+          "stderr": 0.004982508198584547
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 10042,
+      "n_samples_total": 10042,
+      "dataset": "Rowan/hellaswag",
+      "dataset_name": null,
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+      "task_version": 1.0
+    },
+    "piqa": {
+      "metrics": {
+        "acc": {
+          "value": 0.6773667029379761,
+          "stderr": 0.010907166359856488
+        },
+        "acc_norm": {
+          "value": 0.6779107725788901,
+          "stderr": 0.010902341695103377
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1838,
+      "n_samples_total": 1838,
+      "dataset": "baber/piqa",
+      "dataset_name": null,
+      "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+      "task_version": 1.0
+    },
+    "winogrande": {
+      "metrics": {
+        "acc": {
+          "value": 0.5580110497237569,
+          "stderr": 0.013957584079108864
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1267,
+      "n_samples_total": 1267,
+      "dataset": "allenai/winogrande",
+      "dataset_name": "winogrande_xl",
+      "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+      "task_version": 1.0
+    },
+    "jmmlu": {
+      "metrics": {
+        "acc": {
+          "value": 0.3403662420382166,
+          "stderr": 0.005458622338949928
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 7536,
+      "n_samples_total": 7536,
+      "dataset": "nlp-waseda/JMMLU",
+      "dataset_name": null,
+      "revision": "3637b25e444ccfdcde4d23a783cbe8e674faa01b",
+      "task_version": 1.0,
+      "macro": {
+        "macro_acc": 0.3399404782751256,
+        "n_subjects": 56,
+        "per_subject": {
+          "abstract_algebra": 0.24242424242424243,
+          "anatomy": 0.24242424242424243,
+          "astronomy": 0.34459459459459457,
+          "business_ethics": 0.4883720930232558,
+          "clinical_knowledge": 0.22,
+          "college_biology": 0.2867132867132867,
+          "college_chemistry": 0.25252525252525254,
+          "college_computer_science": 0.35353535353535354,
+          "college_mathematics": 0.2727272727272727,
+          "college_medicine": 0.2866666666666667,
+          "college_physics": 0.21,
+          "computer_security": 0.5757575757575758,
+          "conceptual_physics": 0.36,
+          "econometrics": 0.26548672566371684,
+          "electrical_engineering": 0.375,
+          "elementary_mathematics": 0.2866666666666667,
+          "formal_logic": 0.344,
+          "global_facts": 0.13402061855670103,
+          "high_school_biology": 0.28378378378378377,
+          "high_school_chemistry": 0.28859060402684567,
+          "high_school_computer_science": 0.42857142857142855,
+          "high_school_european_history": 0.44666666666666666,
+          "high_school_geography": 0.3,
+          "high_school_macroeconomics": 0.3310810810810811,
+          "high_school_mathematics": 0.22,
+          "high_school_microeconomics": 0.3288590604026846,
+          "high_school_physics": 0.22,
+          "high_school_psychology": 0.4,
+          "high_school_statistics": 0.21333333333333335,
+          "human_aging": 0.37333333333333335,
+          "human_sexuality": 0.4,
+          "international_law": 0.4666666666666667,
+          "japanese_civics": 0.4533333333333333,
+          "japanese_geography": 0.26618705035971224,
+          "japanese_history": 0.30666666666666664,
+          "japanese_idiom": 0.6866666666666666,
+          "jurisprudence": 0.29906542056074764,
+          "logical_fallacies": 0.34,
+          "machine_learning": 0.34234234234234234,
+          "management": 0.4117647058823529,
+          "marketing": 0.5533333333333333,
+          "medical_genetics": 0.32323232323232326,
+          "miscellaneous": 0.32,
+          "moral_disputes": 0.2972972972972973,
+          "nutrition": 0.3087248322147651,
+          "philosophy": 0.24,
+          "prehistory": 0.36,
+          "professional_accounting": 0.3,
+          "professional_medicine": 0.32666666666666666,
+          "professional_psychology": 0.32666666666666666,
+          "public_relations": 0.3394495412844037,
+          "security_studies": 0.43333333333333335,
+          "sociology": 0.49333333333333335,
+          "virology": 0.42,
+          "world_history": 0.30666666666666664,
+          "world_religions": 0.3401360544217687
+        }
+      }
+    }
+  },
+  "published": {
+    "wikitext2": {
+      "value": 20.9,
+      "model": "Qwen3-0.6B",
+      "n_shot": null,
+      "metric": "ppl (seqlen 2048)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "piqa": {
+      "value": 67.3,
+      "model": "Qwen3-0.6B",
+      "n_shot": 0,
+      "metric": "acc (type unstated)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "arc_easy": {
+      "value": 60.8,
+      "model": "Qwen3-0.6B",
+      "n_shot": 0,
+      "metric": "acc (type unstated)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "arc_challenge": {
+      "value": 31.7,
+      "model": "Qwen3-0.6B",
+      "n_shot": 0,
+      "metric": "acc (type unstated)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "hellaswag": {
+      "value": 37.6,
+      "model": "Qwen3-0.6B",
+      "n_shot": 0,
+      "metric": "acc (type unstated)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "winogrande": {
+      "value": 56.2,
+      "model": "Qwen3-0.6B",
+      "n_shot": 0,
+      "metric": "acc (type unstated)",
+      "source": "https://arxiv.org/html/2505.02214 Table 2"
+    },
+    "jmmlu": {
+      "value": 37.3,
+      "model": "Qwen3-0.6B-Base (different model)",
+      "n_shot": null,
+      "metric": "score",
+      "source": "https://swallow-llm.github.io/leaderboard/Qwen_Qwen3-0.6B-Base.en.html"
+    }
+  },
+  "wall_times_s": {
+    "wikitext2 ppl": 381.4774763329988,
+    "lm-eval tasks": 5717.870605875003,
+    "total": 6099.750345833003
+  }
+}

@@ -105,6 +105,7 @@ def main() -> None:
     }
     if not args.quick:
         results["h2_controlled"] = report.h2_summary(RESULTS_DIR / "h2_cpu_dtype" / "h2.json")
+        results["public_bench"] = report.public_bench_summary(RESULTS_DIR / "public_bench" / "public_bench.json")
     report.write(results, out_dir)
     print(f"wrote {rel(out_dir / 'baseline.md')} in {timings['total']:.0f} s")
 

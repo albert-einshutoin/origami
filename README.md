@@ -32,6 +32,7 @@ which is Phase 1 and not started. See `docs/concept-v0.1.md` (Japanese, not a sp
 | `evals/eval/` | self-written eval set: conversation (25), extraction (25), tool calling (28) |
 | `evals/calibration/` | separate self-written calibration set (15 per category) with reference answers |
 | `results/` | generated baseline: `baseline.md`, `baseline.json`, `baseline_perf.csv`, `baseline_eval.csv`, per-item outputs; `h2_cpu_dtype/` (controlled CPU dtype run); `rescore.md` |
+| `experiments/public_bench.toml` | public benchmarks (WikiText-2, lm-eval zero-shot tasks, JMMLU), `full` and `quick` |
 | `docs/` | concept copy, methodology, decisions, experiment log (incl. failed hypotheses) |
 
 Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e47ca`
@@ -41,9 +42,11 @@ Model: `Qwen/Qwen3-0.6B` pinned to commit `c1899de289a04d12100db370d81485cdf75e4
 
 ```sh
 uv sync                    # creates .venv from uv.lock
-make results               # everything: `make h2`, then `make baseline` (sequential, also under -j; ~45 min)
+make results               # everything: `make h2`, `make public-bench`, then `make baseline` (sequential, also under -j)
 make baseline              # full baseline -> results/baseline.{md,json} + CSVs (~21 min; downloads ~1.4 GiB once)
 make h2                    # controlled CPU fp32 vs bf16 -> results/h2_cpu_dtype/ (~25 min; waits up to 45 min for a quiet machine)
+make public-bench          # WikiText-2 PPL, zero-shot ARC-e/ARC-c/HellaSwag/PIQA/WinoGrande, JMMLU (cpu/fp32, ~1 h 45 min) -> results/public_bench/
+make public-bench-quick    # same on a subset (100 items per task, 8 PPL windows), ~2.5 min -> results/quick/public_bench/
 make rescore               # re-score saved eval outputs with the current scorer, no model run -> results/rescore.md
 make quick                 # ~2 min smoke test -> results/quick/
 make test                  # unit tests (scoring, H2 rule)

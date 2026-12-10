@@ -48,3 +48,13 @@ recorded. A quiet-machine gate (`src/origami/quiet.py`) blocks the start while a
 (re-check every 5 min, give up after 45 min, never kill anything). A separate monitor process logs
 load average and the busiest other processes every 5 s; a run with heavy jobs in more than 5 % of
 samples is reported as not quiet. Each cell reports n, median, IQR, min, max and stdev.
+
+## Public benchmarks (`make public-bench`)
+
+* **Entry point**: `uv run origami-public-bench [--quick]` (`src/origami/public/`), settings in `experiments/public_bench.toml`. Output: `results/public_bench/public_bench.{md,json}` and per-item log-likelihoods in `results/public_bench/samples/<task>.jsonl` (for item-level comparison with Phase 1). `--quick` takes the first 100 items per task and the first 8 WikiText windows (`results/quick/public_bench/`, gitignored); it is a smoke test, not a number to compare.
+* **Model and device**: the same pinned snapshot and loader as the baseline (`origami.modeling.load`), on cpu/fp32 (D15), passed to lm-eval's `HFLM` with batch 4 and `softmax_dtype=float32`.
+* **WikiText-2** (D16): token-level PPL = exp(total NLL / scored tokens) over full 2048-token windows at stride 2048 (146 windows, the 299,078-token text's partial tail of 70 tokens is dropped). Each window scores the 2047 tokens it can predict. The windowing code (`origami/public/wikitext.py`) also supports stride < context (each token scored once, with at least context − stride tokens of left context), unit-tested but not used for the reported number.
+* **lm-eval tasks** (D17): stock lm-eval 0.4.13 YAMLs are loaded with includes and `!function` hooks resolved and passed inline with `dataset_kwargs.revision` set to the pinned commit; `summarize()` refuses results whose config does not carry the pinned revision, ran with n-shot ≠ 0, or lacks a metric. Reported metrics: `acc` and `acc_norm` where lm-eval defines both (ARC, HellaSwag, PIQA), `acc` otherwise. Error bars are lm-eval's standard errors.
+* **JMMLU**: 56 subjects, 7,536 questions, read from the pinned `JMMLU.zip` (malformed rows raise). `acc` is the micro average over all questions; the macro average over subjects is reported too. License CC BY-NC-ND 4.0: the data stays in the local HF cache and is not committed.
+* **No chat template, no thinking**: every task scores continuations by log-likelihood on raw text, as the published references do; thinking mode (D4) does not apply.
+* **Caches**: the Makefile exports `UV_CACHE_DIR`, `PIP_CACHE_DIR`, `HF_HOME` and `HF_DATASETS_CACHE` under `.cache/` on the project volume.
