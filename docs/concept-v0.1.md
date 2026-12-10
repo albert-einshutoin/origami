@@ -261,6 +261,9 @@ ORIGAMIを以下の主要コンポーネントで構成する。
 | 対象機器               | 小型PC、SBC、スマートフォン、IoT、ロボット     |
 | 稼働方式               | 低消費電力・必要時推論・常時利用可能            |
 
+> **注（2026-12-11 再レビュー、編集者追記。上の本文は原文のまま）:** 30〜35B級の生の重みは RAM 1〜8GB に常駐できない（素の4bitで約15GB）。この目標は MOE30「30〜35B級の品質を圧縮して得る」として kill-test-first 扱い。狭い目標は NVMe 付きの 8GB 帯での REAP 50%＋約2.3〜2.5bit。現実的なサイズは 2bit 未枝刈りで約8.5〜10GB、REAP 50%で約4.6〜5.2GB（Gemini の試算、実測ではない）。1〜4GB 帯での完全常駐と、8GB 帯での 2bit 全体の常駐は dropped。research-backlog.md の MOE30 と Dropped 1・4 を参照。
+
+
 限定タスク向けAIと汎用Personal Agentでは品質要件が異なるため、それぞれ独立して評価する。
 
 ## 8. Success Criteria
@@ -541,6 +544,9 @@ origami compile Qwen/Qwen3-30B-A3B \
   --verify \
   --output personal.origami
 ```
+
+> **注（2026-12-11 再レビュー、編集者追記。上の本文は原文のまま）:** 30〜35B級の生の重みは RAM 1〜8GB に常駐できない（素の4bitで約15GB）。この目標は MOE30「30〜35B級の品質を圧縮して得る」として kill-test-first 扱い。狭い目標は NVMe 付きの 8GB 帯での REAP 50%＋約2.3〜2.5bit。現実的なサイズは 2bit 未枝刈りで約8.5〜10GB、REAP 50%で約4.6〜5.2GB（Gemini の試算、実測ではない）。1〜4GB 帯での完全常駐と、8GB 帯での 2bit 全体の常駐は dropped。research-backlog.md の MOE30 と Dropped 1・4 を参照。 この例の `--ram-budget 4GiB` での30B完全常駐は、上記の dropped に当たる。
+
 
 最適化されたモデルを実行する。
 

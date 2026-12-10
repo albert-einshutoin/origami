@@ -327,6 +327,9 @@ Losslessと呼ばれる生成方式については、どの基準アルゴリズ
 | Qwen3-30B-A3B | Expert Folding、MoE圧縮 |
 | Qwen4-35B-A3B | 大規模モデル圧縮候補 |
 
+> **注（2026-12-11 再レビュー、編集者追記。上の本文は原文のまま）:** 30〜35B級の生の重みは RAM 1〜8GB に常駐できない（素の4bitで約15GB）。この目標は MOE30「30〜35B級の品質を圧縮して得る」として kill-test-first 扱い。狭い目標は NVMe 付きの 8GB 帯での REAP 50%＋約2.3〜2.5bit。現実的なサイズは 2bit 未枝刈りで約8.5〜10GB、REAP 50%で約4.6〜5.2GB（Gemini の試算、実測ではない）。1〜4GB 帯での完全常駐と、8GB 帯での 2bit 全体の常駐は dropped。research-backlog.md の MOE30 と Dropped 1・4 を参照。
+
+
 Basilは生成方式に関する独立した研究対象とする。
 
 日本語Personal Agentの主要モデルとして採用することは、日本語能力、ツール実行能力、CPU実行効率、ライセンスを確認してから判断する。

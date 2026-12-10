@@ -157,14 +157,14 @@ Dropped means: proven wrong by arithmetic or a published bound. Nothing else is 
    4× the samples, so reaching quantization-level error costs about as much as the exact GEMV, and random sampling
    also loses SIMD and cache locality. Fable and Gemini both say W; Astra says D. Randomized SVD may stay as an
    **offline** tool inside other areas (for example basis estimation in R02 / R28), never on the inference path.
-3. **The "10.6×" framing in v0.5** (not an area). The v0.5 capacity model stores 10,000 × 1,024 weights in 3.87 MB,
+3. **The "10.6×" framing in v0.5** (not an area; it is ≈ 1.32× vs plain 4-bit). The v0.5 capacity model stores 10,000 × 1,024 weights in 3.87 MB,
    which is 3.87 × 10⁶ × 8 ÷ 10,240,000 = **3.02 bits per weight**.
    - Against plain 4-bit (5.12 MB) that is **≈ 1.32×** (Astra). This is the comparison that counts.
    - Against Q4_K_M as built (≈ 4.5–4.85 bpw, 5.76–6.21 MB) it is ≈ 1.5–1.6×.
    - *Comparison only, not a claim:* against fp32 (40.96 MB) it is 10.6×.
    - All three numbers are unmeasured: they assume a 5 % residual is enough.
-   - The concept file `concept-update-v0.5.md` is kept byte-identical. This restatement replaces its framing everywhere
-     else.
+   - The owner's text in `concept-update-v0.5.md` is unchanged. Two marked editor's notes (2026-12-11, owner
+     approved) point from its "10.6倍" and from its §0 to this restatement (≈ 1.32× vs plain 4-bit).
 4. **Settled sub-claims from the re-review** (the areas themselves stay kill-test-first):
    - **R25: exact prefix-KV sharing across branches that differ in width, dimension or precision.** A prefix's K/V
      are a function of the weights, width, dimension and precision that computed them. A branch with a different

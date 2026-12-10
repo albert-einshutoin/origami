@@ -106,7 +106,9 @@ Every research area (R01–R32) has exactly one state, with its reason, in
   2-bit MOE30 model resident at 8 GB.
 - **kill-test-first:** may not claim a gate result until its ≤ ½-day kill test passes.
 - **active:** R01 (next). R02 and R03 became kill-test-first when Phase 1 closed (no row met Gate 2).
-- MOE30's kill test compares a 2-bit 30B MoE with a stock 8B at Q4 (Fable's re-review proposal; see the backlog).
+- MOE30's narrow target is the 8 GB tier with NVMe storage: 50 % REAP + ≈ 2.3–2.5 bit. Reviewer sizes (Gemini,
+  not measured): ≈ 8.5–10 GB at 2-bit unpruned, ≈ 4.6–5.2 GB with 50 % REAP. Its kill test compares a 2-bit 30B
+  MoE with a stock 8B at Q4 (Fable's re-review proposal; see the backlog).
 
 States decide which areas get work. They do not change any gate or threshold above. A kill test's pass only earns an
 area experiment time; passing the gates is still required for any claim.
