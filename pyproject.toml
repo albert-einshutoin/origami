@@ -22,6 +22,7 @@ origami-rescore = "origami.evals.rescore:main"
 origami-public-bench = "origami.public.bench:main"
 origami-ffn = "origami.ffn.sweep:main"
 origami-e01 = "origami.ffn.llamacpp:main"
+origami-e01-tiers = "origami.tiers.run:main"
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]

@@ -5,7 +5,7 @@ export HF_HOME := $(CURDIR)/.cache/hf
 export HF_DATASETS_CACHE := $(CURDIR)/.cache/hf/datasets
 
 .PHONY: results baseline h2 public-bench public-bench-quick rescore quick test capture clean-artifacts clean-cache \
-        phase1 ffn ffn-quick e01 e01-quick
+        phase1 ffn ffn-quick e01 e01-quick e01-tiers e01-tiers-quick
 
 results:         ## everything: H2b run, public benchmarks, then the full baseline that links both (~2.5 h)
 	$(MAKE) h2
@@ -45,6 +45,12 @@ e01:             ## E01 native: build llama.cpp b13151, BF16 + Q4_K_M GGUF, llam
 
 e01-quick:
 	uv run origami-e01 --quick
+
+e01-tiers:       ## E01 per RAM tier + E19: 7 stock models, plain Q4_K_M, fit/speed/own eval/public/PPL/loops (~12 h, ~36 GB download) -> results/e01_tiers/
+	uv run origami-e01-tiers
+
+e01-tiers-quick: ## same pipeline on Qwen3-0.6B only, small subsets (~10 min) -> results/quick/e01_tiers/
+	uv run origami-e01-tiers --quick
 
 test:
 	uv run pytest -q
