@@ -229,3 +229,60 @@ Out of scope here: reduction plus quantization (E06), all-layer sensitivity, seq
 - DEIM is dropped.
 - R02 and R03 go from active to kill-test-first. Their remaining kill-test parts are not run: the random-selection control, and reduction + Q4_K_M vs Q4_K_M at equal bytes.
 - Next per the owner: E01 Q4_K_M per RAM tier on eval v2, then R01. Not started.
+
+## E01 per RAM tier and E19 (decode penalties against loops)
+
+### Pre-registration (2026-12-11, written before any download or full run)
+
+**Scope.** For each RAM tier in [`success-criteria.md`](success-criteria.md#ram-tiers-for-the-e01-per-tier-step), the best stock open-weights model at plain Q4_K_M in llama.cpp: peak memory, TTFT, decode tok/s, absolute quality (own eval v2, the 6 public tasks, WikiText-2 PPL) and the conversation loop rate with and without the E19 decode penalties. MOE30 is not part of this step. No gate or threshold is changed.
+
+**Pipeline.** `make e01-tiers` → `origami-e01-tiers` with `experiments/e01_tiers.toml` (its sha256 goes into `tiers.json`). llama.cpp `b13151` (D18). Results go to `results/e01_tiers/`. Every step runs alone, one model at a time; each step's JSON is cached so a stopped run resumes. Before this entry, only the quick profile (`make e01-tiers-quick`: Qwen3-0.6B, the Phase 1 GGUFs, 5 items per category) ran, as a pipeline check. No other candidate was downloaded or measured.
+
+**Tiers and budget.** Tiers T1 = 1 GiB (the ≤ 1 GB challenge), T2 = 2 GiB (initial device check), T4 = 4 GiB and T8 = 8 GiB (the two ends of the 4–8 GB target). A model **fits** a tier when its measured peak RSS is ≤ 0.6 × the tier's RAM: 644 / 1,288 / 2,577 / 5,154 MB. The other 40 % is left to the OS and other apps. This is a working convention, not a gate: iOS and Android give a foreground app roughly half to two thirds of device RAM.
+
+**Models.** Open weights, post-trained chat models, pinned HF commits (config). 7 models from 4 families (Qwen3, Qwen3.5, LFM, Gemma 4), which is more than the generality minimum of ≥ 3 models from ≥ 2 families.
+
+| key | HF repo @ commit | family | predicted smallest fit | why it is in |
+|---|---|---|---|---|
+| qwen3-0.6b | Qwen/Qwen3-0.6B @ c1899de2 | Qwen3 | T2 | the Phase 0/1 model; its Phase 1 GGUFs are reused |
+| lfm2.5-230m | LiquidAI/LFM2.5-230M @ 40cb2ad3 | LFM | T1 | the only sensible candidate for the 1 GiB tier |
+| qwen3.5-0.8b | Qwen/Qwen3.5-0.8B @ 2fc06364 | Qwen3.5 | T2 | successor of the 0.6B at about the same size |
+| lfm3-1.7b | LiquidAI/LFM3-1.7B @ f382538c | LFM | T2 | the small-device reference in concept v0.2/v0.3 |
+| qwen3.5-2b | Qwen/Qwen3.5-2B @ 15852e8c | Qwen3.5 | T4 | mid-size |
+| qwen3.5-4b | Qwen/Qwen3.5-4B @ 851bf6e8 | Qwen3.5 | T8 | the T8 fallback |
+| gemma-4-e4b-it | google/gemma-4-E4B-it @ 4ecc2ba6 | Gemma 4 | T8 | a third family at the top end; predicted to fit T8, by a small margin |
+
+Not included:
+- Qwen3.5-9B: Q4_K_M ≈ 5.5 GB before the KV cache, so it cannot fit T8; and a 19.3 GB download.
+- Gemma 4 E2B and a Granite model: no tier needs them, and they would take the total download past ≈ 40 GB.
+
+Total HF download predicted ≈ 35.6 GB (BF16 safetensors), all to Satechi.
+
+**Metrics (per model).**
+- File: Q4_K_M GGUF bytes (HF snapshot → BF16 GGUF → `llama-quantize Q4_K_M`, no imatrix, D18).
+- Peak memory: `/usr/bin/time -l` max RSS of CPU `llama-bench -pg 1536,512 -lm none -t 4` (one 2,048-token context, f16 KV). `-lm none` reads the weights into process memory. With the default mmap, the clean file pages *and* the CPU repack copy are both counted, which doubles the weights in max RSS (Qwen3-0.6B: 1,160 MB vs a 801 MB peak footprint). Peak footprint is recorded too. "With load-time conversion" does not apply: stock GGUF, no conversion when loading.
+- Speed: `llama-bench` on Metal (`-ngl 99`) and CPU (`-ngl 0`, 4 threads); prompts 128 and 512, 128 generated, 5 repetitions. TTFT(512) = 512 / pp512 + 1 / tg128.
+- Own eval: eval v2, all 200 items per category, through `llama-server --jinja` with each GGUF's own chat template, greedy (top-k 1, seed 0), thinking off. Primary rates as in Gate 2: conversation pass, extraction exact, tool exact, each with a Wilson 95 % interval. Parsed tool calls are written back as `<tool_call>{json}</tool_call>` for the existing scorer. A category where every request errors stops the run.
+- Public: the 6 tasks, first 200 items each, 0-shot (D23 profile, D17 tasks), scored on the Q4_K_M GGUF by `llama-score` (`native/llama_score.cpp`, exact log-likelihoods). Mean accuracy over the 6 tasks.
+- WikiText-2 PPL: D16 convention, 40 windows of 2,048, for Q4_K_M and BF16 GGUF; reported as the Q4 / BF16 ratio. Raw PPL is not compared across models (different tokenizers).
+- Loops: conversation items failing the scorer's `no_loop` check (a 20-token span repeated ≥ 3 times).
+
+**Pick rule (per tier).** Among measured models that fit, the highest mean of the three primary own-eval rates; ties go to the higher public mean. A tier where nothing fits reports "no candidate".
+
+**E19 arms** (conversation category only, same greedy setup, the penalty applied before top-k 1):
+- none: the plain own eval;
+- repeat: `repeat_penalty 1.1`, `repeat_last_n 64` (a common setting; 64 is llama.cpp's default window);
+- DRY: `dry_multiplier 0.8`, `dry_base 1.75`, `dry_allowed_length 2`, `dry_penalty_last_n 4096` (whole context).
+- llama.cpp has no no-repeat-n-gram sampler. DRY (which penalises extending a repeated n-gram) stands in for R22's "no-repeat-n-gram".
+- Runs on: each tier pick (Q4_K_M), and the original Qwen3-0.6B (BF16 GGUF) with its own none / repeat / DRY runs. The latter is R22's kill test ("the original model's conversation eval").
+
+**Hypotheses** (each verdict: pass / fail; E19 additionally not testable):
+- **E01-F (per model):** the measured smallest fitting tier equals the predicted one (table above).
+- **E01-T1, T2, T4, T8:** the tier pick is T1 lfm2.5-230m, T2 lfm3-1.7b, T4 qwen3.5-2b, T8 gemma-4-e4b-it.
+- **E01-S (scaling):** each larger tier's pick beats the previous distinct pick in ≥ 2 of the 3 primary categories, where "beats" means the smaller pick's rate is below the larger pick's Wilson 95 % lower bound. Not testable with fewer than 2 distinct picks.
+- **E01-Q (per model):** Q4_K_M / BF16 PPL ratio ≤ 1.05 (the Gate 2 PPL check only) for lfm3-1.7b, qwen3.5-2b, qwen3.5-4b and gemma-4-e4b-it; > 1.05 for qwen3-0.6b (Phase 1: 1.08), lfm2.5-230m and qwen3.5-0.8b. The verdict is whether the prediction holds. This is not a Gate 2 claim: the public set is 200 items per task, below the n ≥ 500 the criteria ask for before publishing one.
+- **E19-1 (R22 kill test, original Qwen3-0.6B, BF16):** pre-registered rule from the backlog. **R22 killed** if the best no-harm arm removes ≥ 80 % of the baseline loops. **R22 survives** otherwise. **Not testable** if the baseline has < 5 loops in 200 items.
+- **E19-2 (per tier pick, Q4_K_M):** the same rule per pick.
+- **E19-3 (no harm, every arm):** the arm's conversation pass rate is ≥ the Wilson 95 % lower bound of the no-penalty pass rate. "Best arm" = fewest loops among arms that pass no-harm (fewest loops overall if none does). An arm that removes loops but fails no-harm does not kill R22.
+
+**Expected** (not a hypothesis): decode speed on Metal falls roughly with file size.

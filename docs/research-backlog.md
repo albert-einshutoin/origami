@@ -210,7 +210,7 @@ lists it only as P5 "large MoE".
 | ID | One line | Priority | Status | Covered by |
 |---|---|---|---|---|
 | E00 | Original model (Qwen3-0.6B at c1899de2) on the Phase 0 harness | P0 | done | `phase0/foundation` 259e500; `results/baseline.md`, `results/public_bench/public_bench.md` |
-| E01 | Plain 4-bit quantization of the original model | P1 | done | Phase 1; `results/ffn/e01/`, row `gguf-qwen3-0.6b-q4_k_m` |
+| E01 | Plain 4-bit quantization of the original model | P1 | done; per RAM tier pre-registered | Phase 1; `results/ffn/e01/`, row `gguf-qwen3-0.6b-q4_k_m`. Per tier: `experiment-log.md`, "E01 per RAM tier and E19" |
 | E02 | Structured FFN pruning (magnitude and activation importance) | P1 | done | Phase 1; `results/ffn/ffn.md` |
 | E03 | E02 + least-squares output recovery | P1 | done | Phase 1; `results/ffn/ffn.md` |
 | E04 | DEIM-type FFN reduction (activation SVD/POD + DEIM neuron selection) | P1 | done | Phase 1; `results/ffn/ffn.md` (collapsed) |
@@ -228,7 +228,7 @@ lists it only as P5 "large MoE".
 | E16 | Shared basis and diff compression for task adapters | P4* | not started | — |
 | E17 | CPU vs GPU efficiency per generation method | P3* | not started | — |
 | E18 | Reproduce an existing Loop Fix on a small Qwen | P1 | not started | — |
-| E19 | Weight edit vs generation control without weight changes | P1 | not started | — |
+| E19 | Weight edit vs generation control without weight changes | P1 | pre-registered (decode-penalty part; R22 kill test) | `experiment-log.md`, "E01 per RAM tier and E19" |
 | E20 | Port a capability gain with Rotation Editing | P1 | not started | — |
 | E21 | Next-Token Diff vs plain knowledge distillation | P2 | not started | — |
 | E22 | Port a diff between pre- and post-compression models | P4 (Patch Codec)* | not started | — |
