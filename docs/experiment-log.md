@@ -207,13 +207,17 @@ Out of scope here: reduction plus quantization (E06), all-layer sensitivity, seq
 - Decode is *faster* than E00 by more than the spread in 20 of 24 comparisons:
   - +0.3 to +0.5 tok/s at keep 0.75 and +0.5 to +1.0 tok/s at keep 0.5;
   - that is ≤ 3.0 %.
-  - The other 4 are within the spread: `activation:ls:0.75` and `deim:none:0.75`, at both prompt lengths. None is slower.
-- This matches the ≤ 3 % of weights removed. E00's 5-repeat decode spread (max − min 0.23–0.24 tok/s) is narrower than this effect, so the effect is real but practically small.
+  - The other 4 are within the spread: `activation:ls:0.75` and `deim:none:0.75`, at both prompt lengths. Two of these have slightly lower medians than E00: `activation:ls:0.75` at 128 tokens (37.39 vs 37.46 tok/s) and `deim:none:0.75` at 512 tokens (34.24 vs 34.33).
+  - In short: 20/24 faster beyond E00's spread, 4/24 within it, including 2 with lower medians.
+  - All of these come from the same sweep, not an independent re-measurement.
+- This matches the share of weights removed: at most 3.17 % (keep 0.5: 18,874,368 of 596,049,920; keep 0.75: 1.58 %). E00's 5-repeat decode spread (max − min 0.23–0.24 tok/s) is narrower than this effect, so the effect is real but practically small.
 
 **H15 (E01 has lower PPL than every FFN row with keep ≤ 0.5, and is smaller): not supported as worded.**
-- E01 PPL 21.16 is lower than 17 of the 18 rows with keep 0.5 or less (and lower than the removed row). The exception is `activation:none:0.5` at 20.76.
-- E01 is smaller than every row: 484 MB vs ≥ 1,117 MB (bf16 sizes).
-- On the size–quality plot, E01 dominates every FFN row except that one PPL point. Reducing layers 12–15 saves at most 6.3 % of parameters, so no FFN row comes close on size.
+- For 0 < keep ≤ 0.5, E01's PPL (21.16) is lower than 17 of the 18 rows. The exception is `activation:none:0.5` at 20.76. E01 is also lower than the removed row.
+- E01 is far smaller than every FFN row: 484.2 MB vs ≥ 1,116.6 MB (bf16 sizes). Reducing layers 12–15 saves at most 6.3 % of parameters, so no FFN row comes close on size.
+- E01 does **not** dominate on quality:
+  - Four FFN rows have lower PPL: `activation:none:0.75` 19.99, `deim:ls:0.75` 20.38, `activation:ls:0.75` 20.59 and `activation:none:0.5` 20.76.
+  - 12 of the 25 FFN rows have a higher mean public accuracy than E01's 43.75 %.
 
 **Memory (review finding).**
 - Every serve process builds its variant from the fp32 checkpoint.
