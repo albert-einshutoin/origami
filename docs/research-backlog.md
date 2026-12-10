@@ -1,6 +1,6 @@
 # Research backlog
 
-Sources: `concept-v0.1.md` (R01–R10), `concept-update-v0.2.md` (R11–R16, E00–E09), `concept-update-v0.3.md` (R17–R21, E10–E17) and `concept-update-v0.4.md` (R22–R26, E18–E28). These concept docs are proposals, not specs.
+Sources: `concept-v0.1.md` (R01–R10), `concept-update-v0.2.md` (R11–R16, E00–E09), `concept-update-v0.3.md` (R17–R21, E10–E17), `concept-update-v0.4.md` (R22–R26, E18–E28) and `concept-update-v0.5.md` (R27–R32, E29–E42). These concept docs are proposals, not specs.
 
 Priorities follow v0.4 §11:
 - P0: reproducible environment and measurement.
@@ -12,13 +12,17 @@ Priorities follow v0.4 §11:
 
 §11 names only some items. Priorities marked * are our own mapping by closest §11 item.
 
+R27–R32 and E29–E42 take their priority from v0.5 §15 instead (P0 foundation; P1 geometric analysis and structural compression; P2 geometric representation and recovery; P3 direct geometric computation; P4 compositional and personalized intelligence; P5 advanced representation). * again marks our mapping by closest §15 item.
+
 Status is one of: done, in progress, not started. Coverage cites the commit or result file.
+
+**Scheduling rule:** agents may work in parallel, but only one timing- or memory-sensitive job runs on the Mac mini at a time. Analysis, literature and code work can run alongside it.
 
 ## Research pillars
 
 | ID | Name | One line | Priority | Status | Covered by |
 |---|---|---|---|---|---|
-| R01 | Semantic Compression | Smaller vocabulary, tokenizer, embedding and LM head; keeping meaning rather than rare wording | P4* | not started | — |
+| R01 | Semantic Compression | Smaller vocabulary, tokenizer, embedding and LM head; keeping meaning rather than rare wording | P4* (owner: next after Phase 1) | not started | — |
 | R02 | Geometric Compression | Find the subspace that hidden states actually use (SVD/PCA/intrinsic dimension) and reduce in that basis | P1 | in progress | Phase 1 activation SVD/POD in E04/E05 |
 | R03 | Structural Folding | Fold shared structure: FFN reduction, shared bases, tensor decomposition, expert pruning | P1 | in progress | Phase 1 E02–E05 (`results/ffn/`) |
 | R04 | Stochastic Computing | Randomized linear algebra, stochastic rounding and Monte Carlo approximations where they beat exact math | P4* | not started | — |
@@ -44,6 +48,78 @@ Status is one of: done, in progress, not started. Coverage cites the commit or r
 | R24 | Adaptive Speculative Reasoning | Generate and verify candidates speculatively at the token, reasoning or latent level | P3 (token) / P4 (reasoning) / P5 (latent) | not started | — |
 | R25 | Adaptive Branching Looped Intelligence | Vary the number of reasoning paths along with depth, precision and width | P4 | not started | — |
 | R26 | Risk-Bounded Compute Scheduling | Allocate compute under an explicit risk/quality bound | P4* | not started | — |
+| R27 | Geometric Knowledge Representation | Hypothesis: hold concepts as geometric regions and relations (points, hyperspheres, boxes, cones) instead of independent vectors | P2* (Geometric Representation) | not started | — |
+| R28 | Procedural Weight Encoding | Hypothesis: weights ≈ primitive + shared basis + local coordinates + transformation + residual, to cut storage and memory traffic | P2 | not started | — |
+| R29 | Compositional Intelligence | Hypothesis: concept = base concept + transformation + relations + exceptions, removing redundancy | P4 | not started | — |
+| R30 | Geometric Intelligence Codec | Hypothesis: a model codec (GIC) that stores primitives, shared bases, rules and residuals rather than plain tensors | P3* (Progressive Geometric Codec) | not started | — |
+| R31 | Geometric Computing | Hypothesis: compute directly on the factorized form (e.g. W ≈ AB + R) without full reconstruction | P3 | not started | — |
+| R32 | Geometric Logic Verification | Hypothesis: check logical relations (subclass, disjointness) as geometric ones, formalized in Lean | P3 | not started | — |
+
+## Kill tests and review verdicts (R01–R32)
+
+Owner decisions (2026-12-11):
+- No freeze to ≤ 8 areas. All of R01–R32 stay in the backlog.
+- Each area must pass its **kill test** before it gets real experiment time.
+- R01 is the next research step, after the Phase 1 close-out and the E01-per-RAM-tier measurement.
+- E29–E42 stay not started.
+
+**Kill test:** the cheapest experiment that could falsify the area's central claim. Each takes ≤ ½ day on the Mac mini
+and has a pass/fail rule written before it runs. No kill test has been run yet. Each one is a proposal, and its
+thresholds are proposed defaults that the owner may adjust.
+
+Quality checks use the gates in [`success-criteria.md`](success-criteria.md). "Gate 2" means:
+- mean public-set drop ≤ 1 pt;
+- no task drop > 2 pts;
+- WikiText-2 PPL ≤ +5 %;
+- own-eval pass rate ≥ the original's 95 % Wilson lower bound.
+
+**Review verdicts:** the independent reviews of concept v0.1–v0.5 (`dev-loop/origami/reviews/`), given as Fable /
+Astra / Gemini, where P = plausible, D = doubtful, W = wrong. Fable is claude-fable-5-2, Astra is gpt-6.2-astra and
+Gemini is gemini-4-neon. **Source** names the falsifying experiment in a review's §4 that the kill test is taken from:
+- F = Fable A1–A10;
+- A = Astra ①–⑦;
+- G = Gemini A1–A9.
+
+**Status:**
+- in progress: Phase 1 rows exist.
+- next: the owner's chosen next step.
+- blocked: waits on another area's kill test.
+- not started: everything else.
+
+| ID | Status | F / A / G | Kill test (≤ ½ day) | Pass / fail rule | Source |
+|---|---|---|---|---|---|
+| R01 | next | P P P | Trim the vocabulary to tokens seen in a JA+EN corpus (32k and 48k), remap the embedding and the tied head, no training. | **Pass:** ≥ 18 % of params removed, Gate 2 met, token count on own-eval prompts up ≤ 5 %. **Fail:** otherwise. | G A4; F R01 |
+| R02 | in progress | D P D | Activation-whitened SVD of the FFN matrices in layers 12–15 at the rank that keeps 80 % of their bytes, then Q4_K_M, vs plain Q4_K_M at equal file bytes. | **Pass:** better PPL or own-eval mean than plain Q4 by > 2 SE at equal bytes. **Fail:** never better. | A ③; F A3 |
+| R03 | in progress | P P D | Phase 1 E02–E05 (run), plus a random-selection + LS control at keep 0.5, plus reduction + Q4_K_M vs Q4_K_M at equal bytes. | **Pass:** some reduction + quant point beats plain quant by > 2 SE at equal bytes. DEIM survives only if DEIM + LS beats activation + LS by > 1.5 pts own-eval or > 5 % PPL at keep ≤ 0.5. **Fail:** otherwise; DEIM is dropped. | F A3, A4; A ①; G A1 |
+| R04 | not started | W D W | Sampled (Monte Carlo) GEMV vs exact GEMV on one 1024 × 3072 FFN matrix on the M4 CPU. | **Pass:** reaches Q4_K_M-level relative output error at < 50 % of exact-GEMV time. **Fail:** otherwise. | F R04; G R04 |
+| R05 | not started | P P D | Entropy-code (zstd -19) the Q4_K_M GGUF; measure size and the added cold-load time. | **Pass:** ≥ 10 % smaller with ≤ 1 s added load on M4, *and* cold start is a measured problem in E01-per-tier. **Fail:** otherwise. | F R05; G R05 |
+| R06 | not started | D P P | Oracle router between two existing configs (original and keep-0.5 activation + LS) on the own eval: the upper bound of per-request routing. | **Pass:** the oracle saves ≥ 15 % time at equal own-eval pass rate. **Fail:** even the oracle saves less. | A R06; G R06 |
+| R07 | not started | D D D | Time-split personal calibration: calibrate the LS map on one own-eval category, test on held-out items of it and on the others. | **Pass:** target set + > 5 pts while other sets and PPL meet Gate 2, and break-even is < 5,000 queries. **Fail:** otherwise. Prior evidence: LS on JA task text raised own-eval in 8/8 and worsened PPL in 6/8 baseline pairs. | F A6; G A5 |
+| R08 | not started | P P P | Schema validator + constrained retry around the original model on the tool-calling eval. | **Pass:** tool exact match + ≥ 10 pts with ≤ 100 MB extra RAM. **Fail:** otherwise. | F R08; G R08 |
+| R09 | not started | P P P | Record expert traces of a small MoE (OLMoE-1B-7B class) on the own eval; replay through an LRU cache holding 25 % of experts. | **Pass:** ≥ 90 % per-token hit rate. **Fail:** < 70 %. In between: measure p95 latency. A 30B MoE under a 4/6 GB cap with < 5 tok/s or TTFT > 5 s also fails. | F A7; G A9 |
+| R10 | not started | P P D | Time-box ½ day to prove, in Lean 4, one property the code relies on (ridge-LS map optimality or the DEIM-map identity). | **Pass:** the proof surfaces an assumption the numeric tests miss. **Fail:** nothing new, so park R10. | F R10; G R10 |
+| R11 | not started | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. | **Pass:** recovers ≥ 50 % of the own-eval gap with PPL not worse. **Fail:** < 50 %, or 50M tokens would take > 1 week. | F A9; F R11 |
+| R12 | not started | P P P | Measure decode time and peak memory for ≥ 3 candidates (Q4_K_M, Q3_K_M, keep-0.5 + Q4) at 2 thread counts on the M4, vs their bytes and FLOPs ranking. | **Pass:** measured ranking differs from the bytes/FLOPs ranking, so measurement changes a decision. **Fail:** same ranking. | A R12; F A1 |
+| R13 | not started | P D D | L0 / learned gates over FFN neurons in layers 12–15, 2 h of training, vs activation + LS at the same keep, and vs fixed structure + same-budget LoRA. | **Pass:** beats both by > 2 SE on PPL. **Fail:** otherwise. | A R13 |
+| R14 | not started | D D D | Tie layer 13 to layer 12's weights (one pair looped) in pretrained Qwen3-0.6B, no training. | **Pass:** PPL ≤ 1.25×. **Fail:** worse, which means retrofitting loops needs training beyond budget. | G R14; F R14 |
+| R15 | not started | D D D | Teach 50 facts by a 30-min LoRA vs the same facts by retrieval into the prompt; then update 10 and delete 10. | **Pass:** LoRA recall ≥ retrieval recall and no stale values reappear. **Fail:** otherwise. | A R15; G R15 |
+| R16 | not started | P P P | Pick the tool by one forward pass (log-prob of each tool name) vs generation, on the tool-calling eval. | **Pass:** tool-name accuracy ≥ generated (71.4 %) at ≤ ⅕ the latency. **Fail:** otherwise. | A R16; G R16 |
+| R17 | not started | D D D | On the M4 CPU, time a 32-token batched forward vs 32 sequential decode steps (llama.cpp). | **Pass:** ≥ 1.2× faster per token. **Fail:** < 1.2×, so block generation cannot pay on CPU. | F A8; G R17 |
+| R18 | not started | P P P | From existing outputs: count own-eval items where the original is right and the keep-0.5 row is wrong. | **Pass:** ≥ 15 % of items, enough teacher signal. **Fail:** fewer. | A R18 |
+| R19 | blocked (R14, R17) | D D D | For one layer, compare the linearized delta update f(h) + JΔ to f(h + Δ) across consecutive tokens. | **Pass:** < 1 % relative error at < 50 % FLOPs. **Fail:** otherwise. Also killed if R14 and R17 both fail. | G R19; A R19 |
+| R20 | not started | P P P | Train two LoRAs (extraction, tool calling), 1 h each; TSV-merge them. | **Pass:** the merge is within 2 pts of each separate LoRA on its task. **Fail:** otherwise. | A R20 |
+| R21 | not started | P P P | 30-min LoRA throughput run for 0.6B and 1.7B on the M4. | **Pass:** 50M tokens fit in ≤ 1 week. **Fail:** > 1 week. | F A9 |
+| R22 | not started | D D D | E19 decode penalties (repetition / no-repeat-n-gram) on the original model's conversation eval. | **Fail (R22 killed):** penalties remove ≥ 80 % of loops, so no weight patch is needed. **Pass:** otherwise; then rotation edit vs direct LoRA. | G A8; F R22 |
+| R23 | blocked (R22) | D P D | Bytes of a rotation-edit diff vs a LoRA delta for the same behavior change. | **Pass:** < 50 % of LoRA bytes at equal effect. **Fail:** otherwise. | A R23; G R23 |
+| R24 | not started | D P D | Same timing as R17, plus a draft-model run (llama.cpp speculative) on the M4 CPU. | **Pass:** ≥ 1.2× speed-up at ≤ 1.5× RAM. **Fail:** slower or > 1.5× RAM. | F A8; G A7 |
+| R25 | not started | D D W | Best-of-N (N = 4) parallel branches vs one branch at equal wall time on the CPU, own eval. | **Pass:** higher pass rate per second. **Fail:** otherwise. | A ⑥ |
+| R26 | blocked (R25) | D P W | A confidence-based pruning rule on R25's branches: measure false-prune rate with CI. | **Pass:** false prune ≤ 5 % while cutting ≥ 30 % compute. **Fail:** otherwise. | A R26; G R26 |
+| R27 | not started | D D W | On one small ontology QA, compare box embeddings vs relation table + retrieval at equal total bytes, and check whether any LLM weights can be removed. | **Pass:** removes LLM bytes at equal QA accuracy. **Fail:** no LLM weights removable. | A ⑦; G R27 |
+| R28 | not started | D P D | One embedding and one FFN matrix at 3.0 bpw: local basis + coordinates + residual vs Q3_K and k-means AQ, real bytes including indices. | **Pass:** lower output error than both at equal bytes. **Fail:** otherwise. | F A5; A ④; G A3 |
+| R29 | not started | D D W | Write a testable definition: what a primitive is, how reconstruction is scored, and which model bytes it removes. | **Pass:** a definition exists that maps to removable bytes. **Fail:** none within ½ day, so drop R29. | F R29; A R29 |
+| R30 | blocked (R28) | D D W | R28's test, since R30 is R05 + R28 as a container. | **Pass/fail:** as R28. | F R30 |
+| R31 | not started | D P D | Time A(Bx) + Rx vs Q4_K_M GEMV for one 1024 × 3072 matrix on the M4, at the rank that gives equal output error. | **Pass:** faster at equal error. **Fail:** otherwise (break-even needs r ≤ 216 in fp16). | A ④; G R31 |
+| R32 | blocked (R27) | D P W | None of its own; R32 verifies R27's regions. | **Pass/fail:** killed if R27 fails. | G R32 |
 
 ## Experiments
 
@@ -78,5 +154,27 @@ Status is one of: done, in progress, not started. Coverage cites the commit or r
 | E26 | Search over branch count, loop count, precision and internal dimension | P4 | not started | — |
 | E27 | Distil high-compute search into a low-compute setting | P2* | not started | — |
 | E28 | Proof of concept for Latent-Level Speculation | P5 | not started | — |
+| E29 | Hypothesis test: intrinsic dimension of the Qwen embedding space | P1 | not started | — |
+| E30 | Hypothesis test: geometric distribution of FFN weights | P1* (local subspace analysis) | not started | — |
+| E31 | Hypothesis test: geometric structure of activations per task | P1* (local subspace analysis) | not started | — |
+| E32 | Hypothesis test: PCA vs SVD vs local PCA compression | P1 | not started | — |
+| E33 | Hypothesis test: approximation by spheres, ellipsoids and local subspaces | P1* (local subspace analysis) | not started | — |
+| E34 | Hypothesis test: weight compression with shared bases and transformation rules | P2 | not started | — |
+| E35 | Hypothesis test: recovering quality by adding residuals in stages | P2 | not started | — |
+| E36 | Hypothesis test: matrix ops directly on the compressed form | P3 | not started | — |
+| E37 | Hypothesis test: geometric knowledge representation vs plain embeddings | P2* (Geometric Representation) | not started | — |
+| E38 | Hypothesis test: reconstructing unseen concepts by composing known ones | P4 | not started | — |
+| E39 | Hypothesis test: subspace tuned to one user's activation distribution | P4 | not started | — |
+| E40 | Hypothesis test: geometric structure combined with Next-Token Diff | P2* (distillation / Capability-Aware Recovery) | not started | — |
+| E41 | Hypothesis test: reusing shared geometric computations | P3 | not started | — |
+| E42 | Hypothesis test: formal verification of geometric ops in Lean | P3 | not started | — |
 
 Phase 1 covers E01–E05. The statuses above are updated when Phase 1 results are committed.
+
+## v0.5 additions (R27–R32, E29–E42): hypotheses only
+
+- Every v0.5 item above is a research hypothesis. v0.5 itself says no existing implementation has been checked and no experiment has been run for R27–R32. None of E29–E42 is started, and none is part of Phase 1. Starting any of them needs the user's decision after the Phase 1 results.
+- v0.5 §15: do not interrupt the FFN reduction work. The geometric work extends R02 Geometric Compression and R03 Structural Folding.
+- **Assumption, not a measurement:** the v0.5 "theoretical capacity model" (10,000 × 1,024 vectors, 40.96 MB → 3.87 MB, 90.5 % smaller, 10.6×) assumes that shared bases and local coordinates approximate the vectors with a 5 % residual. v0.5 says itself that it is not measured. Its 10.6× is relative to **fp32** storage (10,000 × 1,024 × 4 B = 40.96 MB). It is not relative to bf16 or to a quantized model.
+- Plain 4-bit already gives about 8× against fp32 by bit count alone (32 / 4 bits per weight). Measured E01 file: Q4_K_M is 484,219,840 B. Against fp32 (596,049,920 params × 4 B = 2,384 MB) that is 4.9×, and against the BF16 GGUF it is 3.1×. The ratios are lower because Q4_K_M uses about 4.5–5 bits per weight and keeps some tensors at higher precision. Any future geometric or procedural codec must therefore beat **E01 at equal size and quality** (v0.5 §13 baselines), not fp32. Its total size must also count bases, rules, coordinates, residuals and metadata (v0.5 §17).
+
