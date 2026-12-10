@@ -1,0 +1,102 @@
+# Phase 1 FFN reduction sweep (E00, E02-E05, FFN-removed, E01 quality) on Qwen3-0.6B.
+# `uv run origami-ffn` uses [full]; `--quick` uses [quick] (results/quick/ffn/).
+# `--groups E00,E02,E03` runs only those groups. Rows already on disk are skipped (resume);
+# `--fresh` deletes the profile's results first. Decisions: docs/decisions.md D18-D23.
+#
+# Every reduced row keeps round(keep * 3072) intermediate neurons in each of `layers`, so
+# all methods at one keep ratio have the same parameter count (3 * 1024 * k per layer).
+
+[full]
+layers = [12, 13, 14, 15]
+ridge = 1e-2                         # LS ridge, chosen on the calibration hold-out split (D21)
+keeps = [0.75, 0.5, 0.25, 0.125]
+full_score_groups = ["E01"]          # these rows also get the full public bench (every item)
+
+[full.groups]
+E00 = ["orig"]
+E02 = ["ffn:magnitude:none", "ffn:activation:none"]
+E03 = ["ffn:magnitude:ls", "ffn:activation:ls"]
+E04 = ["ffn:deim:none"]
+E05 = ["ffn:deim:ls"]
+removed = ["ffn:none:none:0"]
+E01 = ["gguf:artifacts/e01/qwen3-0.6b-q4_k_m.gguf"]
+
+[full.calib]                          # Gram matrices, from the original model, one pass
+device = "cpu"
+dtype = "fp32"
+seed = 0
+
+[full.serve]                          # memory, speed, own 78-question eval (D22)
+device = "mps"
+dtype = "fp32"
+seed = 0
+prompt_tokens = [128, 512]
+output_tokens = 128
+warmup = 2
+repeats = 5
+eval_limit = 0                        # 0 = all 78 eval items
+
+[full.score]                          # public quality subset (D23); device as Phase 0 D15
+device = "cpu"
+dtype = "fp32"
+seed = 0
+batch_size = 4
+tasks = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+limit = 200                           # first 200 items per task
+wikitext = { context = 2048, stride = 2048, max_windows = 40 }
+
+[full.full_score]                     # = public_bench.toml [full]
+device = "cpu"
+dtype = "fp32"
+seed = 0
+batch_size = 4
+tasks = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+limit = 0
+wikitext = { context = 2048, stride = 2048, max_windows = 0 }
+
+[quick]
+layers = [12, 13, 14, 15]
+ridge = 1e-2
+keeps = [0.5]
+full_score_groups = []
+
+[quick.groups]
+E00 = ["orig"]
+E02 = ["ffn:activation:none"]
+E03 = ["ffn:activation:ls"]
+E04 = ["ffn:deim:none"]
+E05 = ["ffn:deim:ls"]
+E01 = ["gguf:artifacts/e01/qwen3-0.6b-q4_k_m.gguf"]
+
+[quick.calib]
+device = "cpu"
+dtype = "fp32"
+seed = 0
+
+[quick.serve]
+device = "mps"
+dtype = "fp32"
+seed = 0
+prompt_tokens = [128]
+output_tokens = 16
+warmup = 1
+repeats = 2
+eval_limit = 3
+
+[quick.score]
+device = "cpu"
+dtype = "fp32"
+seed = 0
+batch_size = 4
+tasks = ["arc_easy", "jmmlu"]
+limit = 10
+wikitext = { context = 2048, stride = 2048, max_windows = 2 }
+
+[quick.full_score]
+device = "cpu"
+dtype = "fp32"
+seed = 0
+batch_size = 4
+tasks = ["arc_easy"]
+limit = 10
+wikitext = { context = 2048, stride = 2048, max_windows = 2 }

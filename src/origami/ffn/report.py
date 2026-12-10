@@ -1,0 +1,165 @@
+"""Phase 1 report: one table row per variant, the collapse classification and the Pareto plot.
+
+Reads ``rows/*.json`` written by ``origami.ffn.sweep`` and writes ``ffn.json``, ``ffn.md`` and
+``pareto.png`` next to them. Collapse rule (pre-registered in docs/experiment-log.md, H13),
+always against the E00 row of the same profile and the same subset:
+
+    holds      PPL <= 1.25 x E00 and mean public acc drop <= 3 points
+    collapsed  PPL >  2 x E00  or  mean public acc drop > 10 points
+    degraded   anything in between
+"""
+
+from __future__ import annotations
+
+import json
+import statistics
+from pathlib import Path
+
+from origami.ffn.variants import Variant
+
+HOLD_PPL, HOLD_ACC = 1.25, 3.0
+COLLAPSE_PPL, COLLAPSE_ACC = 2.0, 10.0
+BF16_BYTES = 2
+TASKS = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+
+
+def _load(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _acc(tasks: dict, task: str) -> float | None:
+    t = tasks.get(task)
+    return None if t is None else 100 * t["metrics"]["acc"]["value"]
+
+
+def _median(case: dict, key: str) -> float:
+    return case[key]["median"]
+
+
+def summarize_row(group: str, spec: str, rows_dir: Path) -> dict | None:
+    v = Variant.parse(spec)
+    serve, score = _load(rows_dir / f"{v.name}.serve.json"), _load(rows_dir / f"{v.name}.score.json")
+    if serve is None and score is None:
+        return None
+    build = (serve or score)["build"]
+    params = build["params"]
+    row = {
+        "group": group, "variant": spec, "name": v.name, "selection": v.selection, "recovery": v.recovery,
+        "keep": v.keep if v.kind == "ffn" else (1.0 if v.kind == "orig" else None),
+        "params_total": params["total"], "params_ffn_layers": params["ffn_layers"],
+        # reduced rows are stored bf16 like the original checkpoint; E01 is its GGUF file
+        "size_bytes": build["gguf"]["bytes"] if v.kind == "gguf" else params["total"] * BF16_BYTES,
+        "size_basis": "gguf file" if v.kind == "gguf" else "params x 2 B (bf16)",
+        "calib_err": (statistics.mean(x["calib_output_rel_error"] for x in build["per_layer"].values()
+                                      if "calib_output_rel_error" in x) if build.get("per_layer") and v.keep else None),
+        "git": {s: d["env"]["git"] for s, d in (("serve", serve), ("score", score)) if d},
+    }
+    if score:
+        sc = score["score"]
+        accs = {t: _acc(sc["tasks"], t) for t in TASKS}
+        row.update(ppl=sc["wikitext2"]["ppl"], wikitext_windows=sc["wikitext2"]["n_windows"], acc=accs,
+                   acc_mean=statistics.mean(a for a in accs.values() if a is not None),
+                   limit=score["profile"]["limit"])
+    if serve:
+        s, ev = serve["serve"], serve["serve"]["eval"]
+        row.update(
+            own={"conversation_pass": ev["conversation"]["pass_rate"], "extraction_exact": ev["extraction"]["exact_rate"],
+                 "tool_exact": ev["tool_calling"]["exact_rate"]},
+            perf={c["prompt_tokens"]: {"ttft_s": _median(c, "ttft_s"), "decode_tok_s": _median(c, "decode_tok_s"),
+                                       "e2e_s": _median(c, "e2e_s"), "e2e_min": c["e2e_s"]["min"],
+                                       "e2e_max": c["e2e_s"]["max"]} for c in s["perf"]},
+            footprint_after_build=s["footprint_after_build_bytes"], peak_footprint_perf=max(
+                c["peak_footprint_sampled_bytes"] for c in s["perf"]),
+            serve_device=f"{s['device']}/{s['dtype']}")
+    full = _load(rows_dir / f"{v.name}.score_full.json")
+    if full:
+        fs = full["score"]
+        row["full"] = {"ppl": fs["wikitext2"]["ppl"], "acc": {t: _acc(fs["tasks"], t) for t in TASKS}}
+    return row
+
+
+def classify(row: dict, base: dict) -> str | None:
+    if "ppl" not in row or "ppl" not in base:
+        return None
+    ratio, drop = row["ppl"] / base["ppl"], base["acc_mean"] - row["acc_mean"]
+    if ratio > COLLAPSE_PPL or drop > COLLAPSE_ACC:
+        return "collapsed"
+    if ratio <= HOLD_PPL and drop <= HOLD_ACC:
+        return "holds"
+    return "degraded"
+
+
+def collect(dest: Path, profile: dict) -> list[dict]:
+    from origami.ffn.sweep import expand
+
+    rows = [r for g, s in expand(profile, None) if (r := summarize_row(g, s, dest / "rows"))]
+    base = next((r for r in rows if r["variant"] == "orig"), None)
+    for r in rows:
+        r["status"] = classify(r, base) if base else None
+        if base and "ppl" in r and "ppl" in base:
+            r["ppl_ratio"] = r["ppl"] / base["ppl"]
+            r["acc_drop"] = base["acc_mean"] - r["acc_mean"]
+    return rows
+
+
+def _f(x, fmt: str = ".1f", scale: float = 1.0) -> str:
+    return "—" if x is None else format(x * scale, fmt)
+
+
+def render(rows: list[dict], diag: list[dict] | None) -> str:
+    lines = ["# Phase 1: FFN reduction on Qwen3-0.6B (layers 12–15) vs structured pruning and 4-bit", "",
+             "Generated by `origami.ffn.report` from `rows/*.json`. Public scores are the first `limit` items per "
+             "task (0-shot `acc`, %) and the first WikiText-2 windows (seqlen 2048), cpu/fp32; own eval and speed "
+             "on the serve device. `status` uses the pre-registered collapse rule (docs/experiment-log.md H13). "
+             "E01 speed/memory here are the dequantized torch model, not 4-bit; see `e01/` for llama.cpp numbers.", "",
+             "Code: " + ", ".join(sorted({f"`{g['commit'][:7]}`" + (" (dirty)" if g["dirty"] else " (clean)")
+                                          for r in rows for g in r["git"].values()})) + " (dirty ignores `results/`).", "",
+             "| group | variant | keep | size MB | FFN params (L12–15) | calib err | PPL | ×E00 | mean acc | Δacc | "
+             + " | ".join(TASKS) + " | conv | extr | tool | TTFT128 ms | dec tok/s | footprint MB | status |",
+             "|" + "---|" * (21)]
+    for r in rows:
+        acc = r.get("acc", {})
+        perf = r.get("perf", {}).get(128) or r.get("perf", {}).get("128") or {}
+        own = r.get("own", {})
+        lines.append("| " + " | ".join([
+            r["group"], f"`{r['variant']}`", _f(r["keep"], "g"), _f(r["size_bytes"], ".0f", 1e-6),
+            f"{r['params_ffn_layers']:,}", _f(r["calib_err"], ".3f"), _f(r.get("ppl"), ".2f"), _f(r.get("ppl_ratio"), ".2f"),
+            _f(r.get("acc_mean")), _f(r.get("acc_drop") and -r["acc_drop"], "+.1f"),
+            *[_f(acc.get(t)) for t in TASKS],
+            _f(own.get("conversation_pass"), ".0f", 100), _f(own.get("extraction_exact"), ".0f", 100),
+            _f(own.get("tool_exact"), ".0f", 100), _f(perf.get("ttft_s"), ".0f", 1000), _f(perf.get("decode_tok_s")),
+            _f(r.get("footprint_after_build"), ".0f", 1e-6), r.get("status") or "—"]) + " |")
+    full = [r for r in rows if "full" in r]
+    if full:
+        lines += ["", "## Full public bench (every item)", "",
+                  "| variant | PPL | " + " | ".join(TASKS) + " |", "|" + "---|" * (2 + len(TASKS))]
+        for r in full:
+            lines.append(f"| `{r['variant']}` | {_f(r['full']['ppl'], '.2f')} | "
+                         + " | ".join(_f(r["full"]["acc"].get(t)) for t in TASKS) + " |")
+    if diag:
+        lines += ["", "## Calibration output error (mean over layers; in-sample / held-out)", "",
+                  "Relative FFN output error from the Gram matrices only (`diagnose.py`); held-out = fit on 4/5 of "
+                  "the calibration items, measured on the other 1/5.", "",
+                  "| keep | selection | none | ls |", "|---|---|---|---|"]
+        for keep in sorted({d["keep"] for d in diag}, reverse=True):
+            for sel in ("magnitude", "activation", "deim"):
+                cell = {}
+                for rec in ("none", "ls"):
+                    ds = [d for d in diag if d["keep"] == keep and d["selection"] == sel and d["recovery"] == rec]
+                    if ds:
+                        cell[rec] = (f"{statistics.mean(d['in_sample'] for d in ds):.3f} / "
+                                     f"{statistics.mean(d['held_out'] for d in ds):.3f}")
+                lines.append(f"| {keep:g} | {sel} | {cell.get('none', '—')} | {cell.get('ls', '—')} |")
+    return "\n".join(lines) + "\n"
+
+
+def write(dest: Path, profile: dict) -> list[dict]:
+    rows = collect(dest, profile)
+    diag = _load(dest / "diagnose.json")
+    (dest / "ffn.json").write_text(json.dumps({"rows": rows, "diagnose": diag}, indent=1, default=str), encoding="utf-8")
+    (dest / "ffn.md").write_text(render(rows, diag), encoding="utf-8")
+    if any("ppl" in r for r in rows):
+        from origami.ffn.plot import pareto
+
+        pareto(rows, dest / "pareto.png")
+    return rows

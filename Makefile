@@ -4,7 +4,8 @@ export PIP_CACHE_DIR := $(CURDIR)/.cache/pip
 export HF_HOME := $(CURDIR)/.cache/hf
 export HF_DATASETS_CACHE := $(CURDIR)/.cache/hf/datasets
 
-.PHONY: results baseline h2 public-bench public-bench-quick rescore quick test capture clean-artifacts clean-cache
+.PHONY: results baseline h2 public-bench public-bench-quick rescore quick test capture clean-artifacts clean-cache \
+        phase1 ffn ffn-quick e01 e01-quick
 
 results:         ## everything: H2b run, public benchmarks, then the full baseline that links both (~2.5 h)
 	$(MAKE) h2
@@ -28,6 +29,22 @@ rescore:         ## re-score saved eval outputs with the current scorer (no mode
 
 quick:           ## smoke test (~2 min) -> results/quick/
 	uv run origami-baseline --quick
+
+phase1:          ## Phase 1 from scratch: FFN sweep (E00, E02-E05, FFN removed, E01 quality) + E01 in llama.cpp (~8 h)
+	uv run origami-ffn --fresh
+	$(MAKE) e01
+
+ffn:             ## FFN sweep, resumes from rows on disk; GROUPS=E00,E02 to run a subset -> results/ffn/
+	uv run origami-ffn $(if $(GROUPS),--groups $(GROUPS))
+
+ffn-quick:       ## FFN sweep smoke test (~15 min) -> results/quick/ffn/
+	uv run origami-ffn --quick $(if $(GROUPS),--groups $(GROUPS))
+
+e01:             ## E01 native: build llama.cpp b13151, BF16 + Q4_K_M GGUF, llama-bench + llama-perplexity -> results/ffn/e01/
+	uv run origami-e01
+
+e01-quick:
+	uv run origami-e01 --quick
 
 test:
 	uv run pytest -q

@@ -1,0 +1,183 @@
+import math
+
+import pytest
+import torch
+from torch import nn
+
+from origami.ffn import gguf_weights, reduce, report
+from origami.ffn.variants import Variant, ZeroMLP, apply_ffn, param_counts
+
+
+def _layer(n=24, d=8, t=400, rank=None, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    gate, up, down = (torch.randn(n, d, generator=g, dtype=torch.float64),
+                      torch.randn(n, d, generator=g, dtype=torch.float64),
+                      torch.randn(d, n, generator=g, dtype=torch.float64))
+    if rank is None:
+        h = torch.randn(t, n, generator=g, dtype=torch.float64)
+    else:
+        h = torch.randn(t, rank, generator=g, dtype=torch.float64) @ torch.randn(rank, n, generator=g, dtype=torch.float64)
+    return gate, up, down, h
+
+
+def _direct_error(down, h, index, m):
+    return math.sqrt(((h[:, index] @ m.T - h @ down.T) ** 2).sum() / ((h @ down.T) ** 2).sum())
+
+
+# --- reduction math ---------------------------------------------------------------
+
+def test_output_error_matches_direct_computation():
+    gate, up, down, h = _layer()
+    gram = h.T @ h
+    for sel in reduce.SELECTIONS:
+        for rec in reduce.RECOVERIES:
+            red = reduce.reduce_layer(gate, up, down, gram, 10, sel, rec, 1e-3)
+            assert reduce.output_error(down, gram, red.index, red.down) == pytest.approx(
+                _direct_error(down, h, red.index, red.down), rel=1e-9)
+
+
+def test_qdeim_is_exact_when_activations_lie_in_the_pod_span():
+    gate, up, down, h = _layer(rank=5)
+    red = reduce.reduce_layer(gate, up, down, h.T @ h, 5, "deim", "none", 0.0)
+    assert _direct_error(down, h, red.index, red.down) < 1e-8
+
+
+def test_ls_with_zero_ridge_is_the_least_squares_solution():
+    gate, up, down, h = _layer()
+    index = torch.tensor([1, 4, 7, 9, 15, 20])
+    m = reduce.ls_map(down, h.T @ h, index, 0.0)
+    expected = torch.linalg.lstsq(h[:, index], h @ down.T).solution.T
+    assert torch.allclose(m, expected, atol=1e-9)
+
+
+def test_ls_never_worse_than_slicing_in_sample():
+    gate, up, down, h = _layer()
+    gram = h.T @ h
+    for sel in ("magnitude", "activation", "deim"):
+        sliced = reduce.reduce_layer(gate, up, down, gram, 8, sel, "none", 0.0)
+        fitted = reduce.reduce_layer(gate, up, down, gram, 8, sel, "ls", 0.0)
+        assert torch.equal(sliced.index, fitted.index)
+        assert reduce.output_error(down, gram, fitted.index, fitted.down) <= reduce.output_error(
+            down, gram, sliced.index, sliced.down) + 1e-12
+
+
+def test_reduced_layer_slices_gate_and_up_rows():
+    gate, up, down, h = _layer()
+    red = reduce.reduce_layer(gate, up, down, h.T @ h, 6, "magnitude", "none", 0.0)
+    assert torch.equal(red.gate, gate[red.index]) and torch.equal(red.up, up[red.index])
+    assert torch.equal(red.down, down[:, red.index])
+    assert red.index.tolist() == sorted(red.index.tolist()) and len(set(red.index.tolist())) == 6
+
+
+def test_selection_scores():
+    gate, up, down, h = _layer()
+    gram = h.T @ h
+    i = 3
+    assert reduce.magnitude_scores(gate, up, down)[i] == pytest.approx(
+        float(gate[i].norm() * up[i].norm() * down[:, i].norm()))
+    assert reduce.activation_scores(gram, down)[i] == pytest.approx(float(h[:, i].norm() * down[:, i].norm()))
+
+
+def test_reduce_layer_rejects_bad_k():
+    gate, up, down, h = _layer()
+    with pytest.raises(ValueError):
+        reduce.reduce_layer(gate, up, down, h.T @ h, 0, "magnitude", "none", 0.0)
+    with pytest.raises(ValueError):
+        reduce.reduce_layer(gate, up, down, h.T @ h, 25, "magnitude", "none", 0.0)
+
+
+# --- variants ---------------------------------------------------------------------
+
+def test_variant_parse_round_trip_and_validation():
+    assert Variant.parse("orig").spec == "orig"
+    v = Variant.parse("ffn:deim:ls:0.25")
+    assert (v.selection, v.recovery, v.keep, v.kept(3072)) == ("deim", "ls", 0.25, 768)
+    assert v.name == "ffn-deim-ls-0.25"
+    assert Variant.parse("ffn:none:none:0").kept(3072) == 0
+    assert Variant.parse("gguf:artifacts/e01/x-q4.gguf").name == "gguf-x-q4"
+    for bad in ("ffn:deim:ls:1", "ffn:deim:ls:0", "ffn:foo:ls:0.5", "ffn:deim:bar:0.5", "quant", "ffn:deim:ls"):
+        with pytest.raises(ValueError):
+            Variant.parse(bad)
+
+
+class _MLP(nn.Module):
+    def __init__(self, d, n):
+        super().__init__()
+        self.gate_proj, self.up_proj = nn.Linear(d, n, bias=False), nn.Linear(d, n, bias=False)
+        self.down_proj = nn.Linear(n, d, bias=False)
+
+    def forward(self, x):
+        return self.down_proj(nn.functional.silu(self.gate_proj(x)) * self.up_proj(x))
+
+
+class _Toy(nn.Module):
+    def __init__(self, d=8, n=20, layers=3):
+        super().__init__()
+        self.config = type("C", (), {"intermediate_size": n})()
+        self.model = nn.Module()
+        self.model.layers = nn.ModuleList(nn.Module() for _ in range(layers))
+        for block in self.model.layers:
+            block.mlp = _MLP(d, n)
+
+
+def _hidden(mlp, x):
+    return nn.functional.silu(mlp.gate_proj(x)) * mlp.up_proj(x)
+
+
+def test_apply_ffn_output_equals_reduced_map_and_counts_params():
+    torch.manual_seed(0)
+    model, d, n = _Toy().double(), 8, 20
+    x = torch.randn(300, d, dtype=torch.float64)
+    grams = {i: (h := _hidden(model.model.layers[i].mlp, x).detach()).T @ h for i in (1, 2)}
+    ref = {i: [p.weight.detach().clone() for p in (m.gate_proj, m.up_proj, m.down_proj)]
+           for i, m in ((i, model.model.layers[i].mlp) for i in (1, 2))}
+    h_ref = {i: _hidden(model.model.layers[i].mlp, x).detach() for i in (1, 2)}
+    before = param_counts(model, [1, 2])
+    facts = apply_ffn(model, Variant.parse("ffn:activation:ls:0.5"), [1, 2], grams, 1e-3)
+    after = param_counts(model, [1, 2])
+    assert before["ffn_layers"] == 2 * 3 * d * n and after["ffn_layers"] == 2 * 3 * d * 10
+    assert before["total"] - after["total"] == 2 * 3 * d * 10
+    for i in (1, 2):
+        assert facts[i]["k"] == 10
+        red = reduce.reduce_layer(*ref[i], grams[i], 10, "activation", "ls", 1e-3)
+        expected = h_ref[i][:, red.index] @ red.down.T
+        assert torch.allclose(model.model.layers[i].mlp(x), expected, atol=1e-10)
+    assert isinstance(model.model.layers[0].mlp, _MLP)
+
+
+def test_keep_zero_removes_the_ffn():
+    model = _Toy()
+    apply_ffn(model, Variant.parse("ffn:none:none:0"), [0], {}, 0.0)
+    assert isinstance(model.model.layers[0].mlp, ZeroMLP)
+    x = torch.randn(3, 8)
+    assert torch.equal(model.model.layers[0].mlp(x), torch.zeros_like(x))
+    assert param_counts(model, [0])["ffn_layers"] == 0
+
+
+# --- GGUF names and the report rule ----------------------------------------------
+
+def test_gguf_names_map_to_hf_modules():
+    assert gguf_weights.hf_name("token_embd.weight") == "model.embed_tokens.weight"
+    assert gguf_weights.hf_name("output.weight") == "lm_head.weight"
+    assert gguf_weights.hf_name("blk.13.ffn_down.weight") == "model.layers.13.mlp.down_proj.weight"
+    assert gguf_weights.hf_name("blk.0.attn_k_norm.weight") == "model.layers.0.self_attn.k_norm.weight"
+    with pytest.raises(KeyError):
+        gguf_weights.hf_name("blk.0.ffn_gate_exps.weight")
+
+
+@pytest.mark.parametrize(("ppl", "acc", "status"), [
+    (21.0, 50.0, "holds"), (25.0, 47.0, "holds"), (25.1, 50.0, "degraded"), (21.0, 46.9, "degraded"),
+    (40.0, 45.0, "degraded"), (40.1, 50.0, "collapsed"), (21.0, 39.9, "collapsed"),
+])
+def test_collapse_rule(ppl, acc, status):
+    assert report.classify({"ppl": ppl, "acc_mean": acc}, {"ppl": 20.0, "acc_mean": 50.0}) == status
+
+
+def test_time_l_memory_lines_are_parsed():
+    from origami.ffn.llamacpp import parse_time_l
+
+    stderr = ("        1.23 real         0.50 user         0.10 sys\n"
+              "           669204480  maximum resident set size\n"
+              "                   0  average shared memory size\n"
+              "           195051008  peak memory footprint\n")
+    assert parse_time_l(stderr) == {"max_rss_bytes": 669204480, "peak_footprint_bytes": 195051008}

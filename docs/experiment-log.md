@@ -94,3 +94,38 @@ Format: ID, date, hypothesis, setup (baseline + the one changed variable), resul
 
 ---
 <!-- Phase 1 entries go below. Each must cite the baseline row it compares against. -->
+
+## Phase 1: FFN reduction vs structured pruning vs plain 4-bit
+
+### Pre-registration (2026-12-10, written before any Phase 1 quality row ran)
+
+Setup for every row: `experiments/ffn_sweep.toml` [full]. Qwen3-0.6B at c1899de2. Only the FFN of layers 12–15 is changed, and each method keeps the same k neurons per layer (decisions D19–D21). Public quality is the D23 subset (first 200 items per task, 40 WikiText-2 windows, cpu/fp32). The own 78q eval, speed and memory run on mps/fp32 (D22). Baseline row: **E00 of the same sweep** (`orig`, same subset, same devices), not the Phase 0 numbers.
+
+Already measured before this was written (diagnostic only, not a quality result): the relative FFN output error from the Gram matrices (`results/ffn/diagnose.json`). With LS, DEIM-selected and activation-selected neurons give about the same error. Without LS, the DEIM interpolation map has a worse held-out error than activation slicing, and it exceeds 1 at keep ≤ 0.5.
+
+**Collapse rule (H13)**. Compare each row with E00:
+- **Holds:** PPL ≤ 1.25× E00 and the mean 6-task accuracy drops by ≤ 3 points.
+- **Collapsed:** PPL > 2× E00 or the mean accuracy drops by > 10 points.
+- **Degraded:** anything in between.
+
+The **collapse point** of a method is the largest keep ratio at which that method is "collapsed".
+
+Hypotheses (verdicts come after the runs, each as supported / not supported / inconclusive):
+- **H10**: at keep ≤ 0.5, ORIGAMI (E04: POD + Q-DEIM with the DEIM map) has lower WikiText PPL than both E02 slicing baselines at the same keep.
+  - Expectation from the diagnostic: **not supported**, because the DEIM map's held-out error is worse.
+  - "Supported" needs a lower PPL at every keep ≤ 0.5 against both selections.
+- **H11**: LS recovery lowers WikiText PPL for every selection at every keep (E03 vs E02, E05 vs E04).
+  - "Supported" needs all 12 pairs.
+  - "Not supported" applies if any pair gets worse by more than run-to-run noise. Rows are deterministic, so any increase counts.
+- **H12**: with LS, DEIM selection beats activation selection (E05 vs E03-activation): lower PPL at a majority of keeps and no worse mean accuracy by more than 1 point.
+  - Expectation from the diagnostic: **inconclusive**, because the calibration errors are within 0.01.
+- **H14**: at keep ≥ 0.5, decode speed and TTFT on mps/fp32 differ from E00 by less than run-to-run spread.
+  - Run-to-run spread here means the min–max range over 5 repeats.
+  - Reason: layers 12–15 hold 37.7M of about 596M parameters (6.3 %). Even keep 0.5 removes only about 3 % of the weights read per decoded token (18.9M of about 596M: 28 blocks of about 15.7M plus the 155.6M lm_head).
+- **H15**: E01 (Q4_K_M, about 3× smaller on disk) has a better quality-for-size than every FFN row.
+  - E01 has a lower WikiText PPL than every FFN row with keep ≤ 0.5, and it is smaller than all of them.
+  - Arithmetic, not a hypothesis: reducing only layers 12–15 can save at most 6.3 % of parameters (37.7M), even with the FFN removed. 4-bit saves about 68 % of file size.
+
+Out of scope here: reduction plus quantization (E06), all-layer sensitivity, sequential recalibration, small devices.
+
+<!-- Phase 1 results go below, one entry per run, citing the E00 row they compare against. -->

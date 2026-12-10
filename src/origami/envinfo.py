@@ -31,11 +31,16 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def git_state() -> dict[str, object]:
-    return {
+def git_state(exclude: str | None = None) -> dict[str, object]:
+    """HEAD and whether the tree differs from it; ``exclude`` ignores one path (e.g. the output dir)."""
+    args = ["git", "status", "--porcelain"] + (["--", ".", f":(exclude){exclude}"] if exclude else [])
+    state: dict[str, object] = {
         "commit": _cmd(["git", "rev-parse", "HEAD"]),
-        "dirty": _cmd(["git", "status", "--porcelain"]) not in ("", "unknown"),
+        "dirty": _cmd(args) not in ("", "unknown"),
     }
+    if exclude:
+        state["dirty_ignores"] = exclude
+    return state
 
 
 def collect() -> dict[str, object]:
