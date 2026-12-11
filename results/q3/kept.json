@@ -1,0 +1,55 @@
+{
+  "counts_sha256": "e6bfd68c50d225bf1ac06857c38291bcf22ec14f856c4ab90efb5effd2b01303",
+  "seen_ids": 101315,
+  "unseen_normal": 50328,
+  "always_kept": 282,
+  "pad_dropped": 267,
+  "arms": {
+    "32000": {
+      "n": 32000,
+      "kept": 32000,
+      "shortfall": 0,
+      "from_start": 282,
+      "always_kept": 282,
+      "added_walk": 25244,
+      "added_fill": 0,
+      "skipped_no_room": {
+        "walk": 1,
+        "fill": 0
+      },
+      "via_ancestor_walk": 6474,
+      "via_ancestor_fill": 0,
+      "ancestors_never_seen": 41,
+      "kept_seen": 31880,
+      "kept_unseen": 120,
+      "kept_unseen_excluding_always": 41,
+      "corpus_tokens_covered": 420769838,
+      "new_vs_start": 31718,
+      "keep_file_sha256": "f6d3fddad831b69cea5a0582ae4b8045ba2243dbf608f74601b61051927fc7ab",
+      "subset_of_previous": true
+    },
+    "47161": {
+      "n": 47161,
+      "kept": 47161,
+      "shortfall": 0,
+      "from_start": 32000,
+      "always_kept": 282,
+      "added_walk": 13691,
+      "added_fill": 0,
+      "skipped_no_room": {
+        "walk": 0,
+        "fill": 0
+      },
+      "via_ancestor_walk": 1470,
+      "via_ancestor_fill": 0,
+      "ancestors_never_seen": 17,
+      "kept_seen": 47024,
+      "kept_unseen": 137,
+      "kept_unseen_excluding_always": 58,
+      "corpus_tokens_covered": 425370612,
+      "new_vs_start": 15161,
+      "keep_file_sha256": "f96586c5736303e5065ba9361f5ae08de1934a709c8e6382812ef36dcb412dec",
+      "subset_of_previous": true
+    }
+  }
+}

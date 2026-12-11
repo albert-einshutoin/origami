@@ -26,4 +26,10 @@ if [ ! -x "$BIN/llama-score" ] || [ "$SRC" -nt "$BIN/llama-score" ]; then
   c++ -isysroot "$SYSROOT" -std=c++17 -O2 -Wno-deprecated-declarations -I"$DIR/include" -I"$DIR/ggml/include" \
     -I"$DIR/vendor" "$SRC" -L"$BIN" -lllama -lggml -lggml-base -Wl,-rpath,"$(cd "$BIN" && pwd)" -o "$BIN/llama-score"
 fi
+# llama-tok (native/llama_tok.cpp): JSONL tokenizer with raw token bytes (vocabulary only), same libllama.
+TSRC="$(cd "$(dirname "$0")/.." && pwd)/native/llama_tok.cpp"
+if [ ! -x "$BIN/llama-tok" ] || [ "$TSRC" -nt "$BIN/llama-tok" ]; then
+  c++ -isysroot "$SYSROOT" -std=c++17 -O2 -Wno-deprecated-declarations -I"$DIR/include" -I"$DIR/ggml/include" \
+    -I"$DIR/vendor" "$TSRC" -L"$BIN" -lllama -lggml -lggml-base -Wl,-rpath,"$(cd "$BIN" && pwd)" -o "$BIN/llama-tok"
+fi
 echo "$DIR @ $SHA"

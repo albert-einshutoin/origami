@@ -1,14 +1,13 @@
-"""R01 kill test (Q3) tooling: vocabulary arithmetic, the registered selection step, and the GGUF rewrite.
+"""R01 kill test (Q3) tooling: vocabulary arithmetic, the registered cut / fill, and the GGUF rewrite.
 
-Registered rule (``docs/research-backlog.md`` R01, ``docs/experiment-log.md`` Q3 and "Owner decisions on Q1"):
-trim the vocabulary to tokens seen in a JA+EN corpus, arms of 32,000 and 47,161 tokens, remap the embedding
-and the tied head, no training. Pass: >= 18 % of params removed, Gate 2 met, token count on own-eval prompts
-up <= 5 %.
+Registered rule (``docs/research-backlog.md`` R01, ``docs/experiment-log.md`` Q3 and "Q3 pre-registration
+(owner decisions 2026-12-11)"): trim the vocabulary to the arms of 32,000 and 47,161 tokens chosen from corpus A
+counts, remap the embedding and the tied head, no training. Pass: >= 18 % of params removed, Gate 2 met, token
+count on own-eval prompts up <= 5 %.
 
-Only what that text fixes is implemented. The pre-registration does not name the corpus, the rule that cuts
-the seen set to an arm's size, which tokens are always kept, or how the prompt tokens are counted, so
-``select_arm`` refuses to choose (``SelectionUnspecified``) and the rewrite takes an explicit kept-id list.
-The base GGUF (E01's untied BF16 or Q2's tied BF16) is a parameter; nothing here picks one.
+``cut_fill`` is the registered selection (point 2): the always-kept 282 tokens (point 3), then seen tokens by
+count (ties by old id) each with its missing merge ancestors when the whole unit fits, then unseen normal tokens
+in old-id order under the same unit rule; a list short of N is reported, never built.
 """
 
 from __future__ import annotations
@@ -24,10 +23,6 @@ CONTROL_TYPES = (3,)  # llama.cpp LLAMA_TOKEN_TYPE_CONTROL
 SPECIAL_ID_KEYS = ("tokenizer.ggml.bos_token_id", "tokenizer.ggml.eos_token_id",
                    "tokenizer.ggml.padding_token_id", "tokenizer.ggml.unknown_token_id")
 TOKEN_ARRAY_KEYS = ("tokenizer.ggml.tokens", "tokenizer.ggml.token_type", "tokenizer.ggml.scores")
-
-
-class SelectionUnspecified(RuntimeError):
-    """The pre-registration does not fix how to reach the arm size from the seen set."""
 
 
 @dataclass(frozen=True)
@@ -82,12 +77,85 @@ def seen_token_ids(token_ids) -> list[int]:
     return sorted({int(t) for t in token_ids})
 
 
-def select_arm(seen: list[int], n_keep: int) -> list[int]:
-    if len(seen) == n_keep:
-        return list(seen)
-    raise SelectionUnspecified(
-        f"{len(seen)} tokens seen, arm size {n_keep}: the pre-registration does not say how to "
-        f"{'cut' if len(seen) > n_keep else 'fill'} to the arm size (open point for the owner)")
+NORMAL_TYPE = 1
+USER_DEFINED_TYPE = 4
+PAD_TYPE = 5
+TEMPLATE_TOKENS = ("<tool_call>", "</tool_call>", "<tool_response>", "</tool_response>", "<think>", "</think>")
+N_ALWAYS = 282
+
+
+def always_kept(tokens: list[str], token_types: list[int]) -> list[int]:
+    """The 256 byte tokens, every control token and the 6 user-defined template tokens (point 3)."""
+    idx = {t: i for i, t in enumerate(tokens)}
+    alphabet = byte_level_alphabet()
+    if not all(a in idx and token_types[idx[a]] == NORMAL_TYPE for a in alphabet):
+        raise ValueError("a byte token is missing or not a normal token")
+    control = [i for i, t in enumerate(token_types) if t in CONTROL_TYPES]
+    user = [i for i, t in enumerate(token_types) if t == USER_DEFINED_TYPE]
+    if sorted(tokens[i] for i in user) != sorted(TEMPLATE_TOKENS):
+        raise ValueError(f"user-defined tokens are not the 6 template tokens: {[tokens[i] for i in user]}")
+    return sorted({idx[a] for a in alphabet} | set(control) | set(user))
+
+
+def merge_parents(tokens: list[str], merges: list[str]) -> dict[int, tuple[int, int]]:
+    """Token id -> the ids of the two parts of the merge that makes it; one merge per result or it raises."""
+    idx = {t: i for i, t in enumerate(tokens)}
+    out: dict[int, tuple[int, int]] = {}
+    for m in merges:
+        a, b = m.split(" ", 1)
+        child = idx[a + b]
+        if child in out:
+            raise ValueError(f"token {child} is made by more than one merge")
+        out[child] = (idx[a], idx[b])
+    return out
+
+
+def ancestors(token: int, parents: dict[int, tuple[int, int]]) -> set[int]:
+    """Both parts of the merge that makes ``token``, recursively down to tokens no merge makes (bytes)."""
+    out: set[int] = set()
+    stack = list(parents.get(token, ()))
+    while stack:
+        t = stack.pop()
+        if t not in out:
+            out.add(t)
+            stack.extend(parents.get(t, ()))
+    return out
+
+
+def seen_order(counts) -> list[int]:
+    """Seen token ids by corpus count, descending; ties by old id, ascending."""
+    return sorted((i for i, c in enumerate(counts) if c > 0), key=lambda i: (-int(counts[i]), i))
+
+
+def fill_order(counts, token_types: list[int]) -> list[int]:
+    """Unseen normal tokens in old-id order."""
+    return [i for i, t in enumerate(token_types) if t == NORMAL_TYPE and (i >= len(counts) or counts[i] == 0)]
+
+
+def cut_fill(n: int, start: set[int], seen: list[int], fill: list[int],
+             parents: dict[int, tuple[int, int]]) -> dict:
+    """Walk ``seen`` then ``fill`` from ``start``; each candidate enters with its missing ancestors if all fit."""
+    kept = set(start)
+    if len(kept) > n:
+        raise ValueError(f"start set of {len(kept)} exceeds N = {n}")
+    added = {"walk": [], "fill": []}
+    via_ancestor: dict[str, set[int]] = {"walk": set(), "fill": set()}
+    skipped = {"walk": 0, "fill": 0}
+    for phase, candidates in (("walk", seen), ("fill", fill)):
+        for t in candidates:
+            if len(kept) == n:
+                break
+            if t in kept:
+                continue
+            unit = {t} | (ancestors(t, parents) - kept)
+            if len(kept) + len(unit) <= n:
+                kept |= unit
+                added[phase].append(t)
+                via_ancestor[phase] |= unit - {t}
+            else:
+                skipped[phase] += 1
+    return {"n": n, "kept": sorted(kept), "shortfall": n - len(kept), "added": added,
+            "via_ancestor": via_ancestor, "skipped": skipped}
 
 
 def byte_level_alphabet() -> set[str]:
@@ -158,8 +226,11 @@ def write_reduced(src: Path, dst: Path, kept: list[int]) -> dict:
     if len(tokens) != shape.n_vocab:
         raise ValueError(f"{len(tokens)} tokens vs {shape.n_vocab} embedding rows")
     old_to_new, new_merges = remap(tokens, merges, kept)
-    replaced: dict[str, object] = {k: [reader.fields[k].contents()[i] for i in kept]
-                                   for k in TOKEN_ARRAY_KEYS if k in reader.fields}
+    replaced: dict[str, object] = {}
+    for k in TOKEN_ARRAY_KEYS:
+        if k in reader.fields:
+            values = reader.fields[k].contents()  # decode once: contents() rebuilds the whole list per call
+            replaced[k] = [values[i] for i in kept]
     replaced["tokenizer.ggml.merges"] = new_merges
     for k in SPECIAL_ID_KEYS:
         if k in reader.fields:

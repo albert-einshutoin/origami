@@ -1,0 +1,34 @@
+{
+  "original": {
+    "name": "qwen3-0.6b-tied-bf16.gguf",
+    "bytes": 1198182272,
+    "sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962"
+  },
+  "candidate": {
+    "name": "r01-47161-bf16.gguf",
+    "bytes": 979369568,
+    "sha256": "06a807abd09997176714d62de5a471595027c48272b9aa4148ef421b56772b96"
+  },
+  "b": 0.7052264035963395,
+  "c": 0.7403147985087263,
+  "pooled_c_minus_b": 0.0350883949123868,
+  "exp_pooled_c_minus_b": 1.0357112563591584,
+  "equal_weight_mean_d": 0.03523665434000386,
+  "interval": {
+    "n_windows": 40,
+    "mean_diff": 0.03523665434000386,
+    "sd": 0.015907940891166303,
+    "lo": 0.030306822970734122,
+    "hi": 0.04016648570927359
+  },
+  "bound_ln_1_05": 0.04879016416943205,
+  "verdict": "PASS",
+  "scored_bytes": {
+    "original": 345174,
+    "candidate": 345180
+  },
+  "scored_tokens": {
+    "original": 81880,
+    "candidate": 83975
+  }
+}

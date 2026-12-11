@@ -1,0 +1,94 @@
+{
+  "versions": {
+    "python": "3.12.13",
+    "transformers": "5.27.0",
+    "tokenizers": "0.23.3",
+    "mwparserfromhell": "0.7.3",
+    "uv_lock_sha256": "366a7cbf639e4d3130be32a121351ff7d64c5123add9e00e5e110c92c6c38f6a"
+  },
+  "inputs": {
+    "ja_dump": {
+      "name": "jawiki-20261201-pages-articles-multistream1.xml-p1p114794.bz2",
+      "bytes": 409419560,
+      "sha1": "c5751e63528293bc074332727ed2c1e8a792aa07",
+      "sha256": "1b41e38c4330e97dc8f1efac9d8eaa3cbd89110630eb52e97672357f09e1bb00"
+    },
+    "en_extract": {
+      "bytes": 1181167547,
+      "sha256": "a945452eb8dc4b9b0f31ebdb36786f25eb1373fd8f1f3b7cde0089c511c8309b"
+    },
+    "en_inventory": {
+      "rows": 23743,
+      "sha256": "6ef5a2c53ddb49286356b222408969d9a9065560b19b1c6e52d89df5db5b79d1"
+    },
+    "tokenizer": {
+      "repo": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "gguf_sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962",
+    "wikitext2": {
+      "train": {
+        "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+        "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7",
+        "titles": 629
+      },
+      "validation": {
+        "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+        "sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c",
+        "titles": 60
+      },
+      "test": {
+        "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+        "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+        "titles": 62
+      }
+    },
+    "wikitext2_title_keys": 742,
+    "eval_strings": {
+      "eval": 78,
+      "eval_v2": 600,
+      "calibration": 45,
+      "jmmlu": 7536
+    }
+  },
+  "ja": {
+    "pages_in_file": 80524,
+    "ns0_non_redirect": 59625,
+    "excluded_eval_text": 1,
+    "excluded_by_source": {
+      "eval": 0,
+      "eval_v2": 0,
+      "calibration": 0,
+      "jmmlu": 1
+    },
+    "used": 59624,
+    "tokens": 293003401,
+    "stripped_digest": "fbb85d497db29e6317ea28601d2948be3f0e625dcb9ff54536b74c3391a3b3a6"
+  },
+  "en": {
+    "pages": 23743,
+    "excluded_eval_text_all_pages": 0,
+    "excluded_by_source_all_pages": {
+      "eval": 0,
+      "eval_v2": 0,
+      "calibration": 0,
+      "jmmlu": 0
+    },
+    "wikitext2_title_matches_all_pages": 23,
+    "walk_visited": 23743,
+    "walk_skipped": {
+      "wikitext2_title": 23
+    },
+    "used": 23720,
+    "tokens": 134448539,
+    "over_ja": -158554862,
+    "shortfall": 158554862,
+    "stripped_digest": "93201ce5a333f1ac66493684f678eeb321d640a388b6422bc0d9cbd706352bef"
+  },
+  "counts": {
+    "total_tokens": 427451940,
+    "seen_ids": 101315,
+    "n_vocab": 151936,
+    "counts_npy_sha256": "e6bfd68c50d225bf1ac06857c38291bcf22ec14f856c4ab90efb5effd2b01303"
+  }
+}

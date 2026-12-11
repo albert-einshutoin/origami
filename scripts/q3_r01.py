@@ -4,10 +4,9 @@ Usage:
     python scripts/q3_r01.py --base BASE.gguf --arm {32000,47161} --dry-run
     python scripts/q3_r01.py --base BASE.gguf --arm 47161 --keep-ids KEEP.txt --out OUT.gguf
 
-BASE is E01's untied BF16 or Q2's tied BF16; the owner chooses, this script does not. KEEP.txt holds one
-old token id per line, in the order of the new ids. How that list is chosen is not fixed by the
-pre-registration (see ``origami.r01``), so the script never builds it. --dry-run reads only the GGUF header
-and prints the plan and the arithmetic.
+BASE is Q2's tied BF16 (Q3 pre-registration, point 5). KEEP.txt holds one old token id per line, in the
+order of the new ids; ``scripts/q3_select.py`` builds it from corpus A (``scripts/q3_corpus.py``) by the
+registered cut / fill. --dry-run reads only the GGUF header and prints the plan and the arithmetic.
 """
 
 from __future__ import annotations
@@ -37,11 +36,11 @@ def plan(base: Path, arm: int) -> dict:
             "selection": "tokens seen in a JA+EN corpus; embedding and tied head remapped; no training",
             "pass": f">= {r01.TARGET_REMOVED:.0%} of params removed, Gate 2 met, "
                     f"own-eval prompt tokens up <= {r01.PROMPT_TOKENS_UP_MAX:.0%}",
-            "open": ["corpus (source, revision, hash, JA/EN mix)",
-                     "rule that cuts or fills the seen set to the arm size",
-                     "tokens always kept (256 byte tokens, control tokens) and whether they count in the arm",
-                     "own-eval prompt set and counting for the <= 5 % rule (eval or eval v2; chat template or raw)",
-                     "base file (untied E01 BF16 vs tied Q2 BF16), which also sets the removal denominator"],
+            "registered": ["corpus A: jawiki-20261201 part 1 + enwiki-20261001 extract, equal token share",
+                           "cut / fill by corpus count, merge ancestors added with each token; 47,161 nests 32,000",
+                           "282 always kept inside N (256 bytes, 20 control, 6 template); 267 PAD dropped",
+                           "prompt rule: all 600 eval v2 prompts, chat template, llama.cpp parse_special, total",
+                           "base: Q2 tied BF16; denominator 596,049,920"],
         },
         "steps": ["read KEEP ids (arm size, distinct, in range)", "check_kept: byte tokens, control ids, merge reachability",
                   "write_reduced: subset vocab rows of " + ", ".join(shape.vocab_tensors) + "; tokens, types, merges, special ids remapped",

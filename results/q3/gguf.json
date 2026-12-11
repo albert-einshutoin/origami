@@ -1,0 +1,70 @@
+{
+  "base": {
+    "name": "qwen3-0.6b-tied-bf16.gguf",
+    "bytes": 1198182272,
+    "sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962"
+  },
+  "T_q4_k_m_bytes": 396704640,
+  "quantizer": {
+    "tool": "llama-quantize",
+    "build": "b13151",
+    "commit": "f7c9e79",
+    "type": "Q4_K_M",
+    "imatrix": null
+  },
+  "denominator_params": 596049920,
+  "arms": {
+    "32000": {
+      "bf16": {
+        "name": "r01-32000-bf16.gguf",
+        "bytes": 947778720,
+        "sha256": "12b9ab9c012216bfe6c8755bef96b1232d7913e9af23d6591571d33458832019"
+      },
+      "q4_k_m": {
+        "name": "r01-32000-q4_k_m.gguf",
+        "bytes": 291183776,
+        "sha256": "5e3ccda68149db62eff1858ad77f0bc5a956e6eef4243d31b847750fd6e8c0b6"
+      },
+      "build": {
+        "n_keep": 32000,
+        "merges_kept": 31718,
+        "merges_before": 151387,
+        "removal": {
+          "n_keep": 32000,
+          "removed_params": 122814464,
+          "removed_frac": 0.20604727872457393,
+          "meets_target": true
+        }
+      },
+      "removed_params": 122814464,
+      "removed_pct": 20.604728,
+      "q4_k_m_bytes_vs_T_pct": 26.5994
+    },
+    "47161": {
+      "bf16": {
+        "name": "r01-47161-bf16.gguf",
+        "bytes": 979369568,
+        "sha256": "06a807abd09997176714d62de5a471595027c48272b9aa4148ef421b56772b96"
+      },
+      "q4_k_m": {
+        "name": "r01-47161-q4_k_m.gguf",
+        "bytes": 304460160,
+        "sha256": "dfec45160f09d86b57ddc79555d3143b24ab9a8a7943a55d8507460d8ca2cd91"
+      },
+      "build": {
+        "n_keep": 47161,
+        "merges_kept": 46879,
+        "merges_before": 151387,
+        "removal": {
+          "n_keep": 47161,
+          "removed_params": 107289600,
+          "removed_frac": 0.18000103078614624,
+          "meets_target": true
+        }
+      },
+      "removed_params": 107289600,
+      "removed_pct": 18.000103,
+      "q4_k_m_bytes_vs_T_pct": 23.2527
+    }
+  }
+}

@@ -744,6 +744,95 @@ What this changes and what it does not:
 
 **Known build step (not a decision).** The own-eval harness tokenizes with the base HF tokenizer. R01 needs either a matching reduced HF tokenizer or a llama.cpp path before Gate 2 can be scored.
 
+**Q3 results (2026-12-12): R01 kill test FAIL. Both arms fail the ≤ 5 % prompt rule. The 32k arm also fails Gate 2's byte-level PPL; the 47,161 arm passes it. Own eval and JMMLU not scored (stopped there per the owner).**
+- Verdict path. The registered R01 rule is "Pass: ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. Fail: otherwise." Each arm fails the prompt condition, so neither can pass whatever the unscored Gate 2 parts give. The R01 kill test therefore FAILs by its registered rule. Nothing in the pre-registration was changed.
+- Corpus A (`results/q3/corpus.json`).
+  - Inputs:
+    - JA dump `jawiki-20261201-pages-articles-multistream1.xml-p1p114794.bz2`, downloaded from dumps.wikimedia.org: 409,419,560 B, sha1 `c5751e63…a792aa07` (matches the dump's sha1sums), sha256 `1b41e38c…e1bb00`.
+    - EN extract and inventory as pinned (`a945452e…1c8309b`, `6ef5a2c5…db5b79d1`).
+  - Versions: Python 3.12.13, transformers 5.27.0, tokenizers 0.23.3 (locked env, `uv.lock` sha256 `366a7cbf…c38f6a`), and mwparserfromhell 0.7.3 in a separate venv layered on the locked one (`uv.lock` untouched).
+  - WikiText-2 titles at `b08601e0`:
+    - train: 629 titles, sha256 `e83889ba…c0d9f7`;
+    - validation: 60 titles, `204929b7…511c4c`;
+    - test: 62 titles, `5f1bea06…246d91`;
+    - 742 distinct keys in all.
+  - Eval strings: 78 / 600 / 45 / 7,536 (eval / eval_v2 / calibration / JMMLU).
+  - JA:
+    - 80,524 pages in the file, of which 59,625 are ns 0 non-redirect.
+    - 1 article was excluded for eval text (source: JMMLU; 0 for eval, eval_v2 and calibration).
+    - 59,624 articles used, 293,003,401 tokens.
+  - EN:
+    - 0 articles excluded for eval text; 23 skipped as WikiText-2 title matches.
+    - The walk used all 23,720 remaining pages: 134,448,539 tokens.
+    - **Shortfall 158,554,862 tokens.** EN ran out before reaching JA. Per the block, all pages were taken and nothing else changed.
+  - Total: 427,451,940 tokens; 101,315 ids seen. counts sha256 `e6bfd68c…b01303`. Stripped-text digests: JA `fbb85d49…b3a6`, EN `93201ce5…2bef`.
+- Cut / fill (`results/q3/kept.json`). 282 always kept; 267 PAD dropped; 50,328 unseen normal tokens available for the fill.
+  - 32,000:
+    - 25,244 tokens added from the walk, plus 6,474 merge ancestors that came with them;
+    - 1 candidate skipped for lack of room; no fill;
+    - 41 kept ancestors were never seen as tokens;
+    - no shortfall;
+    - keep list sha256 `f6d3fddad831b69cea5a0582ae4b8045ba2243dbf608f74601b61051927fc7ab`.
+  - 47,161 (starts from the 32,000 set, which it contains):
+    - 13,691 added from the walk, plus 1,470 ancestors;
+    - no skip; no fill;
+    - 17 more never-seen ancestors (58 in all outside the always-kept 282);
+    - no shortfall;
+    - keep list sha256 `f96586c5736303e5065ba9361f5ae08de1934a709c8e6382812ef36dcb412dec`.
+  - Kept lists cover 420,769,838 and 425,370,612 of the corpus tokens. `check_kept` found nothing missing in either list.
+- Files (`results/q3/gguf.json`). Base: the Q2 tied BF16 (`42b83edd…af5b7a962`). Q4_K_M from stock `llama-quantize` b13151 `f7c9e79`, no imatrix, as for T; the tied embedding becomes Q6_K, as in T.
+  - 32,000:
+    - reduced BF16 947,778,720 B, `12b9ab9c012216bfe6c8755bef96b1232d7913e9af23d6591571d33458832019`; 31,718 of 151,387 merges kept;
+    - Q4_K_M 291,183,776 B, `5e3ccda68149db62eff1858ad77f0bc5a956e6eef4243d31b847750fd6e8c0b6` (26.60 % smaller than T's 396,704,640 B).
+  - 47,161:
+    - reduced BF16 979,369,568 B, `06a807abd09997176714d62de5a471595027c48272b9aa4148ef421b56772b96`; 46,879 merges kept;
+    - Q4_K_M 304,460,160 B, `dfec45160f09d86b57ddc79555d3143b24ab9a8a7943a55d8507460d8ca2cd91` (23.25 % smaller than T).
+- 18 % arithmetic on 596,049,920 elements:
+  - 32,000: (151,936 − 32,000) × 1,024 = 122,814,464 = **20.604728 %** (≥ 18 %, met);
+  - 47,161: (151,936 − 47,161) × 1,024 = 107,289,600 = **18.000103 %** (met).
+- Prompt rule (`results/q3/prompt_tokens.json`). All 600 eval v2 prompts, rendered with `apply_chat_template(..., tokenize=False)` and the runner's arguments, tokenized by llama.cpp (`llama-tok`, `parse_special` true, no added BOS or EOS).
+  - Original tied BF16: 122,142 tokens. This equals the HF runner's own `render` total.
+  - 32,000: 146,522 tokens (+19.96 %). **FAIL.**
+  - 47,161: 137,650 tokens (+12.70 %). **FAIL.**
+  - Descriptive, per category (32k / 47,161):
+    - conversation +4.73 % / +4.42 %;
+    - extraction +5.63 % / +2.86 %;
+    - tool_calling +25.58 % / +16.42 %;
+    - raw user text alone +1.25 % / +0.56 %.
+  - Most of the growth is in the tool definitions and the JSON of the tool-calling template.
+- Gate 2 byte-level WikiText-2 (`results/q3/ppl_bytes_*.json`, `gate2_ppl_bytes_*.json`).
+  - Setup:
+    - 40 byte windows from the original's llama.cpp tokenization (2,048 / 2,048; the original re-tokenizes them into 40 × 2,047 scored tokens, as in Q0);
+    - no BOS (`add_bos` false); every window's pieces join back exactly.
+  - b (original) = 0.705226 nats per byte over 345,174 scored bytes.
+  - 32,000:
+    - c = 0.784700 over 345,187 B (86,564 tokens); pooled c − b = 0.079474, exp = 1.0827;
+    - equal-weight mean d 0.079466, sd 0.022230;
+    - 95 % interval [0.072577, 0.086355], lower bound > ln 1.05 = 0.048790 → **FAIL**.
+  - 47,161:
+    - c = 0.740315 over 345,180 B (83,975 tokens); pooled c − b = 0.035088, exp = 1.0357;
+    - mean d 0.035237, sd 0.015908;
+    - interval [0.030307, 0.040166], upper bound ≤ ln 1.05 → **PASS**.
+  - The comparison is each reduced BF16 against the original tied BF16 (same dtype: `success-criteria.md`, "All comparisons are against the original model in the same dtype").
+- Build fix on the way. `r01.write_reduced` called `field.contents()` once per kept id, which is quadratic. It now decodes each token array once; the output is the same function of the inputs.
+- Known build step, for the record (not done):
+  - Own eval of a reduced file needs either a reduced HF tokenizer, or a llama.cpp path through `llama-server` on the reduced GGUF.
+  - A reduced HF tokenizer would be `tokenizer.json` with the vocab cut to the kept ids in new-id order, the merges filtered as in `r01.remap`, and the added tokens remapped.
+  - The llama.cpp path is the same one QR's own eval already uses.
+  - JMMLU and the public tasks already run through `llama-score` on any GGUF.
+- Runs. One heavy job at a time, all exit 0. Wall time and peak RSS:
+  - corpus: 411 s, 8.83 GB (8 workers);
+  - cut / fill: 3 s;
+  - each reduced BF16: 9–12 s;
+  - each Q4_K_M: 2.4 s;
+  - prompt counts: under 1 min;
+  - byte PPL: 83 / 53 / 53 s, 1.40 / 1.94 / 1.47 GB.
+- Disk and storage.
+  - Free space: / 42 GiB and Satechi 26 GiB before; 42 / 25 GiB after.
+  - The reduced BF16 files were deleted after scoring (rebuild in seconds from the keep lists).
+  - Raw logs, commands, keep lists, counts and the Q4_K_M files stay outside the repo, with a SHA256 list.
+- Downloads: the JA dump part 1 and its sha1sums file (dumps.wikimedia.org). Nothing else; the HF caches were already present and the runs were offline.
+
 **Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).
 - Quantize the BF16 GGUF to Q4_K_S and Q3_K_M; llama-perplexity on the same text as E01. slope_q = ln(PPL_small / PPL_Q4_K_M) per 1 % of file bytes saved. FFN slopes for comparison (per 1 % of the Q4_K_M file): 0.020 / 0.026 / 0.039 (activation slice keep 0.75, keep 0.5, activation + LS keep 0.5).
 - slope_q ≤ 0.010: record, and stop for an owner report (Fable would close R03's equal-bytes test as FAIL; per the owner this is reported, not ended).
