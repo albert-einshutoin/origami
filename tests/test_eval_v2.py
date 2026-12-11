@@ -19,7 +19,7 @@ TEXT_FIELD = {"conversation": "user", "extraction": "text", "tool_calling": "use
 NEAR_DUP_JACCARD = 0.5  # char-bigram Jaccard on normalized text (templated requests that differ only in a slot value sit near 0.5)
 _STRIP = re.compile(r"[\s\W_]+")
 
-pytestmark = pytest.mark.skipif(
+needs_eval_v2 = pytest.mark.skipif(
     not all((V2 / f"{c}.jsonl").is_file() for c in CATEGORIES),
     reason="evals/eval_v2 is private and not in the public repo (see evals/README.md)",
 )
@@ -60,6 +60,7 @@ def concrete(expected):
     return expected
 
 
+@needs_eval_v2
 @pytest.mark.parametrize("category", CATEGORIES)
 def test_size_and_ids(category):
     rows = items("eval_v2", category)
@@ -68,6 +69,7 @@ def test_size_and_ids(category):
     assert [r["id"] for r in rows] == expected_ids
 
 
+@needs_eval_v2
 def test_conversation_schema():
     for item in items("eval_v2", "conversation"):
         assert set(item) == {"id", "user", "must_include_any"}
@@ -77,6 +79,7 @@ def test_conversation_schema():
             assert group and all(isinstance(k, str) and k.strip() for k in group), item["id"]
 
 
+@needs_eval_v2
 def test_extraction_expected_keys_equal_schema_keys():
     for item in items("eval_v2", "extraction"):
         assert set(item) == {"id", "schema", "text", "expected"}
@@ -118,6 +121,7 @@ def _check_value(value, schema: dict, where: str):
         assert value in schema["enum"], where
 
 
+@needs_eval_v2
 def test_tool_calling_items_match_tool_schema():
     rows, lib = items("eval_v2", "tool_calling"), tools_v2()
     no_call = [r for r in rows if r["expected"] is None]
@@ -140,17 +144,20 @@ def test_tool_calling_items_match_tool_schema():
             _check_value(value, params["properties"][key], f"{item['id']}.{key}")
 
 
+@needs_eval_v2
 def test_every_tool_is_exercised():
     used = {r["expected"]["name"] for r in items("eval_v2", "tool_calling") if r["expected"]}
     assert used == set(tools_v2())
 
 
+@needs_eval_v2
 @pytest.mark.parametrize("category", CATEGORIES)
 def test_no_duplicates_inside_v2(category):
     normalized = [norm(item[TEXT_FIELD[category]]) for item in items("eval_v2", category)]
     assert len(set(normalized)) == len(normalized)
 
 
+@needs_eval_v2
 @pytest.mark.parametrize("other", ["eval", "calibration"])
 def test_no_exact_or_near_duplicate_overlap_with_v1_and_calibration(other):
     theirs = [(norm(t), bigrams(norm(t))) for t in texts(other)]
@@ -164,6 +171,7 @@ def test_no_exact_or_near_duplicate_overlap_with_v1_and_calibration(other):
     assert worst < NEAR_DUP_JACCARD, worst
 
 
+@needs_eval_v2
 def test_scorer_gives_full_marks_to_perfect_extraction_answers():
     for item in items("eval_v2", "extraction"):
         answer = json.dumps({k: concrete(v) for k, v in item["expected"].items()}, ensure_ascii=False)
@@ -171,6 +179,7 @@ def test_scorer_gives_full_marks_to_perfect_extraction_answers():
         assert result["exact"], (item["id"], result["field_results"])
 
 
+@needs_eval_v2
 def test_scorer_gives_full_marks_to_perfect_tool_calling_answers():
     for item in items("eval_v2", "tool_calling"):
         expected = item["expected"]
@@ -183,6 +192,7 @@ def test_scorer_gives_full_marks_to_perfect_tool_calling_answers():
         assert result["exact"] and result["decision_ok"] and result["name_ok"] and result["parse_ok"], item["id"]
 
 
+@needs_eval_v2
 def test_scorer_rejects_wrong_tool_and_spurious_call():
     call_item = next(r for r in items("eval_v2", "tool_calling") if r["expected"])
     wrong = '<tool_call>{"name": "no_such_tool", "arguments": {}}</tool_call>'
@@ -190,6 +200,7 @@ def test_scorer_rejects_wrong_tool_and_spurious_call():
     assert not scoring.score_tool_call(wrong, None)["exact"]
 
 
+@needs_eval_v2
 def test_scorer_gives_full_marks_to_perfect_conversation_answers():
     for item in items("eval_v2", "conversation"):
         keywords = "、".join(group[0] for group in item["must_include_any"])
@@ -198,6 +209,7 @@ def test_scorer_gives_full_marks_to_perfect_conversation_answers():
         assert result["pass"], (item["id"], result["checks"])
 
 
+@needs_eval_v2
 def test_eval_set_wiring_keeps_default_behaviour():
     item = next(r for r in items("eval_v2", "tool_calling") if r["expected"] and r["expected"]["name"] == "navigate_to")
     _, tools = prompts.build_messages("tool_calling", item, "eval_v2")
