@@ -423,6 +423,41 @@ What this changes and what it does not:
 - QR is no longer on hold. It runs as registered (candidate order, tied-vocabulary fix, stage A then B, stop rule, INCONCLUSIVE handling and frozen floors 30 / 60 / 35 % all unchanged); T is its first candidate, scored like any other. No new threshold is added.
 - Q3 keeps its registration (arms 32k and 47,161; 18 % target). Its open points (corpus, the rule that cuts or fills the seen set to the arm size, always-kept tokens, prompt-token counting for the ≤ 5 % rule, base file) are not settled by this decision.
 
+**QR candidate 1 results: T (2026-12-11; run as registered in "QR. Reference quant search", "Own-eval procedure" and success-criteria.md "Prospective procedure"; verdict: FAIL at stage A).**
+- Candidate: T, Q2's tied-vocabulary Q4_K_M (`artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf`, 396,704,640 bytes, sha256 `d3cc1186…2f75f41`), already built and checked in Q2. Reference: the original BF16 GGUF (sha256 `b3314af7…51cf6bac`). Runtime: Q0's settings (`experiments/e01_tiers.toml`), llama.cpp b13151 (`f7c9e791`): public tasks through `llama-score` (0-shot, n_ctx 2,049, 4 threads, all layers on the GPU, seeds 0), own eval through `llama-server` (eval v2, plain arm).
+- Stage A screen, the six public tasks, paired per item against the original on the same items:
+  - Items: first 200 of ARC-Easy, ARC-Challenge, HellaSwag, PIQA and WinoGrande, as in Q0 (a stratified sample for these five is still an open owner question); JMMLU on the stratified screen sample (`evals/jmmlu_screen/items.tsv`, seed 20261211) against JB's records.
+  - The original had no `llama-score` run on the five non-JMMLU tasks (Q0 scored only Q4_K_M), so it was scored on them first, as the same-runtime reference. T's JMMLU screen re-run matches Q2's records item for item.
+
+  | task (n = 200) | original k | T k | both | original only | T only | neither | drop (pts) | paired 95 % (pts) | McNemar p |
+  |---|---|---|---|---|---|---|---|---|---|
+  | ARC-Easy | 118 | 101 | 93 | 25 | 8 | 74 | 8.5 | [2.98, 14.02] | 0.0046 |
+  | ARC-Challenge | 55 | 51 | 43 | 12 | 8 | 137 | 2.0 | [−2.38, 6.38] | 0.50 |
+  | HellaSwag | 87 | 83 | 81 | 6 | 2 | 111 | 2.0 | [−0.76, 4.76] | 0.29 |
+  | PIQA | 133 | 135 | 129 | 4 | 6 | 61 | −1.0 | [−4.10, 2.10] | 0.75 |
+  | WinoGrande | 122 | 116 | 101 | 21 | 15 | 63 | 3.0 | [−2.88, 8.88] | 0.41 |
+  | JMMLU screen | 71 (JB) | 63 | 53 | 18 | 10 | 119 | 4.0 | [−1.17, 9.17] | 0.18 |
+
+  - Six-task mean drop: exactly 37/1200 = **3.083 pts**. Per-task variance of the mean difference is s²/n; the mean's is the sum over 36, as registered. Paired 95 % interval **[1.196, 4.971] pts**.
+  - Rule (success-criteria.md, "Prospective procedure", item 2): FAIL only if this lower bound is above the 1.0-pt margin. 1.196 > 1.0: **stage A FAIL.** With the n-denominator variance the lower bound is 1.201, which is the same call. The per-task rule is not applied at stage A.
+- Stage B: **not run** (stage A FAIL). No WikiText-2 per-window NLL was scored for T.
+- Own eval (eval v2, 200 items per category, paired against the original's records; Newcombe's paired score interval; floors frozen 30 / 60 / 35 %). This is reported per candidate as the QR row asks, and it does not change the stage A verdict:
+
+  | category | original k | T k | both | original only | T only | neither | drop (pp) | paired 95 % (pp) | McNemar p | floor | category |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | conversation (pass) | 78 | 51 (25.5 %) | 33 | 45 | 18 | 104 | 13.5 | [5.82, 20.96] | 0.0009 | 30 %: not met | FAIL |
+  | extraction (exact) | 135 | 127 (63.5 %) | 120 | 15 | 7 | 58 | 4.0 | [−0.67, 8.65] | 0.13 | 60 %: met | INCONCLUSIVE |
+  | tool calls (exact, 200) | 88 | 52 (26.0 %) | 49 | 39 | 3 | 109 | 18.0 | [12.01, 23.80] | < 0.0001 | 35 %: not met | FAIL |
+
+  - Two categories FAIL, so the own eval is a FAIL. Extraction was not enlarged, because the own eval already FAILs and the source of items past 200 is still an open owner question.
+- **Verdict for T: FAIL** (stage A). It is not the Gate 1 size reference. Per the QR row, a FAIL moves to the next candidate (Q5_K_S), which has **not** been started. The stock-layout Q4_K_M has also not yet been scored under this procedure. No registered hypothesis is tested by QR alone, so no failed hypothesis is recorded.
+- Wall time (whole process, `/usr/bin/time -l`) and peak RSS, all exit 0:
+  - original, five tasks: 123 s, `llama-score` 2,019,016,704 B;
+  - T, five tasks: 114 s, 907,968,512 B;
+  - T, JMMLU screen: 48 s, 820,707,328 B;
+  - T, own eval: 602 s, `llama-server` 5,552,783,360 B.
+- Run from 7b06423. The tree differed only by the new driver `scripts/qr_run.py`, `scripts/qr_stats.py`, `src/origami/paired.py` and its tests, all committed with these results. Results: `results/qr/qwen3-0.6b/bf16/stageA/` and `results/qr/qwen3-0.6b/T/`, with the verdict in `qr_T.json`. Raw logs, commands, the server log and disk readings stay outside the repo with a SHA256 list.
+
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
 **Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).

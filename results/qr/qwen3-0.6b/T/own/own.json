@@ -1,0 +1,90 @@
+{
+  "job": "own",
+  "model": {
+    "key": "T",
+    "path": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+    "bytes": 396704640,
+    "sha256": "d3cc1186378e47edc7f3667a7c49ccb12a5b0ec444bdb62fca07a23b62f75f41"
+  },
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.255,
+      "rubric_mean": 0.7825,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.98,
+        "finished": 0.64,
+        "no_loop": 0.38,
+        "no_think_tag": 1.0,
+        "on_topic": 0.695
+      },
+      "seconds": 459.5642694160051,
+      "errors": 0
+    },
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.635,
+      "field_accuracy": 0.8486312399355878,
+      "json_rate": 1.0,
+      "seconds": 58.38401249999879,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.26,
+      "name_accuracy": 0.315,
+      "decision_accuracy": 0.315,
+      "parse_rate": 1.0,
+      "seconds": 80.76231070799986,
+      "errors": 0
+    }
+  },
+  "records_file": "results/qr/qwen3-0.6b/T/own/own_records.jsonl",
+  "arm": {},
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 599.9993828339793,
+  "peak_rss_bytes": {
+    "children": 5552783360,
+    "driver": 368476160
+  },
+  "git": {
+    "commit": "7b064235d971bf5746e63db6a4ba8e544809b9c2",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "candidate": "T (Q2 arm T: tied-vocabulary Q4_K_M, QR candidate 1)",
+  "file": {
+    "path": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+    "bytes": 396704640,
+    "sha256": "d3cc1186378e47edc7f3667a7c49ccb12a5b0ec444bdb62fca07a23b62f75f41"
+  },
+  "reference": {
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "stage_reached": "A",
+  "stage_A": {
+    "rule": "FAIL only if the paired 95 % lower bound of the public-set mean drop is above 1.0 pt (success-criteria.md, Prospective procedure, item 2)",
+    "mean_drop": "37/1200",
+    "mean_drop_pts": 3.0833333333333335,
+    "ci95_pts": [
+      1.1958768677305192,
+      4.970789798936147
+    ],
+    "result": "FAIL"
+  },
+  "stage_B": "not run (stage A FAIL)",
+  "own_eval": {
+    "conversation": "FAIL",
+    "extraction": "INCONCLUSIVE",
+    "tool_calling": "FAIL"
+  },
+  "own_eval_result": "FAIL (conversation and tool calls below their floors, lower bounds of the drop above 5 pp); reported per the QR row, does not change the stage A verdict",
+  "verdict": "FAIL",
+  "next": "QR moves to the next candidate (Q5_K_S); not started in this step. The stock-layout Q4_K_M is also still to be scored under the new procedure."
+}
