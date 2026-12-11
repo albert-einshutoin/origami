@@ -7,7 +7,7 @@ All data in this directory was written for this project (no third-party datasets
 | `eval/conversation.jsonl` | 25 Japanese daily-conversation prompts with keyword groups |
 | `eval/extraction.jsonl` | 25 Japanese texts, a key schema, and expected field values |
 | `eval/tool_calling.jsonl` | 28 requests (24 should call exactly one tool, 4 should call none) |
-| `eval_v2/*.jsonl` | larger eval set, 200 + 200 + 200 items (see below) |
+| `eval_v2/*.jsonl` | larger eval set, 200 + 200 + 200 items; private, not in the repo (see below) |
 | `tools_v2.json` | `tools.json` plus `navigate_to`, `make_call`, `set_thermostat`; used only with `eval_v2` |
 | `tools.json` | tool library (JSON schema) passed via Qwen3's chat template `tools=` |
 | `calibration/*.jsonl` | **separate** 15+15+15 items with reference answers, used only for activation capture |
@@ -55,6 +55,14 @@ The output is parsed as the first JSON object (code fences allowed). Reported: *
 Reported: **exact rate**, **name accuracy**, **decision accuracy** (right number of calls: 1 or 0), parse rate.
 
 ## eval_v2 (larger set)
+**Kept private (owner decision 2026-12-11).** `eval_v2/` is not published, to keep it out of training data (contamination). The item files and every per-item record of an eval_v2 run (`own_records.jsonl`, `*_own_records.jsonl`, `e19_*_records.jsonl` under `results/`) stay local as ignored files (see `.gitignore`) and were removed from the published history. Aggregate results (counts and rates) stay in the repo. The tests and runners still read the files at the same paths when they are present locally. Per-item outputs of an eval_v2 run through the torch path (`eval_outputs/*.jsonl`) are not covered by these patterns; do not commit them. SHA-256 of the private files, so results stay checkable:
+
+| File | SHA-256 |
+|---|---|
+| `eval_v2/conversation.jsonl` | `ebbd817b81270d9521e59d72edca6b66db36485d1a1c51ce5c4e525f3f3823d5` |
+| `eval_v2/extraction.jsonl` | `723ab2d0f74a544b54fb5344cfca6f67c58f141782218ce93c33693e7a47a7c6` |
+| `eval_v2/tool_calling.jsonl` | `390323b52c818ba45a57d00745c224a49801fa2e3ac638f7a43dec45e1fb2c7e` |
+
 `eval_v2/` has the same schema and scoring rules as `eval/`, with 200 items per category
 (ids `conv2-*`, `ext2-*`, `tool2-*`): 200 conversation prompts, 200 extraction texts, and 200 tool-calling
 requests (170 call items, 30 no-call items) that use `tools_v2.json`.
