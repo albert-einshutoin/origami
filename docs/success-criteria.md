@@ -115,19 +115,22 @@ future tests only; see item 5.)
 5. **Own eval.** Owner-approved absolute floors per category plus a paired non-inferiority margin of 5 pp per
    category against the original, on ≥ 200 items per category (Astra; decided 2026-12-11, see below). The full
    procedure is in [`experiment-log.md`](experiment-log.md#owner-decision-2-2026-12-11-gate-1-size-reference-own-eval-floors-r11).
-   Until the owner freezes the floor values, the Wilson floor above is the floor check. The paired interval against
-   the original on the same items is reported beside every verdict.
+   Until the owner freezes the floor values, the Wilson floor above is the floor check, except for QR, which scores
+   no candidate before the freeze. The paired interval against the original on the same items is reported beside
+   every verdict.
 
 **Decided 2026-12-11 (prospective; no past verdict or existing margin changes):**
 - Fable P7: the Gate 1 size reference per model is the smallest existing (stock) quantization that passes Gate 2
-  under this procedure. It is found by the QR search (backlog queue). Until QR reports, Gate 1 stays as written
-  above. E01 Q4_K_M stays in reports as the size/runtime comparator, with its Gate 2 FAIL shown.
+  under this procedure. It is found by the QR search (backlog queue), which scores no candidate before the owner
+  freezes the own-eval floors. Until QR reports, Gate 1 stays as written above. E01 Q4_K_M stays in reports as the size/runtime comparator, with its Gate 2 FAIL shown.
 - Astra: absolute floors per category plus a 5 pp paired non-inferiority margin per category, ≥ 200 items per
   category, enlarged when the bounds overlap the margin. The floor values are proposed to the owner and are
   **not frozen**.
 
 **Open owner questions** (not adopted; listed so they are decided before new scores are seen):
-- Own-eval floor values: proposed, not frozen (see the experiment-log section above).
+- Own-eval floor values: proposed, not frozen (see the experiment-log section above). Interim Q4_K_M eval v2 scores
+  from Q0 were seen before the proposal and not used. The final values are re-derived mechanically from the
+  original's eval v2 baseline and frozen before any QR candidate is scored.
 - Own-eval items past 200 per category: where the new items come from (local generation as in eval v2, or another
   source). Needed only when a category stays INCONCLUSIVE at 200.
 - Multiplicity: Astra asks for simultaneous coverage across endpoints. Until decided, each endpoint uses a nominal

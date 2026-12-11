@@ -363,18 +363,20 @@ Rules are copied from the reviews; the source is named per test. None has run. O
 
 Decision record. Prospective only: no past verdict, no existing margin and no item on the ended list changes. Phase 1, E01 and the E01-per-tier step (Q0) keep their recorded rules and verdicts.
 - **Fable P7, decided:** the Gate 1 size reference ("smaller than anything that exists") is **the smallest existing quantization of the model that passes Gate 2** under the prospective procedure. "Existing" means a stock llama.cpp quantization type, so it is found by search (QR below), not built. E01 Q4_K_M stays in every report as the size/runtime comparator, with its Gate 2 FAIL shown. If Q1(a) confirms the duplicated vocabulary matrix, the QR files get the same tied-vocabulary fix as Q2.
-- **Astra's own-eval floors, decided:** owner-approved absolute floors per category (conversation, extraction, tool calls), set before any candidate is seen, plus a paired non-inferiority margin of **5 pp** per category against the original, with ≥ 200 items per category, enlarged if the paired bounds still overlap the margin. The floor **values** are not frozen: they go to the owner as a proposal first (below).
+- **Astra's own-eval floors, decided:** owner-approved absolute floors per category (conversation, extraction, tool calls), plus a paired non-inferiority margin of **5 pp** per category against the original, with ≥ 200 items per category, enlarged if the paired bounds still overlap the margin. The floor **values** are not frozen: they go to the owner as a proposal first (below).
+- **Timeline (floors):** the derivation rule and the proposed values use only the original model's saved Phase 1 numbers. Interim eval v2 scores of Q4_K_M files from Q0 were visible to the writer in the run monitor before the proposal was written; they were not used. Going forward, the final floors are re-derived mechanically by the pre-registered rule from the original's eval v2 baseline (no discretion), and the owner freezes them before any QR candidate is scored.
 - **R11:** the carried-over "recover ≥ half of the drop" is replaced (pre-registration below).
 
 **QR. Reference quant search** (Fable P7 as decided; after Q0 / Q1, and after Q2 when Q2 runs, because QR reuses its fix; one heavy job at a time).
 - Model: Qwen3-0.6B. Source: the BF16 GGUF already used by E01. Tool: stock `llama-quantize` of the same llama.cpp build (b13151), no importance matrix.
-- Candidates, in file-size order: **Q4_K_M** (already failed Gate 2 in Phase 1; not re-run, its FAIL stands), then **Q5_K_S, Q5_K_M, Q6_K, Q8_0**.
+- Candidates, in file-size order, starting at **Q4_K_M**: **Q4_K_M, Q5_K_S, Q5_K_M, Q6_K, Q8_0**. Q4_K_M is scored under the new procedure like the others. E01's Phase 1 Gate 2 FAIL stays recorded as a past verdict; it is not a new-procedure result.
+- **Floors first:** no QR candidate is scored before the owner freezes the own-eval floors. Until then only non-candidate work runs (the original's eval v2 baseline, building the files). While QR waits, the queue moves on to the next item, so the one-heavy-job order is kept.
 - Each candidate is scored against BF16 on the same items under the prospective procedure: stage A screen, then stage B confirm; per-window NLL for PPL; own eval per the own-eval procedure below.
-- Order of stopping: **stop at the first candidate that PASSes Gate 2.** It becomes the size reference.
+- Order of stopping: **stop at the first candidate with a confirmed PASS of Gate 2.** The size reference is the smallest candidate with a confirmed PASS.
 - A stage A FAIL or a FAIL moves to the next candidate.
-- **INCONCLUSIVE:** not a PASS. Record it with its point scores and move to the next candidate. When a larger candidate PASSes, any smaller INCONCLUSIVE candidate is listed beside the reference as "unresolved, may be smaller". No sample is enlarged for it unless the owner asks.
-- If none of the five passes, record "no stock quantization passes Gate 2 on this model" and report to the owner (Fable P7's alternative). Run no further candidates.
-- **Tied vocabulary:** if Q1(a) confirms that `token_embd` and `output` hold the same matrix, every QR candidate is built the Q2 way (E01-R step 0: check the two BF16 tensors are byte-identical, write the GGUF without `output.weight`, load with the Q2 loader change). If Q2's arm T does not load and generate, QR uses the stock layout and records why.
+- **INCONCLUSIVE:** not a PASS. Record it with its point scores and move to the next candidate. When a larger candidate PASSes, any smaller INCONCLUSIVE candidate is listed separately as "unresolved, may be smaller" and is not treated as a PASS. No sample is enlarged for it unless the owner asks.
+- If no candidate has a confirmed PASS, record "no PASS confirmed among the searched candidates" (with each one's verdict) and report to the owner (Fable P7's alternative). Run no further candidates.
+- **Tied vocabulary:** if Q1(a) confirms that `token_embd` and `output` hold the same matrix, every QR candidate is built the Q2 way (E01-R step 0: check the two BF16 tensors are byte-identical, write the GGUF without `output.weight`, load with the Q2 loader change). The stock-layout Q4_K_M (the E01 file) is then also scored under the new procedure and reported beside the tied one. If Q2's arm T does not load and generate, QR uses the stock layout and records why.
 - Reported per candidate: file bytes, stage A / B results, own-eval rates, and the verdict.
 
 **Own-eval procedure** (Astra, decided 2026-12-11; applies to every test pre-registered from this commit on).
@@ -394,20 +396,21 @@ Decision record. Prospective only: no past verdict, no existing margin and no it
   | tool calls | 55 % | 17/28 = 60.7 %, Wilson 95 % [42.4, 76.4] |
 
   Rule: the original's point rate minus the 5 pp margin, rounded down to a multiple of 5 pp. Provisional: n = 25 / 25 / 28 and a different item set. The values are re-derived by the same rule from the original's eval v2 baseline before any are frozen. That baseline comes from Q0 (the original Qwen3-0.6B, BF16 GGUF, plain arm). If Q0 does not cover all three categories, it runs as QR step 0.
-- **Until the owner freezes the floors,** the floor check uses the current Gate 2 rule (the lower bound of the original's 95 % Wilson interval on the same items), and every verdict says so.
+- **Until the owner freezes the floors,** tests other than QR use the current Gate 2 rule as the floor check (the lower bound of the original's 95 % Wilson interval on the same items), and every verdict says so. QR does not: it waits for the frozen floors.
 - **Items past 200** need new items. Their source is an open owner question (see `success-criteria.md`). No new external data, paid service or scope change is used before the owner answers.
 
 **R11 pre-registration** (replaces the backlog's carried-over value).
 - Source: Fable §7, R11: "Restate on PPL (×1.092 → ≤ ×1.045) and the paired public mean. Add a plain-quant control at equal bytes. Gate it on R21's throughput". Astra 1e: "Select the deficit on development data before measuring recovery."
 - **Dropped:** "recover ≥ half of the drop". Neither review gives it. It was carried over from the old own-eval rule.
 - Subject: the keep-0.5 activation + LS row, 30-min self-distillation LoRA from the original 0.6B (backlog design, unchanged).
-- **Precondition (Astra):** the PPL deficit (×1.092 of E00) is confirmed on development windows that are disjoint from the scoring windows. If it is not confirmed, stop without a recovery claim.
+- **Precondition (Astra):** a PPL deficit is confirmed on development windows that are disjoint from the scoring windows: the paired per-window 95 % lower bound of the PPL ratio against E00 is above ×1.045 (otherwise the target is met before any training). ×1.092 is the saved sweep's observed value that Fable :385 starts from, not a value to reproduce. If the deficit is not confirmed, stop without a recovery claim.
 - **PASS** (all must hold):
   - WikiText-2 PPL ≤ ×1.045 of E00, as the paired per-window upper bound of the ratio (Fable);
   - the paired public-mean drop against E00 PASSes under the prospective procedure (1.0-pt margin, stage A then stage B);
-  - against the plain-quantization control at equal bytes (Fable), the candidate's paired mean NLL is lower (upper bound of the difference < 0), and its public mean is not worse by a FAIL under the 1.0-pt margin;
+  - against the plain-quantization control at equal bytes (Fable), the candidate's paired mean NLL is lower (upper bound of NLL(candidate) − NLL(control) < 0), and its public mean is not worse by a FAIL under the 1.0-pt margin;
   - R21: 50M tokens would take ≤ 1 week at the measured tokens/s.
-- **FAIL:** any of the above FAILs under the procedure. That includes the control being as good or better ("no recovery advantage"), or R21 > 1 week.
-- **INCONCLUSIVE:** otherwise, per the procedure.
+- **FAIL:** any of the above FAILs under the procedure. For the control that means the lower bound of NLL(candidate) − NLL(control) is above 0 ("no recovery advantage"). Also FAIL: R21 > 1 week.
+- **INCONCLUSIVE:** otherwise, per the procedure. That includes an interval of NLL(candidate) − NLL(control) that crosses 0.
+- Thresholds that are the writer's concretization, not reviewer-given numbers: the 1.0-pt public-mean margin (taken from Gate 2), the "< 0" / "> 0" NLL bounds against the control, and the ×1.045 lower-bound test in the precondition. Fable gives ×1.045 as the PPL target only.
 - Own eval is reported under the own-eval procedure. It is not an R11 endpoint; any gate claim still needs Gate 2.
 - Conflict between the reviews: none in substance. Fable sets the endpoints and the control; Astra adds the development-data precondition. This rule uses both.
