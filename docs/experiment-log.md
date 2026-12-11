@@ -458,6 +458,16 @@ What this changes and what it does not:
   - T, own eval: 602 s, `llama-server` 5,552,783,360 B.
 - Run from 7b06423. The tree differed only by the new driver `scripts/qr_run.py`, `scripts/qr_stats.py`, `src/origami/paired.py` and its tests, all committed with these results. Results: `results/qr/qwen3-0.6b/bf16/stageA/` and `results/qr/qwen3-0.6b/T/`, with the verdict in `qr_T.json`. Raw logs, commands, the server log and disk readings stay outside the repo with a SHA256 list.
 
+**QR candidate order after T (pre-registration, 2026-12-11, written before candidate 2 is scored).** The owner kept the earlier decision: the QR registration's "the stock-layout Q4_K_M (the E01 file) is then also scored" is carried out now, as candidate 2, before Q5_K_S. No rule, threshold, floor, seed or item changes.
+- Candidate 2: the stock-layout Q4_K_M, the E01 file `artifacts/e01/qwen3-0.6b-q4_k_m.gguf`, 484,219,840 B, sha256 `5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75`. It is scored exactly as T: the same `llama-score` settings, seeds, items, BF16 reference records and paired statistics (`scripts/qr_stats.py` with exact boundary comparisons, 0811fe9).
+- Then the tied builds already made (stock `llama-quantize` b13151 `f7c9e79` from the tied BF16, sha256 `42b83edd…af5b7a962`, no imatrix), in this order:
+  - Q5_K_S: 436,616,064 B, sha256 `becdc9efc062f59ea3faf4d4b4a48c65ffe95b26bf2cebe2e221ff23415ed6ea`.
+  - Q5_K_M: 444,414,848 B, sha256 `dfb8ccea8a1f9eaea440333706fe7e3c6477e792ec885b8f49e9bf6dfa7c3476`.
+  - Q6_K: 495,106,944 B, sha256 `3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22`.
+  - Q8_0: 639,446,912 B, sha256 `95954f6b8ec11e5ffa62fb6e50644c68c58af9262d29ea875cc1683d1072792d`.
+- Stop at the first confirmed PASS. The Gate 1 size reference stays the smallest existing quantization with a confirmed Gate 2 PASS; the stock Q4_K_M is an existing quantization, so it becomes the reference only with a confirmed PASS. E01's Phase 1 FAIL stays a past verdict and waives nothing either way.
+- Stage B and the own eval (eval v2 against the frozen 30 / 60 / 35 % floors, 5 pp Newcombe margin) run only if stage A does not FAIL. T's own eval was reported beside its stage A FAIL; for candidate 2 it is not run after a stage A FAIL, because it cannot change that verdict.
+
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
 **Q3 pre-registration (owner decisions 2026-12-11).** Two drafts were written independently, one by Claude and one by Codex, on the five open points of Q3 (listed under "Owner decision on the Gate 1 reference after Q2"). They agreed on points 2–5 in substance and differed on point 1. The owner chose (a) corpus A (Claude's draft), (b) nesting yes, and (c) NLL per byte for R01's WikiText-2 check. This block settles all five points. The R01 rule, the 18 % target, the arms (32,000 and 47,161), seed 20261211, the floors and every success-criteria threshold are unchanged, and no threshold is added.
