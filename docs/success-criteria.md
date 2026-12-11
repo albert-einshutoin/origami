@@ -39,7 +39,7 @@ All comparisons are against the original model in the same dtype and on the same
 | Public set, mean | mean accuracy drop ≤ **1.0 pt** over the public tasks | proposed default, owner may adjust |
 | Public set, per task | no single task drops by > **2.0 pts** | proposed default, owner may adjust |
 | WikiText-2 | PPL ≤ **1.05 ×** original (+5 %) | proposed default, owner may adjust |
-| Own eval, floors | for each own-eval category (conversation, extraction, tool calling), the pass rate must be ≥ the **lower bound of the original's 95 % Wilson interval** on the same items | proposed default, owner may adjust |
+| Own eval, floors | for each own-eval category (conversation, extraction, tool calling), the pass rate must be ≥ the **lower bound of the original's 95 % Wilson interval** on the same items (prospectively replaced; see "Prospective procedure", item 5) | proposed default, owner may adjust |
 
 A row **meets Gate 2** only when all four checks pass. Any single failing check means the row **fails Gate 2**.
 
@@ -87,7 +87,8 @@ Adopted by the owner on 2026-12-11 after the Phase 1 post-mortem, where Fable an
 (`dev-loop/origami/reviews/phase1-postmortem.md`). It applies to every test pre-registered from this commit on.
 **It does not change any past verdict** (Phase 1, E01, and the E01-per-tier step, which keeps its own pre-registered
 rules), and **it does not change any margin**: mean drop ≤ 1.0 pt, per-task drop ≤ 2.0 pts, PPL ≤ 1.05×, and the
-own-eval floor all stay as in Gate 2 above.
+own-eval floor all stay as in Gate 2 above. (A later owner decision the same day changes the own-eval floor for
+future tests only; see item 5.)
 
 1. **Paired statistics, exact comparisons.**
    - Every quality comparison against the original is per item on the same items: per-item differences, the exact
@@ -111,14 +112,24 @@ own-eval floor all stay as in Gate 2 above.
      the per-task rule (stage B, half-width below 2.0 pts); on other tasks it is a flag.
    - **INCONCLUSIVE:** otherwise. The observed point scores stay visible beside the verdict.
 4. **Perplexity.** Save per-window NLL, so PPL ratios get a paired interval over windows.
-5. **Own eval.** The Wilson floor above stays the rule. The paired interval against the original on the same items
-   is reported beside it.
+5. **Own eval.** Owner-approved absolute floors per category plus a paired non-inferiority margin of 5 pp per
+   category against the original, on ≥ 200 items per category (Astra; decided 2026-12-11, see below). The full
+   procedure is in [`experiment-log.md`](experiment-log.md#owner-decision-2-2026-12-11-gate-1-size-reference-own-eval-floors-r11).
+   Until the owner freezes the floor values, the Wilson floor above is the floor check. The paired interval against
+   the original on the same items is reported beside every verdict.
+
+**Decided 2026-12-11 (prospective; no past verdict or existing margin changes):**
+- Fable P7: the Gate 1 size reference per model is the smallest existing (stock) quantization that passes Gate 2
+  under this procedure. It is found by the QR search (backlog queue). Until QR reports, Gate 1 stays as written
+  above. E01 Q4_K_M stays in reports as the size/runtime comparator, with its Gate 2 FAIL shown.
+- Astra: absolute floors per category plus a 5 pp paired non-inferiority margin per category, ≥ 200 items per
+  category, enlarged when the bounds overlap the margin. The floor values are proposed to the owner and are
+  **not frozen**.
 
 **Open owner questions** (not adopted; listed so they are decided before new scores are seen):
-- Fable P7: make the Gate 1 reference per model the smallest plain, calibrated quantization that passes Gate 2 at
-  stage B (for Qwen3-0.6B possibly a 5- or 6-bit file), or accept explicitly that Gate 2 is unreachable at 4 bits.
-- Astra: replace the own-eval Wilson floor with absolute floors per use case plus a paired non-inferiority margin
-  per category (5 pp proposed).
+- Own-eval floor values: proposed, not frozen (see the experiment-log section above).
+- Own-eval items past 200 per category: where the new items come from (local generation as in eval v2, or another
+  source). Needed only when a category stays INCONCLUSIVE at 200.
 - Multiplicity: Astra asks for simultaneous coverage across endpoints. Until decided, each endpoint uses a nominal
   95 % interval.
 - Screen subset: a seeded, stratified random sample (by subject for JMMLU) instead of the first 200 items. Pending
