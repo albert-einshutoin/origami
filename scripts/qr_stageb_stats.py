@@ -62,6 +62,11 @@ def load_json(path: str) -> dict:
     return data
 
 
+def valid_acc(acc) -> bool:
+    """A per-item score is 0 or 1 (JSON number or boolean); null, strings, NaN or other numbers are malformed."""
+    return type(acc) in (bool, int, float) and acc in (0, 1)
+
+
 def samples(model: str, task: str) -> dict:
     path = f"{OUT}/{model}/stageB/samples/{task}.jsonl"
     try:
@@ -69,6 +74,10 @@ def samples(model: str, task: str) -> dict:
         out = {r["doc_id"]: r["acc"] == 1.0 for r in rows}
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise SystemExit(f"{path}: missing or malformed ({e!r}); no verdict written")
+    bad = [r["doc_id"] for r in rows if not valid_acc(r["acc"])]
+    if bad:
+        raise SystemExit(f"{path}: acc must be 0 or 1 (or false/true) on every item; {len(bad)} malformed, first "
+                         f"doc_id {bad[0]}; no verdict written")
     if len(out) != len(rows):
         raise SystemExit(f"{path}: duplicate doc_id; no verdict written")
     if sorted(out) != list(range(FULL_TASK_N[task])):

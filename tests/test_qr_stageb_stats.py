@@ -184,3 +184,24 @@ def test_windows_off_the_registered_grid_exit_nonzero_without_a_verdict(tmp_path
         _write_json(p, {"windows": [{**w, "begin": w["begin"] + 1, "end": w["end"] + 1}
                                     for w in json.loads(p.read_text())["windows"]]})
     _assert_no_verdict(tmp_path, "PPL windows are not the registered set")
+
+
+def test_malformed_per_item_acc_exits_nonzero_without_a_verdict(tmp_path):
+    # A null acc on both sides used to be scored as wrong on both and give PASS; so did 0.5, "1" or NaN.
+    for bad in (None, 0.5, "1", float("nan")):
+        _fixture(tmp_path)
+        for model in ("bf16", CAND):
+            p = tmp_path / OUT / model / "stageB/samples/jmmlu.jsonl"
+            rows = [json.loads(line) for line in p.read_text().splitlines()]
+            _write_jsonl(p, [{**rows[0], "acc": bad}] + rows[1:])
+        _assert_no_verdict(tmp_path, "jmmlu.jsonl: acc must be 0 or 1 (or false/true) on every item; 1 malformed")
+
+
+def test_boolean_acc_is_accepted(tmp_path):
+    _fixture(tmp_path)
+    for model in ("bf16", CAND):
+        p = tmp_path / OUT / model / "stageB/samples/piqa.jsonl"
+        _write_jsonl(p, [{**json.loads(line), "acc": True} for line in p.read_text().splitlines()])
+    r, s = _run(tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert s["verdict"] == "PASS"
