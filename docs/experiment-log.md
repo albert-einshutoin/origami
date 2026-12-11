@@ -397,7 +397,7 @@ Rules are copied from the reviews; the source is named per test. None has run. O
   - Tool calls made on the 24 call-expected items: T 7, E01 6, original 16. T made no call on the 4 no-call items.
   - Public subset in E01's torch harness (`--stage score`, CPU fp32, E01's score profile, first 200 items per task), acc T vs E01: arc_easy 0.500 / 0.500, arc_challenge 0.255 / 0.245, hellaswag 0.415 / 0.415, piqa 0.675 / 0.670, winogrande 0.580 / 0.590, JMMLU first 200 0.210 / 0.205. Torch WikiText-2 PPL (40 windows): 21.13 vs 21.16. The first-200 JMMLU figure is context only, because the screen sample replaced it.
   - JMMLU screen (stratified sample, `llama-score`, JB's settings and items; `scripts/q2_jmmlu.py`): **T 63/200 = 31.50 %, Wilson 95 % [25.46 %, 38.23 %]**, vs JB BF16 71/200 = 35.50 % [29.20 %, 42.35 %]. Paired: both right 53, T only 10, JB only 18, neither 119. Q2 registers no JMMLU threshold, so this has no verdict.
-- Registered consequence of T PASS: "T becomes the Gate 1 reference and every '% of file' number is restated." Owner decision 2 (written later) makes the Gate 1 size reference the smallest stock quantization that passes Gate 2, found by QR (with the same tied-vocabulary fix), and keeps E01 as the size/runtime comparator. These two conflict. Only the verdict is recorded here: no "% of file" number is restated and the comparator is not changed. Which rule applies goes to the owner.
+- Registered consequence of T PASS: "T becomes the Gate 1 reference and every '% of file' number is restated." Owner decision 2 (written later) makes the Gate 1 size reference the smallest stock quantization that passes Gate 2, found by QR (with the same tied-vocabulary fix), and keeps E01 as the size/runtime comparator. These two conflict. Only the verdict is recorded here: no "% of file" number is restated and the comparator is not changed. Which rule applies goes to the owner. Resolved by the owner decision of 2026-12-11 below ("Owner decision on the Gate 1 reference after Q2"): owner decision 2 applies, T's PASS stands as a build/sanity verdict, and the clause is superseded forward only.
 - Wall time and peak RSS (`/usr/bin/time -l`):
   - tied BF16 build: 3.8 s, 1,765,834,752 B;
   - quantize: 2.8 s, 1,204,699,136 B;
@@ -407,6 +407,21 @@ Rules are copied from the reviews; the source is named per test. None has run. O
   - torch public subset: 288.5 s, 7,572,520,960 B;
   - JMMLU screen: 51.8 s, `llama-score` 817,823,744 B.
 - Run from d6156ca. The tree differed only by the loader change, its tests and the two new scripts, all committed with these results. Results are in `results/q2/qwen3-0.6b/` (`q2.json` holds the verdicts). Raw logs, commands and disk readings stay outside the repo with a SHA256 list.
+
+**Owner decision on the Gate 1 reference after Q2 (2026-12-11, relayed by the owner's assistant; forward only).** It
+resolves the conflict recorded in "Q2 results" between Q2's registered consequence and owner decision 2. Quoted:
+- "owner decision 2 stands. The Gate 1 size reference is the smallest stock quant that gets a confirmed Gate 2 PASS under the prospective procedure."
+- "The Q2 tied-vocab fix applies to every QR candidate, as already registered."
+- "T (tied Q4_K_M, 396.7 MB) is QR's first candidate. It is not the reference unless it passes Gate 2."
+- "T's Q2 PASS stands as a build/sanity verdict."
+- "Q2's 'T becomes the Gate 1 reference' clause is superseded, forward only."
+- "T scored 63/200 on the JMMLU screen vs JB 71/200. Score it under the registered QR procedure; do not add a new threshold."
+- After QR, the queue continues to R01 (Q3) at 47,161 tokens.
+
+What this changes and what it does not:
+- No past verdict changes. Q2's step 0 PASS and arm T PASS stand as recorded; no "% of file" number is restated; E01 stays the size/runtime comparator.
+- QR is no longer on hold. It runs as registered (candidate order, tied-vocabulary fix, stage A then B, stop rule, INCONCLUSIVE handling and frozen floors 30 / 60 / 35 % all unchanged); T is its first candidate, scored like any other. No new threshold is added.
+- Q3 keeps its registration (arms 32k and 47,161; 18 % target). Its open points (corpus, the rule that cuts or fills the seen set to the arm size, always-kept tokens, prompt-token counting for the ≤ 5 % rule, base file) are not settled by this decision.
 
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
