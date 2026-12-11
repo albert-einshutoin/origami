@@ -1,0 +1,31 @@
+{
+  "candidate": "stock-q4_k_m (the E01 stock-layout Q4_K_M, QR candidate 2)",
+  "file": {
+    "path": "artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+    "bytes": 484219840,
+    "sha256": "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75"
+  },
+  "reference": {
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "stage_reached": "A",
+  "stage_A": {
+    "rule": "FAIL only if the paired 95 % lower bound of the public-set mean drop is above 1.0 pt (success-criteria.md, Prospective procedure, item 2); compared exactly (qr_stats.py, 0811fe9)",
+    "mean_drop": "3/100",
+    "mean_drop_pts": 3.0,
+    "ci95_pts": [
+      1.0245032112410402,
+      4.97549678875896
+    ],
+    "exact_fail": {
+      "ddof1": true,
+      "ddof0": true
+    },
+    "result": "FAIL"
+  },
+  "stage_B": "not run (stage A FAIL)",
+  "own_eval": "not run (stage A FAIL; pre-registered in experiment-log.md, \"QR candidate order after T\")",
+  "verdict": "FAIL",
+  "next": "QR moves to the next candidate (tied Q5_K_S); not started in this step."
+}

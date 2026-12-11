@@ -1,11 +1,11 @@
 """A QR candidate: stage A paired statistics and own-eval paired statistics against the original BF16.
 
 Usage: ``python scripts/qr_stats.py [CAND]`` (CAND defaults to T; reads results/qr/qwen3-0.6b, writes
-CAND/stageA/stageA_stats.json and CAND/own/own_stats.json). Verdict boundaries are compared exactly
+CAND/stageA/stageA_stats.json and, when CAND/own/own_records.jsonl exists, CAND/own/own_stats.json). Verdict boundaries are compared exactly
 (paired.lower_bound_above, paired.newcombe_vs_margin); the float bounds are reported only. Rules: docs/success-criteria.md "Prospective procedure"; docs/experiment-log.md
 "Own-eval procedure" and "Frozen own-eval floors".
 """
-import json, math, sys
+import json, math, os, sys
 from fractions import Fraction
 sys.path.insert(0, "src")
 from origami import paired
@@ -44,6 +44,8 @@ json.dump(out, open(f"{OUT}/{CAND}/stageA/stageA_stats.json", "w"), indent=2)
 print(json.dumps(out, indent=1))
 
 OUT = "results/qr/qwen3-0.6b"
+if not os.path.exists(f"{OUT}/{CAND}/own/own_records.jsonl"):
+    sys.exit(print(f"{CAND}: no own-eval records; own-eval stats not written"))
 def recs(p, cat, key):
     return {r["id"]: bool(r["score"][key]) for r in map(json.loads, open(p)) if r["category"] == cat}
 cfg = {"conversation": ("results/e01_tiers/qwen3-0.6b/e19_bf16_none_records.jsonl", "pass", 30),

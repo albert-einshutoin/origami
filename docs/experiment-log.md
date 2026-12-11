@@ -468,6 +468,27 @@ What this changes and what it does not:
 - Stop at the first confirmed PASS. The Gate 1 size reference stays the smallest existing quantization with a confirmed Gate 2 PASS; the stock Q4_K_M is an existing quantization, so it becomes the reference only with a confirmed PASS. E01's Phase 1 FAIL stays a past verdict and waives nothing either way.
 - Stage B and the own eval (eval v2 against the frozen 30 / 60 / 35 % floors, 5 pp Newcombe margin) run only if stage A does not FAIL. T's own eval was reported beside its stage A FAIL; for candidate 2 it is not run after a stage A FAIL, because it cannot change that verdict.
 
+**QR candidate 2 results: stock Q4_K_M (2026-12-11; run as registered in "QR. Reference quant search" and success-criteria.md "Prospective procedure", in the order recorded in "QR candidate order after T"; verdict: FAIL at stage A).**
+- Candidate: the stock-layout Q4_K_M, the E01 file (`artifacts/e01/qwen3-0.6b-q4_k_m.gguf`, 484,219,840 bytes, sha256 `5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75`; checked against that value at run time). Reference, runtime, settings, seeds and items exactly as for T: the original BF16's stage A records from candidate 1 (`results/qr/qwen3-0.6b/bf16/stageA/`) and JB's JMMLU screen records, llama.cpp b13151 (`f7c9e791`), `llama-score` 0-shot, n_ctx 2,049, 4 threads, all layers on the GPU, seeds 0.
+- Stage A screen, paired per item against the original on the same items:
+
+  | task (n = 200) | original k | stock Q4_K_M k | both | original only | stock only | neither | drop (pts) | paired 95 % (pts) | McNemar p |
+  |---|---|---|---|---|---|---|---|---|---|
+  | ARC-Easy | 118 | 98 | 90 | 28 | 8 | 74 | 10.0 | [4.27, 15.73] | 0.0012 |
+  | ARC-Challenge | 55 | 49 | 41 | 14 | 8 | 137 | 3.0 | [−1.59, 7.59] | 0.29 |
+  | HellaSwag | 87 | 83 | 81 | 6 | 2 | 111 | 2.0 | [−0.76, 4.76] | 0.29 |
+  | PIQA | 133 | 135 | 128 | 5 | 7 | 60 | −1.0 | [−4.40, 2.40] | 0.77 |
+  | WinoGrande | 122 | 118 | 101 | 21 | 17 | 61 | 2.0 | [−4.05, 8.05] | 0.63 |
+  | JMMLU screen | 71 (JB) | 67 | 53 | 18 | 14 | 115 | 2.0 | [−3.55, 7.55] | 0.60 |
+
+  - Six-task mean drop: exactly 3/100 = **3.000 pts**. Paired 95 % interval **[1.025, 4.975] pts** (variance as registered: per-task s²/n, summed and divided by 36).
+  - Rule: FAIL only if the lower bound is above the 1.0-pt margin. 1.025 > 1.0, decided exactly (squared gap against Z95² × the exact variance, `scripts/qr_stats.py`, 0811fe9): **stage A FAIL.** With the n-denominator variance the lower bound is 1.029, the same call. The per-task rule is not applied at stage A.
+- Stage B: **not run** (stage A FAIL). No WikiText-2 per-window NLL was scored.
+- Own eval: **not run**, as pre-registered for this candidate (it runs only if stage A does not FAIL, and cannot change a stage A FAIL).
+- **Verdict for the stock Q4_K_M: FAIL** (stage A). It is not the Gate 1 size reference. E01's Phase 1 FAIL stays a past verdict. Against T (candidate 1) the six-task mean drop is 3.000 vs 3.083 pts and both FAIL at stage A; The two files differ only in the vocabulary tensors (T: tied `token_embd` in Q6_K and no `output`; this file: `token_embd` Q4_K and `output` Q6_K, per Q2), so a similar result was expected. Next per the QR row: the tied Q5_K_S, **not started**.
+- Wall time (whole process, `/usr/bin/time -l`) and peak RSS, all exit 0: five tasks 111 s, 993,345,536 B; JMMLU screen 49 s, 906,379,264 B. Free space on / stayed at 41 GiB.
+- Run from 656d747. The tree differed only by the `stock-q4_k_m` entry in `scripts/qr_run.py` (sha256 checked) and a skip in `scripts/qr_stats.py` when a candidate has no own-eval records, both committed with these results; T's stats files re-derive unchanged. Results: `results/qr/qwen3-0.6b/stock-q4_k_m/`, with the verdict in `qr_stock-q4_k_m.json`. Raw logs, commands and disk readings stay outside the repo with a SHA256 list.
+
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
 **Q3 pre-registration (owner decisions 2026-12-11).** Two drafts were written independently, one by Claude and one by Codex, on the five open points of Q3 (listed under "Owner decision on the Gate 1 reference after Q2"). They agreed on points 2–5 in substance and differed on point 1. The owner chose (a) corpus A (Claude's draft), (b) nesting yes, and (c) NLL per byte for R01's WikiText-2 check. This block settles all five points. The R01 rule, the 18 % target, the arms (32,000 and 47,161), seed 20261211, the floors and every success-criteria threshold are unchanged, and no threshold is added.

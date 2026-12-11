@@ -34,6 +34,8 @@ from origami.tiers import run as tiers_run
 MODELS = {
     "bf16": ("artifacts/e01/qwen3-0.6b-bf16.gguf", "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"),
     "T": ("artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf", None),
+    "stock-q4_k_m": ("artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+                     "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75"),
 }
 T_SHA_PREFIX, T_SHA_SUFFIX, T_BYTES = "d3cc1186", "2f75f41", 396_704_640
 FIVE = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande"]
