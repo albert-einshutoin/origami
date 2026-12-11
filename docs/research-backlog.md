@@ -244,7 +244,9 @@ kill-test-first.
 - Activation slice, LS as a technique, SVD (R02), and everything else in the backlog keep their states.
 
 **Queue** (one heavy job at a time; each test is pre-registered in `experiment-log.md`, "Phase 1 post-mortem", before
-it runs; Q0 and Q1 are done; none of Q2–Q8 or test B has started, and QR has scored no candidate):
+it runs; Q0, Q1 and Q2 are done (Q2: step 0 PASS, arm T PASS, recorded in ee35f2d); none of Q3–Q8 or test B has
+started; QR has scored no candidate and is on hold until the owner decides between T as the Gate 1 reference and owner
+decision 2):
 
 | # | What | Runs when | Cost |
 |---|---|---|---|
