@@ -44,3 +44,47 @@ def test_window_interval_mean_and_order():
     assert r["lo"] < r["mean_diff"] < r["hi"]
     with pytest.raises(ValueError):
         paired.window_interval([1.0], [1.0])
+
+
+def test_exact_drop_variance_matches_float():
+    t = paired.Table(93, 25, 8, 74)
+    for ddof in (0, 1):
+        assert float(paired.exact_drop_variance(t, ddof)) == pytest.approx(paired.drop_variance(t, ddof))
+
+
+def test_lower_bound_above_is_exact_at_the_margin():
+    margin, mean = Fraction(1, 100), Fraction(3, 100)
+    var = ((mean - margin) / paired.Z95_EXACT) ** 2  # lower bound equals the margin exactly
+    assert not paired.lower_bound_above(mean, var, margin)
+    assert paired.lower_bound_above(mean, var - Fraction(1, 10**30), margin)
+    assert paired.upper_bound_within(-Fraction(1, 100), var, margin)  # upper bound equals the margin exactly
+    assert not paired.upper_bound_within(-Fraction(1, 100), var + Fraction(1, 10**30), margin)
+    assert not paired.lower_bound_above(margin, Fraction(0), margin)  # a drop of exactly the margin is not above it
+
+
+def test_stage_a_exact_call_matches_float_on_recorded_tables():
+    tables = [paired.Table(93, 25, 8, 74), paired.Table(43, 12, 8, 137), paired.Table(81, 6, 2, 111),
+              paired.Table(129, 4, 6, 61), paired.Table(101, 21, 15, 63), paired.Table(53, 18, 10, 119)]
+    mean = sum(t.drop for t in tables) / 6
+    assert mean == Fraction(37, 1200)
+    var = sum(paired.exact_drop_variance(t) for t in tables) / 36
+    lo, _ = paired.mean_drop_interval(float(var), float(mean))
+    assert paired.lower_bound_above(mean, var, Fraction(1, 100)) == (lo > 0.01) is True
+
+
+@pytest.mark.parametrize("t", [paired.Table(33, 45, 18, 104), paired.Table(120, 15, 7, 58), paired.Table(49, 39, 3, 109),
+                               paired.Table(53, 18, 10, 119), paired.Table(50, 0, 0, 50), paired.Table(0, 3, 0, 197),
+                               paired.Table(190, 0, 10, 0), paired.Table(100, 7, 7, 86)])
+def test_newcombe_exact_comparison_matches_float_bounds(t):
+    lo, hi = paired.newcombe_paired(t)
+    for margin in (Fraction(5, 100), Fraction(0), Fraction(-3, 100)):
+        lo_above, hi_within = paired.newcombe_vs_margin(t, margin)
+        assert lo_above == (lo > float(margin)) and hi_within == (hi <= float(margin))
+
+
+def test_newcombe_interval_encloses_float_bounds():
+    t = paired.Table(120, 15, 7, 58)
+    lo_iv, hi_iv = paired._newcombe_iv(t, 128)
+    lo, hi = paired.newcombe_paired(t)
+    assert abs(float(lo_iv.lo) - lo) < 1e-12 and abs(float(hi_iv.hi) - hi) < 1e-12
+    assert hi_iv.hi - hi_iv.lo < Fraction(1, 2**100)
