@@ -1,7 +1,8 @@
 """A QR candidate: stage A paired statistics and own-eval paired statistics against the original BF16.
 
 Usage: ``python scripts/qr_stats.py [CAND]`` (CAND defaults to T; reads results/qr/qwen3-0.6b, writes
-CAND/stageA/stageA_stats.json and, when CAND/own/own_records.jsonl exists, CAND/own/own_stats.json). Verdict boundaries are compared exactly
+CAND/stageA/stageA_stats.json and CAND/own/own_stats.json). Missing own-eval records are allowed only after a stage A
+FAIL (ddof1 and ddof0): exit 0 with a skip note; otherwise exit non-zero with no own-eval verdict. Verdict boundaries are compared exactly
 (paired.lower_bound_above, paired.newcombe_vs_margin); the float bounds are reported only. Rules: docs/success-criteria.md "Prospective procedure"; docs/experiment-log.md
 "Own-eval procedure" and "Frozen own-eval floors".
 """
@@ -43,9 +44,14 @@ out["stage_A_fail"] = {f"ddof{d}": paired.lower_bound_above(
 json.dump(out, open(f"{OUT}/{CAND}/stageA/stageA_stats.json", "w"), indent=2)
 print(json.dumps(out, indent=1))
 
-OUT = "results/qr/qwen3-0.6b"
-if not os.path.exists(f"{OUT}/{CAND}/own/own_records.jsonl"):
-    sys.exit(print(f"{CAND}: no own-eval records; own-eval stats not written"))
+stage_a_fail = out["stage_A_fail"]
+own_path = f"{OUT}/{CAND}/own/own_records.jsonl"
+if not os.path.exists(own_path):
+    # The own eval may be skipped only after a stage A FAIL under both variance variants (ddof1 is registered).
+    if all(stage_a_fail.values()):
+        sys.exit(print(f"{CAND}: own eval skipped because stage A FAILed (ddof1 and ddof0); own-eval stats not written"))
+    sys.exit(f"{CAND}: own-eval records missing ({own_path}) and stage A did not FAIL under both variants "
+             f"({stage_a_fail}); no own-eval verdict written, run the own eval first")
 def recs(p, cat, key):
     return {r["id"]: bool(r["score"][key]) for r in map(json.loads, open(p)) if r["category"] == cat}
 cfg = {"conversation": ("results/e01_tiers/qwen3-0.6b/e19_bf16_none_records.jsonl", "pass", 30),
