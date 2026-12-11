@@ -19,6 +19,11 @@ TEXT_FIELD = {"conversation": "user", "extraction": "text", "tool_calling": "use
 NEAR_DUP_JACCARD = 0.5  # char-bigram Jaccard on normalized text (templated requests that differ only in a slot value sit near 0.5)
 _STRIP = re.compile(r"[\s\W_]+")
 
+pytestmark = pytest.mark.skipif(
+    not all((V2 / f"{c}.jsonl").is_file() for c in CATEGORIES),
+    reason="evals/eval_v2 is private and not in the public repo (see evals/README.md)",
+)
+
 
 @cache
 def items(split: str, category: str) -> tuple[dict, ...]:

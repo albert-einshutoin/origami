@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from origami.paths import EVALS_DIR
 from origami.tiers import plan, report, serve, verdicts
 
 GIB = plan.GIB
@@ -96,6 +97,10 @@ def test_tool_calls_become_scorer_format():
     assert serve.tool_calls_to_text("plain", None) == "plain"
 
 
+@pytest.mark.skipif(
+    not (EVALS_DIR / "eval_v2" / "conversation.jsonl").is_file(),
+    reason="evals/eval_v2 is private and not in the public repo (see evals/README.md)",
+)
 def test_request_body_applies_arm_over_greedy():
     item_cat = "conversation"
     from origami.evals import prompts
