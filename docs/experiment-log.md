@@ -460,6 +460,49 @@ What this changes and what it does not:
 
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
+**Q3 pre-registration (owner decisions 2026-12-11).** Two drafts were written independently, one by Claude and one by Codex, on the five open points of Q3 (listed under "Owner decision on the Gate 1 reference after Q2"). They agreed on points 2–5 in substance and differed on point 1. The owner chose (a) corpus A (Claude's draft), (b) nesting yes, and (c) NLL per byte for R01's WikiText-2 check. This block settles all five points. The R01 rule, the 18 % target, the arms (32,000 and 47,161), seed 20261211, the floors and every success-criteria threshold are unchanged, and no threshold is added.
+
+1. **Corpus (owner answer (a) = A).**
+   - Sources: JA is jawiki-20261201 part 1 (`jawiki-20261201-pages-articles-multistream1.xml-p1p114794.bz2`), pinned by the dump's sha1, with its sha256 recorded on download. EN is the local enwiki-20261001 extract (sha256 `a945452e…1c8309b`).
+   - Only main-namespace, non-redirect pages are used. Markup is stripped with one pinned extractor, and its version is recorded.
+   - JA and EN get an equal token share. EN pages are taken in a seeded order (seed 20261211) until the EN token count reaches the JA count; the last article is kept whole.
+   - Pages whose title matches a WikiText-2 article (train, valid or test) are dropped.
+   - The corpus contains no eval text: no eval, eval_v2, calibration or JMMLU.
+   - The corpus is tokenized with the original tokenizer. Special tokens are not parsed, and no BOS or EOS is added.
+   - Codex's alternative was raw wikitext, the first 64 MiB per language, 50:50 by bytes. It was not adopted: raw markup would spend vocabulary slots, and Gate 2's PPL text is WikiText-2.
+2. **Cut / fill (both drafts; owner answer (b) nesting = yes).**
+   - Start from the always-kept set (point 3).
+   - Rank the seen tokens by corpus count, descending; break ties by old id, ascending.
+   - Walk the list. Add each token together with any merge ancestors not yet kept, if they fit within N; otherwise skip the token and continue.
+   - If the walk ends below N, fill with unseen normal tokens in old-id order, each with its ancestors, until N is reached.
+   - New ids follow the old-id order.
+   - The 47,161 list is built by extending the 32,000 list from the same ranking, so the 32,000 set is a subset of the 47,161 set.
+   - Kept ancestors that were never seen as final tokens are counted and reported.
+3. **Always kept.**
+   - 282 tokens, counted inside N:
+     - the 256 byte tokens;
+     - all 20 control tokens (type 3);
+     - the 6 user-defined template tokens (`<tool_call>`, `</tool_call>`, `<tool_response>`, `</tool_response>`, `<think>`, `</think>`).
+   - The 267 PAD rows (type 5) are dropped.
+4. **The ≤ 5 % prompt rule.**
+   - The count covers all 600 eval v2 prompts, rendered exactly as the eval runner renders them (chat template, tool definitions and generation prompt).
+   - Each prompt is tokenized with the original GGUF tokenizer and with each reduced GGUF tokenizer, using the same bytes and the same special-token handling.
+   - The test is on the total for each arm: 100 × reduced ≤ 105 × original.
+   - Counts per category and a count over the raw user text alone are reported as descriptive only.
+5. **Base file.**
+   - The base is the Q2 tied BF16: 1,198,182,272 B, sha256 `42b83edd…af5b7a962`.
+   - The removal denominator is 596,049,920 elements. On it, the 47,161 arm removes 18.000103 % and the 32,000 arm removes 20.604728 %.
+   - The Q4_K_M of each reduced file uses the same quantizer build and settings as T.
+
+**Gate 2 PPL unit for R01 (owner answer (c)).**
+- For R01 only, Gate 2's WikiText-2 check compares NLL per byte on WikiText-2 (test), reduced vs original. A trimmed tokenizer turns the same text into more tokens, so per-token PPL is not comparable.
+- The 1.05× ratio is unchanged; only the unit changes. This is a unit change scoped to R01, not a new threshold.
+- All other Gate 2 conditions are unchanged:
+  - the own-eval v2 floors of 30 / 60 / 35 %, with the 5 pp paired margin;
+  - JMMLU stage A → B under the prospective procedure.
+
+**Known build step (not a decision).** The own-eval harness tokenizes with the base HF tokenizer. R01 needs either a matching reduced HF tokenizer or a llama.cpp path before Gate 2 can be scored.
+
 **Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).
 - Quantize the BF16 GGUF to Q4_K_S and Q3_K_M; llama-perplexity on the same text as E01. slope_q = ln(PPL_small / PPL_Q4_K_M) per 1 % of file bytes saved. FFN slopes for comparison (per 1 % of the Q4_K_M file): 0.020 / 0.026 / 0.039 (activation slice keep 0.75, keep 0.5, activation + LS keep 0.5).
 - slope_q ≤ 0.010: record, and stop for an owner report (Fable would close R03's equal-bytes test as FAIL; per the owner this is reported, not ended).
