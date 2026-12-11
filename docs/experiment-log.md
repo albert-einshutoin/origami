@@ -211,6 +211,7 @@ Out of scope here: reduction plus quantization (E06), all-layer sensitivity, seq
   - In short: 20/24 faster beyond E00's spread, 4/24 within it, including 2 with lower medians.
   - All of these come from the same sweep, not an independent re-measurement.
 - This matches the share of weights removed: at most 3.17 % (keep 0.5: 18,874,368 of 596,049,920; keep 0.75: 1.58 %). E00's 5-repeat decode spread (max − min 0.23–0.24 tok/s) is narrower than this effect, so the effect is real but practically small.
+- Reading note (post-mortem, 2026-12-11; wording only, verdict unchanged): read "the effect is real" as "observed in this sweep, not independently re-measured" (Astra). Fable's per-keep reading of the same saved medians, given as reviewer arithmetic and not re-checked here: unresolved at keep 0.75 (+0.7 / +0.9 %), small at keep 0.5 (+2.1 / +2.3 %, 6 of 6 rows faster), ceiling about +5.5 % with all four FFNs removed; rows with identical tensor shapes differ by 0.47–0.63 tok/s, 2–3 times the E00 spread used as the yardstick. The standalone re-measurement is ended (see [Phase 1 post-mortem](#phase-1-post-mortem-owner-decision-2026-12-11)).
 
 **H15 (E01 has lower PPL than every FFN row with keep ≤ 0.5, and is smaller): not supported as worded.**
 - For 0 < keep ≤ 0.5, E01's PPL (21.16) is lower than 17 of the 18 rows. The exception is `activation:none:0.5` at 20.76. E01 is also lower than the removed row.
@@ -218,6 +219,7 @@ Out of scope here: reduction plus quantization (E06), all-layer sensitivity, seq
 - E01 does **not** dominate on quality:
   - Four FFN rows have lower PPL: `activation:none:0.75` 19.99, `deim:ls:0.75` 20.38, `activation:ls:0.75` 20.59 and `activation:none:0.5` 20.76.
   - 12 of the 25 FFN rows have a higher mean public accuracy than E01's 43.75 %.
+- Reading note (post-mortem, 2026-12-11; Fable's rewording, wording only, verdict unchanged): E01 dominates on bytes by construction (a 4-bit file against FFN rows counted at 16 bits per weight); the equal-precision comparison was not run.
 
 **Memory (review finding).**
 - Every serve process builds its variant from the fp32 checkpoint.
@@ -286,3 +288,69 @@ Total HF download predicted ≈ 35.6 GB (BF16 safetensors), all to Satechi.
 - **E19-3 (no harm, every arm):** the arm's conversation pass rate is ≥ the Wilson 95 % lower bound of the no-penalty pass rate. "Best arm" = fewest loops among arms that pass no-harm (fewest loops overall if none does). An arm that removes loops but fails no-harm does not kill R22.
 
 **Expected** (not a hypothesis): decode speed on Metal falls roughly with file size.
+
+## Phase 1 post-mortem: owner decision (2026-12-11)
+
+### Decision record
+
+- Reviews (read-only, no model run; evidence = the saved results at `be38fb5`): Fable (claude-fable-5-2) and Astra (gpt-6.2-astra), each without the other's answer. Synthesis: `dev-loop/origami/reviews/phase1-postmortem.md`; reviews: `reviews/postmortem/postmortem-fable-5.2.md`, `postmortem-astra-6.2.md`. Gemini (gemini-4-neon) is out of quota until 2026-12-13 and will still review.
+- Owner (verbatim): 「現段階で2者一致のところはやめるでいいよ それ以外は進めたいかな」.
+- **Ended**, each with the reason "ended per owner 2026-12-11 (Fable+Astra agree)":
+  - the DEIM interpolation map and DEIM + LS, as FFN candidates;
+  - magnitude slice (the code stays only as a negative control);
+  - E04;
+  - R03's DEIM drop (confirmed correct);
+  - H10, H12, H14, H15 (corrected wording kept; reading notes added under [Phase 1 results](#phase-1-results-2026-12-11-verdicts-h10h15-and-gate-2));
+  - the standalone re-measurement of the FFN decode speed-up.
+- **Not ended:** H11 stays open as H11′ (Q5). H13 stays as a descriptive diagnostic only. E01 stays the size/runtime comparator; its Gate 2 failure stands, no waiver.
+- No past verdict changes. The new Gate 2 procedure applies prospectively: [`success-criteria.md`](success-criteria.md#prospective-procedure-adopted-2026-12-11).
+- Queue and states: [`research-backlog.md`](research-backlog.md#phase-1-post-mortem-owner-decision-2026-12-11).
+- The Q1 tensor check also bears on how to read E01's file size and the Qwen3-0.6B row of the E01-per-tier step. That step keeps its own pre-registered rules.
+
+### Pre-registration of Q1–Q8 and test B (2026-12-11, before any of them runs)
+
+Rules are copied from the reviews; the source is named per test. None has run. Own-eval counts "/78" refer to the Phase 1 eval (25 / 25 / 28 items), as in the reviews; eval v2 rates are reported beside them and do not decide these rules. Every model run saves per-window NLL (prospective procedure, item 4).
+
+**Q1. Read-only fact checks** (codex, sent by the owner; no model run). Each records the fact found and what it settles:
+- (a) E01 GGUF tensor list (names, types, hashes; also the BF16 GGUF): is the tied vocabulary matrix stored twice (`token_embd` Q4_K ≈ 87.5 MB and `output` Q6_K ≈ 127.6 MB; Fable)? Yes → Q2 runs. No → E01 stays as it is and Q2 does not run.
+- (b) JMMLU first-200 subject coverage (Fable: 2 subjects, abstract algebra and anatomy; 23.5 % vs 34.0 % on the full set). Confirmed → feeds the open owner question on a stratified screen subset.
+- (c) R01: does a 48k vocabulary remove 17.86 % of the weights (below the 18 % target)? Confirmed → the R01 wording fix (≤ 47,161 tokens or file bytes) goes to the owner; the target is unchanged until then.
+- (d) R06: is the oracle router's maximum saving 2.3 % of decode time against the 15 % rule? Confirmed → report to the owner before closing R06.
+- (e) Fable's SVD check (1b) from the saved Gram: the activation-whitened rank-614 truncation error of `down_proj` in layers 12–15 vs the activation + LS error at the same bytes saved (interpolated from `diagnose.json`). If SVD's error is not lower, R02's FFN form would be ended by measurement: report to the owner first. If it is lower, Q7 runs.
+
+**Q2. E01-R step 0 + arm T** (Fable 5.2; only if Q1(a) confirms the duplicate; runs as R01 step 0).
+- Step 0: `token_embd.weight` and `output.weight` in the BF16 GGUF are byte-identical. If not, stop; E01 stays.
+- Arm T: a GGUF without `output.weight`, quantized to Q4_K_M; llama.cpp b13151 must load it and generate. The loader change it needs is a code change made at that time.
+- Measure: file bytes; llama-perplexity on the same 40 chunks; own eval and public subset through the existing harness; tool calls made on the 24 call-expected items (original 16, E01 6).
+- **T PASS:** loads and generates; file ≤ 412 MB (≥ 15 % below 484.2 MB); llama-perplexity ≤ 18.53 (E01's 18.44 + 0.5 %); own eval ≥ 30/78 (E01 has 33). Then T becomes the Gate 1 reference and every "% of file" number is restated.
+- **T FAIL:** anything else. E01 stays, with the reason recorded.
+
+**Q3. R01 kill test** (backlog rule, unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
+
+**Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).
+- Quantize the BF16 GGUF to Q4_K_S and Q3_K_M; llama-perplexity on the same text as E01. slope_q = ln(PPL_small / PPL_Q4_K_M) per 1 % of file bytes saved. FFN slopes for comparison (per 1 % of the Q4_K_M file): 0.020 / 0.026 / 0.039 (activation slice keep 0.75, keep 0.5, activation + LS keep 0.5).
+- slope_q ≤ 0.010: record, and stop for an owner report (Fable would close R03's equal-bytes test as FAIL; per the owner this is reported, not ended).
+- slope_q ≥ 0.020: E06 / test A is worth running (activation slice at keep 0.75 and 0.5 only).
+- In between: owner's call.
+- Arm I: importance-matrix Q4_K_M calibrated on the LS-1 text mix (no eval items), in the better of the two layouts. The text mix is built and hashed before whichever of Q4 / Q5 runs first, and both use the same file. **I PASS:** own eval ≥ 41/78 and llama-perplexity ≤ 18.62 (+1 %). **I FAIL:** own eval ≤ 36/78 ("calibration does not repair the behaviour loss at 4 bits"; R16 moves up). **In between:** inconclusive; re-run on eval v2. Report tool calls on the 24 call-expected items.
+
+**Q5. LS-1** (Fable 5.1); also decides **H11′**: with ≥ 200k mixed calibration tokens, LS lowers WikiText-2 PPL against the slice (same neurons, keep 0.5, activation selection).
+- Fixed: Qwen3-0.6B, layers 12–15, activation selection, keep 0.5; index sets recomputed from the committed Gram (sha `69c014b7…`) so they equal the existing rows'; ridge chosen on the new hold-out by the D21 procedure.
+- Arms: A = slice (`activation:none:0.5`, PPL 20.762, own 35/78; reuse). B = LS on 9,553 JA tokens (`activation:ls:0.5`, PPL 21.351, own 49/78; reuse). C = same neurons, LS refit on ≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out. D (optional, descriptive): as C, Gram collected from the model already reduced below each layer.
+- Decided on C alone. **PASS:** PPL(C) ≤ 20.762, own(C) ≥ 45/78, and held-out / in-sample error ≤ 1.2 in every layer. **FAIL:** PPL(C) > 20.97 or own(C) < 42/78. **Otherwise inconclusive:** record, spend no more.
+- H11′ is supported on PASS, rejected on a PPL FAIL, inconclusive otherwise.
+
+**Q6. Astra's test A** (after R01, only if still relevant after Q4; ≤ 4 h; only if the stock exporter / runtime loads the shapes).
+- Keep 0.75 activation slice, same four layers, quantized; the saved bytes go to predeclared higher-precision tensor blocks chosen by byte count alone. Real file bytes, no padding, within 0.5 % of E01 and not larger. Reference: plain E01.
+- Scored on the next 40 held-out, non-overlapping WikiText windows, same tokenizer, engine and settings. Primary: mean token NLL.
+- **PASS (to further study):** mean NLL lower by > 2 paired window-level SEs, PPL ≤ 1.05× matched E00, and every own category clears its Wilson-floor rule computed from E00 on the same disjoint, fixed Japanese set.
+- **FAIL:** a measured requirement is missed. **Untested:** the byte match, export path or time cap prevents a valid comparison; no further engineering time.
+- A pass still needs full Gate 2 confirmation. Phase 1 stays closed.
+
+**Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
+
+**Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time.
+
+**Test B** (Astra, conditional, inside R11 as the LS recovery control; ≤ 3 h). Runs only when R11 has a deployable candidate with a reproducible tool deficit ≥ 10 pp on development data.
+- Primary: tool-call exact match. Frozen: selected neurons, ridge, precision, tokenizer, calibration tokens, decode settings. Arms: matched E00, the frozen slice, the slice + one LS refit; no LoRA. ≥ 50 held-out tool prompts + 40 WikiText windows.
+- **PASS:** the held-out slice also has a positive tool gap, LS closes ≥ half of it, and paired mean NLL is not higher than without LS. **FAIL:** otherwise. No qualifying deficit, no compatible artifact or no time: stop without a recovery claim.

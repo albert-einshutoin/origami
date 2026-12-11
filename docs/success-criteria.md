@@ -81,6 +81,45 @@ A row **meets Gate 2** only when all four checks pass. Any single failing check 
   - Phase 1 uses one model.
   - Phase 1 reports its size against E01 for context only.
 
+## Prospective procedure (adopted 2026-12-11)
+
+Adopted by the owner on 2026-12-11 after the Phase 1 post-mortem, where Fable and Astra agreed on it
+(`dev-loop/origami/reviews/phase1-postmortem.md`). It applies to every test pre-registered from this commit on.
+**It does not change any past verdict** (Phase 1, E01, and the E01-per-tier step, which keeps its own pre-registered
+rules), and **it does not change any margin**: mean drop ≤ 1.0 pt, per-task drop ≤ 2.0 pts, PPL ≤ 1.05×, and the
+own-eval floor all stay as in Gate 2 above.
+
+1. **Paired statistics, exact comparisons.**
+   - Every quality comparison against the original is per item on the same items: per-item differences, the exact
+     McNemar test, and paired 95 % intervals. For the six-task mean, sum the six per-task variances and divide by 36.
+   - Boundaries are compared on exact counts or rationals, never floats. Example: 4 more wrong items out of 200 is a
+     drop of exactly 2 pts, which meets "no task drops by > 2.0 pts". Phase 1 recorded that case as "2.0 > 2" through
+     float rounding (ARC-Challenge, activation slice at keep 0.5 and 0.125); no verdict changed.
+2. **Two stages.**
+   - **Stage A, screen** (a subset, e.g. 200 items per task): **FAIL** if the paired 95 % lower bound of a drop is
+     above its margin. Otherwise the row goes to stage B, or stops as UNRESOLVED. Stage A never gives PASS.
+   - **Stage B, confirm** (the full task, or a sample sized from the observed disagreement; plan on about 1,000
+     items per task or the full bench): candidate, tokenizer, scoring protocol and endpoints are frozen before it
+     runs.
+3. **PASS / FAIL / INCONCLUSIVE.**
+   - **PASS:** every upper bound of a drop is within its margin (for PPL, mean token NLL within log(1.05)).
+   - **FAIL:** any lower bound is above its margin.
+   - **INCONCLUSIVE:** otherwise. The observed point scores stay visible beside the verdict.
+4. **Perplexity.** Save per-window NLL, so PPL ratios get a paired interval over windows.
+5. **Own eval.** The Wilson floor above stays the rule. The paired interval against the original on the same items
+   is reported beside it.
+
+**Open owner questions** (not adopted; listed so they are decided before new scores are seen):
+- Fable P7: make the Gate 1 reference per model the smallest plain, calibrated quantization that passes Gate 2 at
+  stage B (for Qwen3-0.6B possibly a 5- or 6-bit file), or accept explicitly that Gate 2 is unreachable at 4 bits.
+- Astra: replace the own-eval Wilson floor with absolute floors per use case plus a paired non-inferiority margin
+  per category (5 pp proposed).
+- Multiplicity: Astra asks for simultaneous coverage across endpoints. Until decided, each endpoint uses a nominal
+  95 % interval.
+- Screen subset: a seeded, stratified random sample (by subject for JMMLU) instead of the first 200 items. Pending
+  the Q1 JMMLU check (see the backlog queue).
+- R16: a second pass condition on the no-call items (Fable), since "always call" already meets the current bar.
+
 ## RAM tiers (for the E01-per-tier step)
 
 From concept v0.1:
@@ -105,6 +144,9 @@ Every research area (R01–R32) has exactly one state, with its reason, in
   branches of different width, dimension or precision; a fully resident MOE30 on the 1–4 GB tiers; and the full
   2-bit MOE30 model resident at 8 GB.
 - **kill-test-first:** may not claim a gate result until its ≤ ½-day kill test passes.
+- **ended** (2026-12-11): a specific method, claim or spending line inside an area, closed by the owner because
+  Fable and Astra agreed. It is not "proven wrong" and the dropped list is unchanged. List and reasons in
+  [`research-backlog.md`](research-backlog.md#phase-1-post-mortem-owner-decision-2026-12-11).
 - **active:** R01 (next). R02 and R03 became kill-test-first when Phase 1 closed (no row met Gate 2).
 - MOE30's narrow target is the 8 GB tier with NVMe storage: 50 % REAP + ≈ 2.3–2.5 bit. Reviewer sizes (Gemini,
   not measured): ≈ 8.5–10 GB at 2-bit unpruned, ≈ 4.6–5.2 GB with 50 % REAP. Its kill test compares a 2-bit 30B

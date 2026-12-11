@@ -67,6 +67,7 @@ Owner decisions (2026-12-11):
 - R01 is the next research step, after the Phase 1 close-out and the E01-per-RAM-tier measurement.
 - Drop only what is already proven wrong. Everything else stays, each with a kill test of ≤ ½ day.
 - E29–E42 stay not started.
+- Phase 1 post-mortem (2026-12-11, verbatim: 「現段階で2者一致のところはやめるでいいよ それ以外は進めたいかな」): end the items where Fable and Astra agree; keep the rest going. See [Phase 1 post-mortem](#phase-1-post-mortem-owner-decision-2026-12-11) for the ended list, what stays open and the queue.
 
 **Kill test:** the cheapest experiment that could falsify the area's central claim. Each takes ≤ ½ day on the Mac mini
 and has a pass/fail rule written before it runs. No kill test has been run yet. Each one is a proposal, and its
@@ -108,24 +109,24 @@ None of these kill tests has been run.
 
 | ID | State: reason | F / A / G | Kill test (≤ ½ day) | Pass / fail rule | Source |
 |---|---|---|---|---|---|
-| R01 | active: owner's next step after Phase 1 and E01-per-tier; its kill test runs first | P P P | Trim the vocabulary to tokens seen in a JA+EN corpus (32k and 48k), remap the embedding and the tied head, no training. | **Pass:** ≥ 18 % of params removed, Gate 2 met, token count on own-eval prompts up ≤ 5 %. **Fail:** otherwise. | G A4; F R01 |
-| R02 | kill-test-first: Phase 1 done, no row met Gate 2; the equal-bytes test vs Q4_K_M is not run | D P D | Activation-whitened SVD of the FFN matrices in layers 12–15 at the rank that keeps 80 % of their bytes, then Q4_K_M, vs plain Q4_K_M at equal file bytes. | **Pass:** better PPL or own-eval mean than plain Q4 by > 2 SE at equal bytes. **Fail:** never better. | A ③; F A3 |
-| R03 | kill-test-first: Phase 1 done, no row met Gate 2; DEIM part dropped by its rule; random control and equal-bytes test not run | P P D | Phase 1 E02–E05 (run), plus a random-selection + LS control at keep 0.5, plus reduction + Q4_K_M vs Q4_K_M at equal bytes. | **Pass:** some reduction + quant point beats plain quant by > 2 SE at equal bytes. DEIM survives only if DEIM + LS beats activation + LS by > 1.5 pts own-eval or > 5 % PPL at keep ≤ 0.5. **Fail:** otherwise; DEIM is dropped. | F A3, A4; A ①; G A1 |
+| R01 | active: owner's next step after Phase 1 and E01-per-tier; its kill test runs first | P P P | Trim the vocabulary to tokens seen in a JA+EN corpus (32k and 48k), remap the embedding and the tied head, no training. | **Pass:** ≥ 18 % of params removed, Gate 2 met, token count on own-eval prompts up ≤ 5 %. **Fail:** otherwise. **Wording, pending Q1 check (not a new target):** a 48k vocabulary removes 17.86 % of the weights, below the 18 % here (Fable); Fable's restatement is ≤ 47,161 tokens or a file-bytes rule, and Astra's is raw-text NLL per byte if the tokenizer changes. The 18 % target is unchanged; if R01 fails by arithmetic, report to the owner first. Q2 (E01-R step 0 + arm T) runs before R01 only if Q1 confirms the duplicate vocabulary matrix. | G A4; F R01 |
+| R02 | kill-test-first: Phase 1 done, no row met Gate 2; the equal-bytes test vs Q4_K_M is not run | D P D | Activation-whitened SVD of the FFN matrices in layers 12–15 at the rank that keeps 80 % of their bytes, then Q4_K_M, vs plain Q4_K_M at equal file bytes. | **Pass:** better PPL or own-eval mean than plain Q4 by > 2 SE at equal bytes. **Fail:** never better. **Queue:** Fable's 10-min SVD check from the saved Gram (Q1) first; this kill test runs as Q7, behind R01, only if Q1 does not close it. If either would end R02 by measurement, report to the owner first. Fable (END by arithmetic: ceiling 1.27 % of the weights) and Astra (CONTINUE) disagree, so R02 is not ended. | A ③; F A3 |
+| R03 | kill-test-first: Phase 1 done, no row met Gate 2; DEIM part dropped by its rule (that drop and the DEIM map, DEIM + LS and magnitude slice as FFN candidates: ended per owner 2026-12-11 (Fable+Astra agree)); random control and equal-bytes test not run; equal-bytes question queued as Q4 (slope check) and Q6 (test A) | P P D | Phase 1 E02–E05 (run), plus a random-selection + LS control at keep 0.5, plus reduction + Q4_K_M vs Q4_K_M at equal bytes. | **Pass:** some reduction + quant point beats plain quant by > 2 SE at equal bytes. DEIM survives only if DEIM + LS beats activation + LS by > 1.5 pts own-eval or > 5 % PPL at keep ≤ 0.5. **Fail:** otherwise; DEIM is dropped. | F A3, A4; A ①; G A1 |
 | R04 | **dropped:** proven wrong (1/√s error; Fable W, Gemini W). See Dropped | W D W | None. Dropped as a runtime speed-up. Randomized SVD may stay as an **offline** analysis tool inside R02 / R28 (basis estimation), never on the inference path. | — | F R04; G R04; Drineas et al. 2006 |
 | R05 | kill-test-first: no review says W | P P D | Entropy-code (zstd -19) the Q4_K_M GGUF; measure size and the added cold-load time. | **Pass:** ≥ 10 % smaller with ≤ 1 s added load on M4, *and* cold start is a measured problem in E01-per-tier. **Fail:** otherwise. | F R05; G R05 |
-| R06 | kill-test-first: no review says W | D P P | Oracle router between two existing configs (original and keep-0.5 activation + LS) on the own eval: the upper bound of per-request routing. | **Pass:** the oracle saves ≥ 15 % time at equal own-eval pass rate. **Fail:** even the oracle saves less. | A R06; G R06 |
+| R06 | kill-test-first: no review says W | D P P | Oracle router between two existing configs (original and keep-0.5 activation + LS) on the own eval: the upper bound of per-request routing. | **Pass:** the oracle saves ≥ 15 % time at equal own-eval pass rate. **Fail:** even the oracle saves less. **Wording, pending Q1 check (not a new target):** Fable's arithmetic says the router can save at most 2.3 % of decode time, so the rule fails by arithmetic. Rule unchanged; if Q1 confirms, report to the owner before closing. | A R06; G R06 |
 | R07 | kill-test-first: no review says W | D D D | Time-split personal calibration: calibrate the LS map on one own-eval category, test on held-out items of it and on the others. | **Pass:** target set + > 5 pts while other sets and PPL meet Gate 2, and break-even is < 5,000 queries. **Fail:** otherwise. Prior evidence: LS on JA task text raised own-eval in 8/8 and worsened PPL in 6/8 baseline pairs. | F A6; G A5 |
-| R08 | kill-test-first: no review says W | P P P | Schema validator + constrained retry around the original model on the tool-calling eval. | **Pass:** tool exact match + ≥ 10 pts with ≤ 100 MB extra RAM. **Fail:** otherwise. | F R08; G R08 |
+| R08 | kill-test-first: no review says W | P P P | Schema validator + constrained retry around the original model on the tool-calling eval. | **Pass:** tool exact match + ≥ 10 pts with ≤ 100 MB extra RAM. **Fail:** otherwise. **Post-mortem note:** both reviews find the real weakness is the **missed call** (no call where one is expected: original 8 of 24, E01 18 of 24; Fable), not format. Fable: a validator can repair at most 1 item (+3.6 pts) on the Phase 1 eval. Runs as Q8 with R16. | F R08; G R08 |
 | R09 | kill-test-first: no review says W | P P P | Record expert traces of a small MoE (OLMoE-1B-7B class) on the own eval; replay through an LRU cache holding 25 % of experts. Its hit rates also feed MOE30's SSD-streaming route. | **Pass:** ≥ 90 % per-token hit rate. **Fail:** < 70 %. In between: measure p95 latency. | F A7; G A9 |
 | R10 | kill-test-first: no review says W | P P D | Time-box ½ day to prove, in Lean 4, one property the code relies on (ridge-LS map optimality or the DEIM-map identity). | **Pass:** the proof surfaces an assumption the numeric tests miss. **Fail:** nothing new, so park R10. | F R10; G R10 |
-| R11 | kill-test-first: no review says W | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. | **Pass:** recovers ≥ 50 % of the own-eval gap with PPL not worse. **Fail:** < 50 %, or 50M tokens would take > 1 week. | F A9; F R11 |
+| R11 | kill-test-first: no review says W | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. Control: plain quantization at equal bytes. Gated on R21's throughput. Astra's test B (one LS refit as the recovery control, no LoRA) runs inside R11 only on a reproducible tool deficit ≥ 10 pp. | **Target restated 2026-12-11 (Fable's restatement):** the old target ("recovers ≥ 50 % of the own-eval gap") had no gap to recover on this row (49 vs 47 of 78). **Pass:** WikiText-2 PPL goes from ×1.092 of E00 to ≤ ×1.045, and at least half of the row's paired public-mean drop is recovered. **Fail:** otherwise, or 50M tokens would take > 1 week (R21). | F A9; F R11; Fable post-mortem §7 |
 | R12 | kill-test-first: no review says W | P P P | Measure decode time and peak memory for ≥ 3 candidates (Q4_K_M, Q3_K_M, keep-0.5 + Q4) at 2 thread counts on the M4, vs their bytes and FLOPs ranking. | **Pass:** measured ranking differs from the bytes/FLOPs ranking, so measurement changes a decision. **Fail:** same ranking. | A R12; F A1 |
 | R13 | kill-test-first: no review says W | P D D | L0 / learned gates over FFN neurons in layers 12–15, 2 h of training, vs activation + LS at the same keep, and vs fixed structure + same-budget LoRA. | **Pass:** beats both by > 2 SE on PPL. **Fail:** otherwise. | A R13 |
 | R14 | kill-test-first: no review says W | D D D | Tie layer 13 to layer 12's weights (one pair looped) in pretrained Qwen3-0.6B, no training. | **Pass:** PPL ≤ 1.25×. **Fail:** worse, which means retrofitting loops needs training beyond budget. | G R14; F R14 |
 | R15 | kill-test-first: no review says W | D D D | Teach 50 facts by a 30-min LoRA vs the same facts by retrieval into the prompt; then update 10 and delete 10. | **Pass:** LoRA recall ≥ retrieval recall and no stale values reappear. **Fail:** otherwise. | A R15; G R15 |
-| R16 | kill-test-first: no review says W | P P P | Pick the tool by one forward pass (log-prob of each tool name) vs generation, on the tool-calling eval. | **Pass:** tool-name accuracy ≥ generated (71.4 %) at ≤ ⅕ the latency. **Fail:** otherwise. | A R16; G R16 |
+| R16 | kill-test-first: no review says W | P P P | Pick the tool by one forward pass (log-prob of each tool name) vs generation, on the tool-calling eval. | **Pass:** tool-name accuracy ≥ generated (71.4 %) at ≤ ⅕ the latency. **Fail:** otherwise. **Post-mortem note:** the failure is the missed call (original 8 of 24, E01 18 of 24), not the tool name. "Always call" already meets the bar (24/28); a second condition on no-call items is an open owner question. Runs as Q8: score call / no-call, tool name and arguments separately, on E00 and E01, with no-call items. | A R16; G R16 |
 | R17 | kill-test-first: no review says W | D D D | On the M4 CPU, time a 32-token batched forward vs 32 sequential decode steps (llama.cpp). | **Pass:** ≥ 1.2× faster per token. **Fail:** < 1.2×, so block generation cannot pay on CPU. | F A8; G R17 |
-| R18 | kill-test-first: no review says W | P P P | From existing outputs: count own-eval items where the original is right and the keep-0.5 row is wrong. | **Pass:** ≥ 15 % of items, enough teacher signal. **Fail:** fewer. | A R18 |
+| R18 | kill-test-first: no review says W | P P P | From existing outputs: count own-eval items where the original is right and the keep-0.5 row is wrong. | **Pass:** ≥ 15 % of items, enough teacher signal. **Fail:** fewer. **Row (named 2026-12-11):** keep-0.5 activation + LS, the R11 student. Fable's counts, not re-checked: 6/78 = 7.7 % on that row (below 15 %), 16/78 = 20.5 % on the keep-0.5 activation slice. Not yet recorded as a kill-test result. | A R18 |
 | R19 | kill-test-first: no review says W; after R14, R17 | D D D | For one layer, compare the linearized delta update f(h) + JΔ to f(h + Δ) across consecutive tokens. | **Pass:** < 1 % relative error at < 50 % FLOPs. **Fail:** otherwise. Also killed if R14 and R17 both fail. | G R19; A R19 |
 | R20 | kill-test-first: no review says W | P P P | Train two LoRAs (extraction, tool calling), 1 h each; TSV-merge them. | **Pass:** the merge is within 2 pts of each separate LoRA on its task. **Fail:** otherwise. | A R20 |
 | R21 | kill-test-first: no review says W | P P P | 30-min LoRA throughput run for 0.6B and 1.7B on the M4. | **Pass:** 50M tokens fit in ≤ 1 week. **Fail:** > 1 week. | F A9 |
@@ -205,15 +206,63 @@ lists it only as P5 "large MoE".
     (Gemini): **≈ 8.5–10 GB unpruned** and **≈ 4.6–5.2 GB with 50 % REAP**. These are the numbers used here. They
     are reviewer arithmetic, not measurements.
 
+## Phase 1 post-mortem: owner decision (2026-12-11)
+
+Reviews: Fable (claude-fable-5-2) and Astra (gpt-6.2-astra), each without the other's answer
+(`dev-loop/origami/reviews/phase1-postmortem.md`, `reviews/postmortem/`). Gemini (gemini-4-neon) is out of quota
+until 2026-12-13 and will still review; its answer goes to the owner. Ended items reopen only by owner decision.
+
+Owner (verbatim): 「現段階で2者一致のところはやめるでいいよ それ以外は進めたいかな」 (for now, end what the two
+reviewers agree on; keep the rest going).
+
+**Ended** means: the owner closed this method, claim or spending line because Fable and Astra agree. It is not
+"proven wrong"; the [Dropped](#dropped-proven-wrong) list is unchanged. No area changes state: R02 and R03 stay
+kill-test-first.
+
+| Ended item | Reason |
+|---|---|
+| DEIM interpolation map, as an FFN candidate (E04) | ended per owner 2026-12-11 (Fable+Astra agree) |
+| DEIM + LS, as an FFN candidate (E05 DEIM rows) | ended per owner 2026-12-11 (Fable+Astra agree) |
+| Magnitude slice, as a candidate. The code stays, only as a negative control | ended per owner 2026-12-11 (Fable+Astra agree) |
+| E04 | ended per owner 2026-12-11 (Fable+Astra agree) |
+| R03's DEIM drop (confirmed correct, not premature) | ended per owner 2026-12-11 (Fable+Astra agree) |
+| H10 | ended per owner 2026-12-11 (Fable+Astra agree) |
+| H12 | ended per owner 2026-12-11 (Fable+Astra agree) |
+| H14 (corrected wording kept; reading notes added in the log) | ended per owner 2026-12-11 (Fable+Astra agree) |
+| H15 (corrected wording kept; Fable's rewording added in the log) | ended per owner 2026-12-11 (Fable+Astra agree) |
+| The standalone re-measurement of the FFN decode speed-up | ended per owner 2026-12-11 (Fable+Astra agree) |
+
+**Not ended** (the reviewers disagree, or the owner keeps it):
+- **H11** stays open as **H11′**, re-tested by Fable's LS-1 (Q5).
+- **H13** stays, as a descriptive diagnostic only (Astra). It decides nothing; Gate 2 decides quality.
+- **E01** stays the size/runtime comparator. Its Gate 2 failure stands; no waiver.
+- Activation slice, LS as a technique, SVD (R02), and everything else in the backlog keep their states.
+
+**Queue** (one heavy job at a time; each test is pre-registered in `experiment-log.md`, "Phase 1 post-mortem", before
+it runs; none has started):
+
+| # | What | Runs when | Cost |
+|---|---|---|---|
+| Q0 | E01 per RAM tier + E19 (running), then the codex verification | now | — |
+| Q1 | Codex read-only fact checks, sent by the owner: (a) E01 GGUF tensor list: is the tied vocabulary matrix stored twice? (b) JMMLU first-200 subject coverage; (c) R01 48k = 17.86 % arithmetic; (d) R06 arithmetic; (e) Fable's SVD check from the saved Gram (R02's FFN form) | after Q0 | minutes; no model run |
+| Q2 | Fable's E01-R step 0 + arm T (tied rebuild), as R01 step 0. E01 stays the comparator until then | only if Q1(a) confirms the duplicate | ≤ 1–2 h |
+| Q3 | R01 kill test. Its 18 % target and R06's rule are unchanged; a failure by arithmetic is reported to the owner first | after Q1 (and Q2 if it runs) | ≤ ½ day |
+| Q4 | Fable's frontier-slope check (Q4_K_S, Q3_K_M), plus E01-R arm I (imatrix) if Q2 ran | after R01 | ~10 min (+ arm I) |
+| Q5 | Fable's LS-1; it also decides H11′ | after Q4 | ~1 h |
+| Q6 | Astra's test A (byte-matched keep 0.75 + Q4) | after R01, only if still relevant after Q4; slope_q ≤ 0.010 means record and report to the owner, not end | ≤ 4 h |
+| Q7 | R02 kill test | behind R01, only if Q1(e) does not close it; report-first | ≤ ½ day |
+| Q8 | R08 / R16 tool calling, focused on missed calls | after Q7 (or Q6 if Q7 does not run) | ≤ ½ day |
+| cond. | Astra's test B, inside R11 as the LS recovery control | only on a reproducible tool deficit ≥ 10 pp | ≤ 3 h |
+
 ## Experiments
 
 | ID | One line | Priority | Status | Covered by |
 |---|---|---|---|---|
 | E00 | Original model (Qwen3-0.6B at c1899de2) on the Phase 0 harness | P0 | done | `phase0/foundation` 259e500; `results/baseline.md`, `results/public_bench/public_bench.md` |
-| E01 | Plain 4-bit quantization of the original model | P1 | done; per RAM tier pre-registered | Phase 1; `results/ffn/e01/`, row `gguf-qwen3-0.6b-q4_k_m`. Per tier: `experiment-log.md`, "E01 per RAM tier and E19" |
+| E01 | Plain 4-bit quantization of the original model | P1 | done; per RAM tier pre-registered; stays the size/runtime comparator, its Gate 2 failure stands (no waiver) | Phase 1; `results/ffn/e01/`, row `gguf-qwen3-0.6b-q4_k_m`. Per tier: `experiment-log.md`, "E01 per RAM tier and E19" |
 | E02 | Structured FFN pruning (magnitude and activation importance) | P1 | done | Phase 1; `results/ffn/ffn.md` |
 | E03 | E02 + least-squares output recovery | P1 | done | Phase 1; `results/ffn/ffn.md` |
-| E04 | DEIM-type FFN reduction (activation SVD/POD + DEIM neuron selection) | P1 | done | Phase 1; `results/ffn/ffn.md` (collapsed) |
+| E04 | DEIM-type FFN reduction (activation SVD/POD + DEIM neuron selection) | P1 | done; ended per owner 2026-12-11 (Fable+Astra agree) | Phase 1; `results/ffn/ffn.md` (collapsed) |
 | E05 | E04 + least-squares output recovery | P1 | done | Phase 1; `results/ffn/ffn.md` |
 | E06 | E05 + quantization | P1 | not started (out of Phase 1 scope) | — |
 | E07 | Best compressed model + plain distillation | P2 | not started | — |
