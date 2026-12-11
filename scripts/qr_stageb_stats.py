@@ -6,6 +6,7 @@ docs/experiment-log.md, "Stage B public set" and success-criteria.md "Prospectiv
 - six-task mean drop (sum of per-task s^2/n over 36; ddof1 registered, ddof0 reported) against 1.0 pt;
 - per-task rule only where the paired 95 % half-width is below 2.0 pts; elsewhere a lower bound above 2.0 is a flag;
 - PPL: per-window mean token NLL over the 40 windows, paired over windows, against ln 1.05;
+- inputs: each task must be the registered full task (doc_id 0..N-1) and the PPL windows the registered 40;
 - own eval: the three category verdicts from own_stats.json.
 A confirmed PASS needs every endpoint to PASS; any FAIL is a FAIL; otherwise INCONCLUSIVE. Public boundaries are
 compared exactly (Fractions); PPL bounds are floats because the NLLs are.
@@ -20,10 +21,18 @@ from origami import paired  # noqa: E402
 
 OUT = "results/qr/qwen3-0.6b"
 TASKS = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+# The registered full tasks ("Stage B public set"): every item of the pinned test/validation split. lm-eval's doc_id
+# is the 0-based index into that split, so the expected ID set is 0..N-1 (matches BF16's n_samples_total).
+FULL_TASK_N = {"arc_easy": 2376, "arc_challenge": 1172, "hellaswag": 10042, "piqa": 1838, "winogrande": 1267,
+               "jmmlu": 7536}
 MEAN_MARGIN = Fraction(1, 100)  # 1.0 pt
 TASK_MARGIN = Fraction(2, 100)  # 2.0 pts
 PPL_MARGIN = math.log(1.05)
 N_WINDOWS = 40
+PPL_CONTEXT = PPL_STRIDE = 2048
+# Q0's windows (origami.public.wikitext.windows, context 2,048, stride 2,048, first 40), no BOS: each window scores
+# every token but its first, 2,047 tokens. As (begin, end, n).
+PPL_WINDOW_SET = [(i * PPL_STRIDE, i * PPL_STRIDE + PPL_CONTEXT, PPL_CONTEXT - 1) for i in range(N_WINDOWS)]
 OWN_CATEGORIES = ("conversation", "extraction", "tool_calling")
 VERDICTS = {"PASS", "FAIL", "INCONCLUSIVE"}
 
@@ -62,6 +71,9 @@ def samples(model: str, task: str) -> dict:
         raise SystemExit(f"{path}: missing or malformed ({e!r}); no verdict written")
     if len(out) != len(rows):
         raise SystemExit(f"{path}: duplicate doc_id; no verdict written")
+    if sorted(out) != list(range(FULL_TASK_N[task])):
+        raise SystemExit(f"{path}: not the registered full task ({len(out)} items, need doc_id "
+                         f"0..{FULL_TASK_N[task] - 1}); no verdict written")
     return out
 
 
@@ -120,6 +132,9 @@ def ppl_windows(model: str) -> list:
     if not ok:
         raise SystemExit(f"{path}: PPL part malformed (need {N_WINDOWS} windows with begin, end, n > 0, nll); "
                          "no verdict written")
+    if [(w["begin"], w["end"], w["n"]) for w in windows] != PPL_WINDOW_SET:
+        raise SystemExit(f"{path}: PPL windows are not the registered set (40 distinct windows, begin 2048*i, "
+                         f"end begin+{PPL_CONTEXT}, {PPL_CONTEXT - 1} scored tokens); no verdict written")
     return windows
 
 
