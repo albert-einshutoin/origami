@@ -133,8 +133,8 @@ future tests only; see item 5.)
   source). Needed only when a category stays INCONCLUSIVE at 200.
 - Multiplicity: Astra asks for simultaneous coverage across endpoints. Until decided, each endpoint uses a nominal
   95 % interval.
-- Screen subset: a seeded, stratified random sample (by subject for JMMLU) instead of the first 200 items. Pending
-  the Q1 JMMLU check (see the backlog queue).
+- Screen subset: a seeded, stratified random sample instead of the first 200 items. Decided for JMMLU on 2026-12-11
+  (56-subject stratified sample, seed 20261211; experiment-log, "Owner decisions on Q1"); open for the other tasks.
 - R16: a second pass condition on the no-call items (Fable), since "always call" already meets the current bar.
 
 ## RAM tiers (for the E01-per-tier step)
