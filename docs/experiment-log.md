@@ -366,7 +366,7 @@ Rules are copied from the reviews; the source is named per test. None has run. O
     - R01 / Q3: "Gate 2 met" (stage A, then stage B).
     - Q6, only after a PASS: "A pass still needs full Gate 2 confirmation" (stage A, then stage B).
     - R11 (test B sits inside it): "the paired public-mean drop against E00 PASSes under the prospective procedure (1.0-pt margin, stage A then stage B)", and against the control "its public mean is not worse by a FAIL".
-  - Each of them screens JMMLU (Q2's public subset, or stage A) on this stratified sample against the JB BF16 baseline. Stage B, where it runs, uses the full task or a sample sized per the prospective procedure.
+  - Each of them screens JMMLU (Q2's public subset, or stage A) on this stratified sample against the JB BF16 baseline. Stage B, where it runs, uses the full task or a sample sized per the prospective procedure (for QR, R01, Q6 and R11: the full task, owner decision 2026-12-11, "Stage B public set").
   - Checked against their registered rules, these score no public set: Q4 (llama-perplexity; arm I: own eval and llama-perplexity), Q5 (PPL, own eval, held-out / in-sample error), Q7 (R02 rule: PPL or own-eval mean vs plain Q4), Q8 (R08: tool exact match and RAM; R16: tool-name accuracy and latency), test B (tool-call exact match and paired NLL).
   - So JB runs after Q1 and before Q2: the original BF16 GGUF through `llama-score`, the runtime Q2 and QR use. If a later item scores JMMLU in a different runtime, the original BF16 is re-measured on the same sample in that runtime as its own heavy job just before it.
 
@@ -489,7 +489,16 @@ What this changes and what it does not:
 - Wall time (whole process, `/usr/bin/time -l`) and peak RSS, all exit 0: five tasks 111 s, 993,345,536 B; JMMLU screen 49 s, 906,379,264 B. Free space on / stayed at 41 GiB.
 - Run from 656d747. The tree differed only by the `stock-q4_k_m` entry in `scripts/qr_run.py` (sha256 checked) and a skip in `scripts/qr_stats.py` when a candidate has no own-eval records, both committed with these results; T's stats files re-derive unchanged. Results: `results/qr/qwen3-0.6b/stock-q4_k_m/`, with the verdict in `qr_stock-q4_k_m.json`. Raw logs, commands and disk readings stay outside the repo with a SHA256 list.
 
-**Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
+**Stage B public set (owner decision, 2026-12-11; pre-registered before any stage B scoring).** Owner decision: at stage B the public set is the **full task**: every item of ARC-Easy, ARC-Challenge, HellaSwag, PIQA and WinoGrande, and all 7,536 JMMLU questions (the pinned test split). The original BF16 is re-scored the same way, on the same runtime, as the reference. It applies to **QR, R01 (Q3), Q6 and R11**, and it settles, for these four, success-criteria.md's "the full task, or a sample sized from the observed disagreement" (item 2). No threshold, margin, floor, seed or item rule changes; nothing else in R01, Q6 or R11 changes.
+- QR stage B, for a candidate that does not FAIL stage A. Every part below is already registered and is restated here, not added:
+  - **Public set:** the five tasks with every item and JMMLU with every question, scored through `llama-score` with stage A's scorer, settings and seeds (`experiments/e01_tiers.toml`, llama.cpp b13151 `f7c9e791`, 0-shot, n_ctx 2,049, 4 threads, all layers on the GPU, seeds 0; `scripts/qr_run.py` `public MODEL 0` and `jmmlu-full`), paired per item against the BF16 run on the same items.
+  - **Six-task mean:** the mean of the six per-task drops, with variance equal to the sum of per-task s²/n divided by 36 (sample variance registered; the n-denominator variant reported). PASS if the upper bound ≤ 1.0 pt, FAIL if the lower bound > 1.0 pt, compared exactly.
+  - **Per-task rule:** only on tasks whose paired 95 % half-width is below 2.0 pts: PASS if the upper bound ≤ 2.0 pts, FAIL if the lower bound > 2.0 pts, compared exactly. On the other tasks a per-task drop is a flag, not a FAIL.
+  - **PPL:** WikiText-2, the 40 windows of Q0's settings (context 2,048, stride 2,048), per-window mean token NLL for BF16 and the candidate, paired over windows (`origami.paired.window_interval`). PASS if the upper bound ≤ ln 1.05, FAIL if the lower bound > ln 1.05.
+  - **Own eval:** eval v2, 200 items per category, plain arm, against the original's records that set the frozen floors (conversation: Q0's E19 plain arm; extraction and tool calls: QR step 0; both b13151 with the same config). Per category: floors 30 / 60 / 35 % and the 5 pp Newcombe margin, as in "Own-eval procedure". Items past 200 still need the open owner decision on their source, so a category that is INCONCLUSIVE at 200 is not enlarged before the owner answers.
+  - **Combination** (success-criteria.md, Gate 2 and "Prospective procedure", item 3): a confirmed PASS needs every endpoint to PASS (the six-task mean, the per-task rule on qualifying tasks, PPL and all three own-eval categories). Any FAIL is a FAIL. Otherwise the result is INCONCLUSIVE, handled per the QR block (recorded with its point scores, then the next candidate).
+
+**Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict. Stage B public set: the full task, with BF16 re-scored the same way on the same runtime (owner decision 2026-12-11, "Stage B public set").
 
 **Q3 pre-registration (owner decisions 2026-12-11).** Two drafts were written independently, one by Claude and one by Codex, on the five open points of Q3 (listed under "Owner decision on the Gate 1 reference after Q2"). They agreed on points 2–5 in substance and differed on point 1. The owner chose (a) corpus A (Claude's draft), (b) nesting yes, and (c) NLL per byte for R01's WikiText-2 check. This block settles all five points. The R01 rule, the 18 % target, the arms (32,000 and 47,161), seed 20261211, the floors and every success-criteria threshold are unchanged, and no threshold is added.
 
@@ -571,7 +580,7 @@ What this changes and what it does not:
 - Scored on the next 40 held-out, non-overlapping WikiText windows, same tokenizer, engine and settings. Primary: mean token NLL.
 - **PASS (to further study):** mean NLL lower by > 2 paired window-level SEs, PPL ≤ 1.05× matched E00, and every own category clears its Wilson-floor rule computed from E00 on the same disjoint, fixed Japanese set.
 - **FAIL:** a measured requirement is missed. **Untested:** the byte match, export path or time cap prevents a valid comparison; no further engineering time.
-- A pass still needs full Gate 2 confirmation. Phase 1 stays closed.
+- A pass still needs full Gate 2 confirmation. Phase 1 stays closed. Stage B public set for that confirmation: the full task, with BF16 re-scored the same way on the same runtime (owner decision 2026-12-11, "Stage B public set").
 
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
@@ -600,6 +609,7 @@ Decision record. Prospective only: no past verdict, no existing margin and no it
 - If no candidate has a confirmed PASS, record "no PASS confirmed among the searched candidates" (with each one's verdict) and report to the owner (Fable P7's alternative). Run no further candidates.
 - **Tied vocabulary:** if Q1(a) confirms that `token_embd` and `output` hold the same matrix, every QR candidate is built the Q2 way (E01-R step 0: check the two BF16 tensors are byte-identical, write the GGUF without `output.weight`, load with the Q2 loader change). The stock-layout Q4_K_M (the E01 file) is then also scored under the new procedure and reported beside the tied one. If Q2's arm T does not load and generate, QR uses the stock layout and records why.
 - Reported per candidate: file bytes, stage A / B results, own-eval rates, and the verdict.
+- Stage B public set: the full task, with BF16 re-scored the same way on the same runtime (owner decision 2026-12-11, "Stage B public set").
 
 **Own-eval procedure** (Astra, decided 2026-12-11; applies to every test pre-registered from this commit on).
 - Items: eval v2, 200 items per category, already built (91e231e; local items, disjoint from the Phase 1 eval and the calibration sets). Metrics as in Gate 2: conversation pass, extraction exact, tool exact (all 200 tool items, including the 30 no-call items).
@@ -633,7 +643,7 @@ Decision record. Prospective only: no past verdict, no existing margin and no it
 - **Precondition (Astra):** a PPL deficit is confirmed on development windows that are disjoint from the scoring windows: the paired per-window 95 % lower bound of the PPL ratio against E00 is above ×1.045. ×1.092 is the saved sweep's observed value that Fable :385 starts from, not a value to reproduce. If the 95 % upper bound of the ratio is ≤ ×1.045, the target is already met before training: stop without a recovery claim. If the lower bound ≤ ×1.045 < the upper bound, neither a deficit nor the target is confirmed: stop, "deficit not confirmed" (INCONCLUSIVE), without a recovery claim.
 - **PASS** (all must hold):
   - WikiText-2 PPL ≤ ×1.045 of E00, as the paired per-window upper bound of the ratio (Fable);
-  - the paired public-mean drop against E00 PASSes under the prospective procedure (1.0-pt margin, stage A then stage B);
+  - the paired public-mean drop against E00 PASSes under the prospective procedure (1.0-pt margin, stage A then stage B; stage B public set: the full task, with BF16 re-scored the same way on the same runtime, owner decision 2026-12-11, "Stage B public set");
   - against the plain-quantization control at equal bytes (Fable), the candidate's paired mean NLL is lower (upper bound of NLL(candidate) − NLL(control) < 0), and its public mean is not worse by a FAIL under the 1.0-pt margin;
   - R21: 50M tokens would take ≤ 1 week at the measured tokens/s.
 - **FAIL:** any of the above FAILs under the procedure. For the control that means the lower bound of NLL(candidate) − NLL(control) is above 0 ("no recovery advantage"). Also FAIL: R21 > 1 week.
