@@ -99,13 +99,16 @@ own-eval floor all stay as in Gate 2 above.
    - **Stage A, screen** (a subset, e.g. 200 items per task): **FAIL** only if the paired 95 % lower bound of the
      public-set **mean** drop is above its 1.0-pt margin (Fable P2). Otherwise the row goes to stage B, or stops as
      UNRESOLVED. Stage A never gives PASS.
-   - The per-task rule applies at stage B only (Fable P3).
+   - The per-task rule applies at stage B only, and only on tasks whose paired 95 % half-width is below the
+     2.0-pt per-task margin (Fable P3). On other tasks (e.g. WinoGrande on the full bench, ±2.34) a per-task drop
+     is a flag, not a FAIL.
    - **Stage B, confirm** (the full task, or a sample sized from the observed disagreement; plan on about 1,000
      items per task or the full bench): candidate, tokenizer, scoring protocol and endpoints are frozen before it
      runs.
 3. **PASS / FAIL / INCONCLUSIVE.**
    - **PASS:** every upper bound of a drop is within its margin (for PPL, mean token NLL within log(1.05)).
-   - **FAIL:** any lower bound is above its margin.
+   - **FAIL:** any lower bound is above its margin. A per-task lower bound counts only on tasks that qualify for
+     the per-task rule (stage B, half-width below 2.0 pts); on other tasks it is a flag.
    - **INCONCLUSIVE:** otherwise. The observed point scores stay visible beside the verdict.
 4. **Perplexity.** Save per-window NLL, so PPL ratios get a paired interval over windows.
 5. **Own eval.** The Wilson floor above stays the rule. The paired interval against the original on the same items
