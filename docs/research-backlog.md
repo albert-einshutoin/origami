@@ -47,7 +47,7 @@ a reason in [Kill tests and review verdicts](#kill-tests-and-review-verdicts-r01
 | R19 | Recurrent State Compression & Reuse | Carry over and compress internal state between iterations | P3 (state sharing) | not started | — |
 | R20 | Task-Aware Structural Merging | Merge task-specific models through shared singular vectors | P4* | not started | — |
 | R21 | Resource-Efficient Training | Training recipes that fit a personal PC budget | P3* | not started | — |
-| R22 | Transferable Intelligence Patch | Port weight edits, SFT or RL gains between models (Weight Edit Files, Rotation Editing) | P1 (weight editing reproduction) | not started | — |
+| R22 | Transferable Intelligence Patch | Port weight edits, SFT or RL gains between models (Weight Edit Files, Rotation Editing) | P1 (weight editing reproduction) | dropped: killed by E19-1 (2026-12-11) | E19-1 (`results/e01_tiers/`) |
 | R23 | Intelligence Patch Codec | Store capability changes as inspectable, mergeable diff files | P4 | not started | — |
 | R24 | Adaptive Speculative Reasoning | Generate and verify candidates speculatively at the token, reasoning or latent level | P3 (token) / P4 (reasoning) / P5 (latent) | not started | — |
 | R25 | Adaptive Branching Looped Intelligence | Vary the number of reasoning paths along with depth, precision and width | P4 | not started | — |
@@ -146,7 +146,7 @@ None of these kill tests has been run.
 
 ### Dropped (proven wrong)
 
-Dropped means: proven wrong by arithmetic or a published bound. Nothing else is dropped.
+Dropped means: proven wrong by arithmetic, a published bound or a failed kill test. Nothing else is dropped.
 
 1. **The raw 30–35B weights at 4-bit in 1–8 GB RAM.** Only this single statement is dropped. The arithmetic:
    - 30.5B params × 4 bit ÷ 8 = **15.25 GB** at plain 4-bit (Astra). At Q4_K_M (≈ 4.85 bpw) it is ≈ 18.5 GB.
@@ -179,6 +179,10 @@ Dropped means: proven wrong by arithmetic or a published bound. Nothing else is 
    - **MOE30: the full (unpruned) 2-bit model fully resident at 8 GB.** ≈ 8.5–10 GB (Gemini, same reason). The
      published 2-bit-class files are 8.15 GB (IQ2_XXS) and 10.9–11.3 GB (Q2_K) (Fable). Either is at or above the
      tier's total RAM before the OS and KV cache.
+5. **R22 Transferable Intelligence Patch.** Its kill test E19-1 failed on 2026-12-11: on the original Qwen3-0.6B
+   (BF16), the DRY decode penalty cut the conversation loops from 89 to 8 in 200 items (−91.01 %, above the 80 %
+   kill line) with no harm (pass rate 61.5 % vs 39.0 %, E19-3), so no weight patch is needed for it. See
+   `experiment-log.md`, "E01 per RAM tier and E19", Results.
 
 ### MOE30: 30–35B-class quality, compressed (kill-test-first)
 
