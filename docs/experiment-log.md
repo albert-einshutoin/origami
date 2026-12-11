@@ -464,19 +464,24 @@ What this changes and what it does not:
 
 1. **Corpus (owner answer (a) = A).**
    - Sources: JA is jawiki-20261201 part 1 (`jawiki-20261201-pages-articles-multistream1.xml-p1p114794.bz2`), pinned by the dump's sha1, with its sha256 recorded on download. EN is the local enwiki-20261001 extract (sha256 `a945452e…1c8309b`).
-   - Only main-namespace, non-redirect pages are used. Markup is stripped with one pinned extractor, and its version is recorded.
-   - JA and EN get an equal token share. EN pages are taken in a seeded order (seed 20261211) until the EN token count reaches the JA count; the last article is kept whole.
-   - Pages whose title matches a WikiText-2 article (train, valid or test) are dropped.
+   - Only main-namespace, non-redirect pages are used.
+   - JA pages: every `<page>` in the part file with `<ns>` 0 and no `<redirect>` element. The body is the revision `<text>`, read with Python's `xml.etree.ElementTree`, which decodes XML entities. All JA pages are used, so their order does not matter.
+   - EN pages and titles come from the extract's own inventory (`inventory.jsonl`, sha256 `6ef5a2c5…db5b79d1`, 23,743 rows, recorded in the extract's manifest). Each row gives `title`, `global_offset` and `bytes`. The page body is the extract's bytes `[global_offset, global_offset + bytes)`, checked against the row's `sha256` and decoded as UTF-8. The offsets are contiguous and end at the file size (1,181,167,547 B), so no boundary is guessed from the text. The extractor that built the file already kept only namespace 0, non-redirect wikitext pages.
+   - Extractor: `mwparserfromhell` 0.7.3, `mwparserfromhell.parse(body).strip_code(normalize=True, collapse=True, keep_template_params=False)` (the library defaults), applied to every JA and EN page body. Its output is used as is.
+   - Selection tokenizer: the original HF tokenizer, `Qwen/Qwen3-0.6B` at `c1899de289a04d12100db370d81485cdf75e47ca` (the D1 pin), called as `tokenizer(text, add_special_tokens=False, split_special_tokens=True)`. Special-token text is not parsed, and no BOS or EOS is added.
+   - Tokenization is per article: each page's stripped text is one call, and no joiner is added between pages. Reason: no token spans two pages, the counts do not depend on a joiner choice, and newline tokens inside an article are counted as the model meets them. A per-line split would drop those.
+   - JA and EN get an equal token share. The EN order is `random.Random(20261211).shuffle` applied to the list of the 23,743 EN pages in the extract's order (`inventory.jsonl` row order). Walk that order and add each page's tokens. Stop after the first page that brings the EN count to the JA count or above; that last article is kept whole, so EN may exceed JA by at most that one article. If the EN pages run out first, take them all and report the shortfall (JA count − EN count). Nothing else changes.
+   - WikiText-2 exclusion, EN only: an EN page is skipped in the walk (it adds no tokens) when its title key matches a WikiText-2 article title key. The WikiText-2 titles are the article heading lines (`^ = (?!=)(.+?) = $`, one `=` on each side) of the train, validation and test splits of `Salesforce/wikitext` `wikitext-2-raw-v1` at the pinned revision `b08601e0`. The sha256 of the train and validation files is recorded when they are read. Title key: Unicode NFKC, then delete every whitespace character and every `@`, then `casefold()`. This maps WikiText-2's spaced forms to the Wikipedia title, e.g. ` = Ise @-@ class battleship = ` and `Ise-class battleship` both give `ise-classbattleship`. JA pages are not filtered by title.
    - The corpus contains no eval text: no eval, eval_v2, calibration or JMMLU.
-   - The corpus is tokenized with the original tokenizer. Special tokens are not parsed, and no BOS or EOS is added.
+   - Counts: a token's corpus count is its total occurrences over the JA and EN token sequences together.
    - Codex's alternative was raw wikitext, the first 64 MiB per language, 50:50 by bytes. It was not adopted: raw markup would spend vocabulary slots, and Gate 2's PPL text is WikiText-2.
 2. **Cut / fill (both drafts; owner answer (b) nesting = yes).**
    - Start from the always-kept set (point 3).
    - Rank the seen tokens by corpus count, descending; break ties by old id, ascending.
-   - Walk the list. Add each token together with any merge ancestors not yet kept, if they fit within N; otherwise skip the token and continue.
+   - Walk the list. Add each token together with any merge ancestors not yet kept, if they fit within N; otherwise skip the token and continue. A token's merge ancestors are the two parts of the merge that makes it in the tied BF16 GGUF's merge list, taken recursively down to the byte tokens.
    - If the walk ends below N, fill with unseen normal tokens in old-id order, each with its ancestors, until N is reached.
    - New ids follow the old-id order.
-   - The 47,161 list is built by extending the 32,000 list from the same ranking, so the 32,000 set is a subset of the 47,161 set.
+   - Nesting (Codex's rule, adopted with (b)): the 47,161 list starts from the final 32,000 set, fill included. It re-scans the same candidate order from the top. Every candidate not yet kept, including the high-frequency ones skipped at 32,000 for lack of room, is added with its missing ancestors if that fits within 47,161; otherwise it is skipped. The fill rule then applies as above. So the 32,000 set is a subset of the 47,161 set.
    - Kept ancestors that were never seen as final tokens are counted and reported.
 3. **Always kept.**
    - 282 tokens, counted inside N:
@@ -485,8 +490,8 @@ What this changes and what it does not:
      - the 6 user-defined template tokens (`<tool_call>`, `</tool_call>`, `<tool_response>`, `</tool_response>`, `<think>`, `</think>`).
    - The 267 PAD rows (type 5) are dropped.
 4. **The ≤ 5 % prompt rule.**
-   - The count covers all 600 eval v2 prompts, rendered exactly as the eval runner renders them (chat template, tool definitions and generation prompt).
-   - Each prompt is tokenized with the original GGUF tokenizer and with each reduced GGUF tokenizer, using the same bytes and the same special-token handling.
+   - The count covers all 600 eval v2 prompts, rendered as text exactly as the eval runner renders them: chat template, tool definitions, `enable_thinking` as in `origami.evals.runner.render`, and the generation prompt.
+   - Each rendered prompt, as the same bytes, is tokenized by llama.cpp's tokenizer from the original tied BF16 GGUF and from each reduced BF16 GGUF. On both sides special tokens are parsed: the template's special-token text, such as `<|im_start|>` and `<tool_call>`, maps to its special id. No BOS or EOS is added beyond what the rendered text holds.
    - The test is on the total for each arm: 100 × reduced ≤ 105 × original.
    - Counts per category and a count over the raw user text alone are reported as descriptive only.
 5. **Base file.**
@@ -496,6 +501,11 @@ What this changes and what it does not:
 
 **Gate 2 PPL unit for R01 (owner answer (c)).**
 - For R01 only, Gate 2's WikiText-2 check compares NLL per byte on WikiText-2 (test), reduced vs original. A trimmed tokenizer turns the same text into more tokens, so per-token PPL is not comparable.
+- Windows are fixed in text bytes and are the same for both models:
+  - Text: the test split joined as in `origami.public.wikitext.load_text`, as UTF-8 bytes.
+  - Cut it with the original GGUF's llama.cpp tokenizer into Q0's windows (`ppl_context` 2,048 tokens, stride 2,048, the first `ppl_windows` = 40). Window i is the byte range from the start of its first token to the end of its last. A boundary that falls inside a UTF-8 character moves forward to the next character start.
+  - Each model tokenizes each window's text by itself with its own tokenizer, with BOS handled as in `scripts/qr_run.py ppl`, and scores the window as one sequence (context = that window's token count + 1). As now, the first token of a window is not scored.
+  - A model's NLL per byte is the total NLL of its scored tokens divided by the UTF-8 bytes of those tokens, summed over the 40 windows. Per-window values are kept for the paired report.
 - The 1.05× ratio is unchanged; only the unit changes. This is a unit change scoped to R01, not a new threshold.
 - All other Gate 2 conditions are unchanged:
   - the own-eval v2 floors of 30 / 60 / 35 %, with the 5 pp paired margin;
