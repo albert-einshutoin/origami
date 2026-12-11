@@ -36,6 +36,8 @@ MODELS = {
     "T": ("artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf", None),
     "stock-q4_k_m": ("artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
                      "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75"),
+    "tied-q5_k_s": ("artifacts/q2/qwen3-0.6b-tied-q5_k_s.gguf",
+                    "becdc9efc062f59ea3faf4d4b4a48c65ffe95b26bf2cebe2e221ff23415ed6ea"),
 }
 T_SHA_PREFIX, T_SHA_SUFFIX, T_BYTES = "d3cc1186", "2f75f41", 396_704_640
 FIVE = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande"]

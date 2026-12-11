@@ -1,0 +1,102 @@
+"""A QR candidate: stage B paired statistics and the combined Gate 2 verdict against the original BF16.
+
+Usage: ``python scripts/qr_stageb_stats.py CAND`` (reads results/qr/qwen3-0.6b/{bf16,CAND}/stageB and
+CAND/own/own_stats.json from ``scripts/qr_stats.py``; writes CAND/stageB/stageB_stats.json). Rules as registered in
+docs/experiment-log.md, "Stage B public set" and success-criteria.md "Prospective procedure":
+- six-task mean drop (sum of per-task s^2/n over 36; ddof1 registered, ddof0 reported) against 1.0 pt;
+- per-task rule only where the paired 95 % half-width is below 2.0 pts; elsewhere a lower bound above 2.0 is a flag;
+- PPL: per-window mean token NLL over the 40 windows, paired over windows, against ln 1.05;
+- own eval: the three category verdicts from own_stats.json.
+A confirmed PASS needs every endpoint to PASS; any FAIL is a FAIL; otherwise INCONCLUSIVE. Public boundaries are
+compared exactly (Fractions); PPL bounds are floats because the NLLs are.
+"""
+import json
+import math
+import sys
+from fractions import Fraction
+
+sys.path.insert(0, "src")
+from origami import paired  # noqa: E402
+
+OUT = "results/qr/qwen3-0.6b"
+TASKS = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+MEAN_MARGIN = Fraction(1, 100)  # 1.0 pt
+TASK_MARGIN = Fraction(2, 100)  # 2.0 pts
+PPL_MARGIN = math.log(1.05)
+
+
+def verdict(fail: bool, ok: bool) -> str:
+    return "FAIL" if fail else ("PASS" if ok else "INCONCLUSIVE")
+
+
+def combine(verdicts: list[str]) -> str:
+    return "FAIL" if "FAIL" in verdicts else ("PASS" if all(v == "PASS" for v in verdicts) else "INCONCLUSIVE")
+
+
+def samples(model: str, task: str) -> dict:
+    rows = (json.loads(line) for line in open(f"{OUT}/{model}/stageB/samples/{task}.jsonl") if line.strip())
+    return {r["doc_id"]: r["acc"] == 1.0 for r in rows}
+
+
+def task_stats(tb: paired.Table) -> dict:
+    var = paired.exact_drop_variance(tb, 1)
+    lo, hi = paired.mean_drop_interval(float(var), float(tb.drop))
+    qualifies = paired.Z95_EXACT ** 2 * var < TASK_MARGIN ** 2  # half-width < 2.0 pts, exactly
+    lo_above = paired.lower_bound_above(tb.drop, var, TASK_MARGIN)
+    within = paired.upper_bound_within(tb.drop, var, TASK_MARGIN)
+    return {"n": tb.n, "orig_k": tb.orig_k, "cand_k": tb.cand_k, "both": tb.both, "orig_only": tb.orig_only,
+            "cand_only": tb.cand_only, "neither": tb.neither, "drop": str(tb.drop), "drop_pts": 100 * float(tb.drop),
+            "lo_pts": 100 * lo, "hi_pts": 100 * hi, "half_width_pts": 100 * (hi - lo) / 2,
+            "mcnemar_p": paired.mcnemar_exact(tb), "per_task_rule_applies": qualifies,
+            "per_task_verdict": verdict(lo_above, within) if qualifies else None,
+            "flag": (not qualifies) and lo_above}
+
+
+def public() -> tuple[dict, list[str]]:
+    tables = {}
+    for t in TASKS:
+        b, c = samples("bf16", t), samples(CAND, t)
+        if sorted(b) != sorted(c) or not b:
+            raise SystemExit(f"{t}: BF16 and {CAND} items differ ({len(b)} vs {len(c)})")
+        ids = sorted(b)
+        tables[t] = paired.table([b[i] for i in ids], [c[i] for i in ids])
+    tasks = {t: task_stats(tb) for t, tb in tables.items()}
+    mean = sum(tb.drop for tb in tables.values()) / len(TASKS)
+    mean_out = {"exact_mean_drop": str(mean), "mean_drop_pts": 100 * float(mean)}
+    for d in (1, 0):
+        var = sum(paired.exact_drop_variance(tb, d) for tb in tables.values()) / 36
+        lo, hi = paired.mean_drop_interval(float(var), float(mean))
+        mean_out[f"ddof{d}"] = {"lo_pts": 100 * lo, "hi_pts": 100 * hi, "verdict": verdict(
+            paired.lower_bound_above(mean, var, MEAN_MARGIN), paired.upper_bound_within(mean, var, MEAN_MARGIN))}
+    endpoints = [mean_out["ddof1"]["verdict"]] + [s["per_task_verdict"] for s in tasks.values() if s["per_task_rule_applies"]]
+    return {"tasks": tasks, "mean": mean_out}, endpoints
+
+
+def ppl() -> dict:
+    b = json.load(open(f"{OUT}/bf16/stageB/ppl.json"))["windows"]
+    c = json.load(open(f"{OUT}/{CAND}/stageB/ppl.json"))["windows"]
+    if [(w["begin"], w["end"], w["n"]) for w in b] != [(w["begin"], w["end"], w["n"]) for w in c]:
+        raise SystemExit("PPL windows differ between BF16 and the candidate")
+    iv = paired.window_interval([w["nll"] / w["n"] for w in b], [w["nll"] / w["n"] for w in c])
+    pooled = (sum(w["nll"] for w in c) - sum(w["nll"] for w in b)) / sum(w["n"] for w in b)
+    return {**iv, "margin_ln": PPL_MARGIN, "ratio_lo": math.exp(iv["lo"]), "ratio_hi": math.exp(iv["hi"]),
+            "pooled_mean_diff": pooled, "pooled_ppl_ratio": math.exp(pooled),
+            "verdict": verdict(iv["lo"] > PPL_MARGIN, iv["hi"] <= PPL_MARGIN)}
+
+
+def own() -> dict:
+    try:
+        stats = json.load(open(f"{OUT}/{CAND}/own/own_stats.json"))
+    except FileNotFoundError:
+        raise SystemExit(f"{CAND}: own_stats.json missing; run scripts/qr_stats.py {CAND} after the own eval")
+    return {cat: s["verdict"] for cat, s in stats.items()}
+
+
+if __name__ == "__main__":
+    CAND = sys.argv[1]
+    pub, pub_endpoints = public()
+    p, o = ppl(), own()
+    out = {**pub, "ppl": p, "own": o,
+           "verdict": combine(pub_endpoints + [p["verdict"]] + list(o.values()))}
+    json.dump(out, open(f"{OUT}/{CAND}/stageB/stageB_stats.json", "w"), indent=2)
+    print(json.dumps(out, indent=1))
