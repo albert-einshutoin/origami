@@ -1,6 +1,7 @@
 import json
 import math
 
+import numpy as np
 import pytest
 import torch
 from torch import nn
@@ -164,6 +165,44 @@ def test_gguf_names_map_to_hf_modules():
     assert gguf_weights.hf_name("blk.0.attn_k_norm.weight") == "model.layers.0.self_attn.k_norm.weight"
     with pytest.raises(KeyError):
         gguf_weights.hf_name("blk.0.ffn_gate_exps.weight")
+
+
+class _TinyLM(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.model = nn.Module()
+        self.model.embed_tokens = nn.Embedding(5, 3)
+        self.lm_head = nn.Linear(3, 5, bias=False)
+        self.lm_head.weight = self.model.embed_tokens.weight
+        self.config = type("C", (), {"tie_word_embeddings": True})()
+
+
+def test_gguf_without_output_weight_keeps_head_tied(monkeypatch, tmp_path):
+    emb = np.arange(15, dtype=np.float32).reshape(5, 3)
+    monkeypatch.setattr(gguf_weights, "read", lambda path: ({"model.embed_tokens.weight": emb},
+                                                            {"model.embed_tokens.weight": "Q6_K"}))
+    f = tmp_path / "t.gguf"
+    f.write_bytes(b"x")
+    model = _TinyLM()
+    gguf_weights.load_into(model, f)
+    assert model.lm_head.weight is model.model.embed_tokens.weight
+    assert model.config.tie_word_embeddings
+    assert torch.equal(model.lm_head.weight, torch.from_numpy(emb))
+
+
+def test_gguf_with_output_weight_unties_head(monkeypatch, tmp_path):
+    emb = np.zeros((5, 3), dtype=np.float32)
+    out = np.ones((5, 3), dtype=np.float32)
+    monkeypatch.setattr(gguf_weights, "read", lambda path: (
+        {"model.embed_tokens.weight": emb, "lm_head.weight": out},
+        {"model.embed_tokens.weight": "Q4_K", "lm_head.weight": "Q6_K"}))
+    f = tmp_path / "t.gguf"
+    f.write_bytes(b"x")
+    model = _TinyLM()
+    gguf_weights.load_into(model, f)
+    assert model.lm_head.weight is not model.model.embed_tokens.weight
+    assert torch.equal(model.lm_head.weight, torch.from_numpy(out))
+    assert torch.equal(model.model.embed_tokens.weight, torch.from_numpy(emb))
 
 
 @pytest.mark.parametrize(("ppl", "acc", "status"), [

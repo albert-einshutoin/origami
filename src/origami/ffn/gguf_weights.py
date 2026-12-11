@@ -6,7 +6,9 @@ The quality metrics then run through the unchanged Phase 0 harness, on the exact
 quantized file stores; only the matmul precision differs from llama.cpp's own kernels.
 
 llama.cpp stores ``output.weight`` separately from ``token_embd.weight`` (Q4_K_M quantizes them
-to different types), so the HF model's tied LM head is untied before loading.
+to different types), so the HF model's tied LM head is untied before loading. A file without
+``output.weight`` (Q2 arm T, the single-copy GGUF) keeps the head tied to ``token_embd.weight``,
+which is what llama.cpp does when that tensor is absent.
 """
 
 from __future__ import annotations
@@ -69,6 +71,8 @@ def load_into(model, path: Path) -> dict:
         model.lm_head.weight = nn.Parameter(model.lm_head.weight.detach().clone())
         model.config.tie_word_embeddings = False
     params = dict(model.named_parameters(remove_duplicate=False))
+    if "lm_head.weight" not in arrays and model.lm_head.weight is model.model.embed_tokens.weight:
+        del params["lm_head.weight"]  # tied: written through embed_tokens
     missing = sorted(set(params) - set(arrays))
     extra = sorted(set(arrays) - set(params))
     if missing or extra:

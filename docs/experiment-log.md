@@ -383,6 +383,31 @@ Rules are copied from the reviews; the source is named per test. None has run. O
 - **T PASS:** loads and generates; file ≤ 412 MB (≥ 15 % below 484.2 MB); llama-perplexity ≤ 18.53 (E01's 18.44 + 0.5 %); own eval ≥ 30/78 (E01 has 33). Then T becomes the Gate 1 reference and every "% of file" number is restated.
 - **T FAIL:** anything else. E01 stays, with the reason recorded.
 
+**Q2 results (2026-12-11; run as registered above; verdict: step 0 PASS, arm T PASS).**
+- Step 0: in `artifacts/e01/qwen3-0.6b-bf16.gguf` (sha256 `b3314af7…51cf6bac`), `token_embd.weight` and `output.weight` are both BF16, shape [1024, 151936], 311,164,928 bytes, sha256 `8f29acf5…b410acfb6`: **byte-identical, PASS.** Read with gguf-py's `GGUFReader`; `results/q2/qwen3-0.6b/step0.json`.
+- Build: `scripts/q2_tied_gguf.py` copies the BF16 GGUF without `output.weight` (every other tensor and every metadata key unchanged): 1,198,182,272 bytes, 310 tensors. `llama-quantize … Q4_K_M` (b13151, `f7c9e791`) gives the arm T file `artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf`, sha256 `d3cc1186…2f75f41`. Against E01 the only tensor differences are: `output.weight` (Q6_K) is gone, and `token_embd.weight` is Q6_K (127,626,240 bytes) instead of Q4_K (87,515,136 bytes), because llama-quantize gives a tied embedding the output type.
+- Loader change (the registered "code change made at that time"): llama.cpp b13151 needs none, since Qwen3's `output` falls back to `token_embd` when absent. The torch harness that produced E01's own eval (`origami.ffn.row`, weights dequantized from the GGUF) did need one. `origami.ffn.gguf_weights.load_into` now keeps the LM head tied to `token_embd` when the file has no `output.weight`; files that have it load as before. Two tests were added in `tests/test_ffn.py`.
+- Arm T, each registered condition:
+  - Loads and generates: `llama-perplexity` ran all 40 chunks, and `llama-server` returned a 32-token greedy completion (" Tokyo. The capital of the United States is Washington, D.C. …"), both exit 0. **PASS.**
+  - File: **396,704,640 bytes** (396.7 MB), 18.07 % below E01's 484,219,840. Rule ≤ 412 MB: **PASS.**
+  - llama-perplexity on the same 40 chunks (ctx 2048, `-ngl 99`, same text file, sha256 `696cca6b…c4dfae83`): **18.4295 ± 0.30086** (E01 18.4397 ± 0.30105). Rule ≤ 18.53: **PASS.**
+  - Own eval (Phase 1 eval, 78 items; E01's harness and profile: `origami.ffn.row --stage serve`, MPS fp32, seed 0): **36/78** = conversation pass 9/25 + extraction exact 16/25 + tool exact 11/28 (E01 7 + 16 + 10 = 33). Wilson 95 % [35.5 %, 57.1 %], descriptive. Rule ≥ 30/78: **PASS.** The frozen own-eval floors (30/60/35, eval v2) apply to tests registered after Q2, so they are not a Q2 rule.
+  - **Arm T: PASS.**
+- Reported beside, deciding nothing:
+  - Tool calls made on the 24 call-expected items: T 7, E01 6, original 16. T made no call on the 4 no-call items.
+  - Public subset in E01's torch harness (`--stage score`, CPU fp32, E01's score profile, first 200 items per task), acc T vs E01: arc_easy 0.500 / 0.500, arc_challenge 0.255 / 0.245, hellaswag 0.415 / 0.415, piqa 0.675 / 0.670, winogrande 0.580 / 0.590, JMMLU first 200 0.210 / 0.205. Torch WikiText-2 PPL (40 windows): 21.13 vs 21.16. The first-200 JMMLU figure is context only, because the screen sample replaced it.
+  - JMMLU screen (stratified sample, `llama-score`, JB's settings and items; `scripts/q2_jmmlu.py`): **T 63/200 = 31.50 %, Wilson 95 % [25.46 %, 38.23 %]**, vs JB BF16 71/200 = 35.50 % [29.20 %, 42.35 %]. Paired: both right 53, T only 10, JB only 18, neither 119. Q2 registers no JMMLU threshold, so this has no verdict.
+- Registered consequence of T PASS: "T becomes the Gate 1 reference and every '% of file' number is restated." Owner decision 2 (written later) makes the Gate 1 size reference the smallest stock quantization that passes Gate 2, found by QR (with the same tied-vocabulary fix), and keeps E01 as the size/runtime comparator. These two conflict. Only the verdict is recorded here: no "% of file" number is restated and the comparator is not changed. Which rule applies goes to the owner.
+- Wall time and peak RSS (`/usr/bin/time -l`):
+  - tied BF16 build: 3.8 s, 1,765,834,752 B;
+  - quantize: 2.8 s, 1,204,699,136 B;
+  - llama-perplexity: 41.4 s, 1,474,527,232 B;
+  - own eval: 361.4 s, 6,983,909,376 B;
+  - generation check: 3.2 s, 1,026,736,128 B;
+  - torch public subset: 288.5 s, 7,572,520,960 B;
+  - JMMLU screen: 51.8 s, `llama-score` 817,823,744 B.
+- Run from d6156ca. The tree differed only by the loader change, its tests and the two new scripts, all committed with these results. Results are in `results/q2/qwen3-0.6b/` (`q2.json` holds the verdicts). Raw logs, commands and disk readings stay outside the repo with a SHA256 list.
+
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict.
 
 **Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).
