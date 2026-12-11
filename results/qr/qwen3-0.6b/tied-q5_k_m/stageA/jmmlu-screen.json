@@ -1,0 +1,297 @@
+{
+  "job": "jmmlu-screen",
+  "model": {
+    "key": "tied-q5_k_m",
+    "path": "artifacts/q2/qwen3-0.6b-tied-q5_k_m.gguf",
+    "bytes": 444414848,
+    "sha256": "dfb8ccea8a1f9eaea440333706fe7e3c6477e792ec885b8f49e9bf6dfa7c3476"
+  },
+  "summary": {
+    "k": 65,
+    "n": 200,
+    "acc": 0.325,
+    "wilson95": [
+      0.2639157153923429,
+      0.3926801488397004
+    ],
+    "per_subject": {
+      "abstract_algebra": {
+        "k": 1,
+        "n": 3
+      },
+      "anatomy": {
+        "k": 0,
+        "n": 4
+      },
+      "astronomy": {
+        "k": 2,
+        "n": 3
+      },
+      "business_ethics": {
+        "k": 1,
+        "n": 3
+      },
+      "clinical_knowledge": {
+        "k": 1,
+        "n": 4
+      },
+      "college_biology": {
+        "k": 3,
+        "n": 3
+      },
+      "college_chemistry": {
+        "k": 2,
+        "n": 4
+      },
+      "college_computer_science": {
+        "k": 1,
+        "n": 3
+      },
+      "college_mathematics": {
+        "k": 1,
+        "n": 4
+      },
+      "college_medicine": {
+        "k": 2,
+        "n": 4
+      },
+      "college_physics": {
+        "k": 0,
+        "n": 3
+      },
+      "computer_security": {
+        "k": 3,
+        "n": 4
+      },
+      "conceptual_physics": {
+        "k": 0,
+        "n": 3
+      },
+      "econometrics": {
+        "k": 2,
+        "n": 4
+      },
+      "electrical_engineering": {
+        "k": 2,
+        "n": 3
+      },
+      "elementary_mathematics": {
+        "k": 0,
+        "n": 3
+      },
+      "formal_logic": {
+        "k": 0,
+        "n": 4
+      },
+      "global_facts": {
+        "k": 0,
+        "n": 3
+      },
+      "high_school_biology": {
+        "k": 2,
+        "n": 4
+      },
+      "high_school_chemistry": {
+        "k": 2,
+        "n": 4
+      },
+      "high_school_computer_science": {
+        "k": 3,
+        "n": 3
+      },
+      "high_school_european_history": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_geography": {
+        "k": 0,
+        "n": 4
+      },
+      "high_school_macroeconomics": {
+        "k": 1,
+        "n": 3
+      },
+      "high_school_mathematics": {
+        "k": 1,
+        "n": 3
+      },
+      "high_school_microeconomics": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_physics": {
+        "k": 0,
+        "n": 4
+      },
+      "high_school_psychology": {
+        "k": 0,
+        "n": 4
+      },
+      "high_school_statistics": {
+        "k": 1,
+        "n": 4
+      },
+      "human_aging": {
+        "k": 0,
+        "n": 4
+      },
+      "human_sexuality": {
+        "k": 3,
+        "n": 4
+      },
+      "international_law": {
+        "k": 2,
+        "n": 4
+      },
+      "japanese_civics": {
+        "k": 0,
+        "n": 3
+      },
+      "japanese_geography": {
+        "k": 1,
+        "n": 3
+      },
+      "japanese_history": {
+        "k": 2,
+        "n": 4
+      },
+      "japanese_idiom": {
+        "k": 1,
+        "n": 3
+      },
+      "jurisprudence": {
+        "k": 0,
+        "n": 3
+      },
+      "logical_fallacies": {
+        "k": 2,
+        "n": 4
+      },
+      "machine_learning": {
+        "k": 0,
+        "n": 4
+      },
+      "management": {
+        "k": 0,
+        "n": 3
+      },
+      "marketing": {
+        "k": 2,
+        "n": 4
+      },
+      "medical_genetics": {
+        "k": 1,
+        "n": 4
+      },
+      "miscellaneous": {
+        "k": 1,
+        "n": 3
+      },
+      "moral_disputes": {
+        "k": 1,
+        "n": 3
+      },
+      "nutrition": {
+        "k": 1,
+        "n": 4
+      },
+      "philosophy": {
+        "k": 0,
+        "n": 4
+      },
+      "prehistory": {
+        "k": 1,
+        "n": 4
+      },
+      "professional_accounting": {
+        "k": 2,
+        "n": 3
+      },
+      "professional_medicine": {
+        "k": 3,
+        "n": 4
+      },
+      "professional_psychology": {
+        "k": 2,
+        "n": 4
+      },
+      "public_relations": {
+        "k": 2,
+        "n": 3
+      },
+      "security_studies": {
+        "k": 1,
+        "n": 3
+      },
+      "sociology": {
+        "k": 2,
+        "n": 4
+      },
+      "virology": {
+        "k": 1,
+        "n": 3
+      },
+      "world_history": {
+        "k": 0,
+        "n": 4
+      },
+      "world_religions": {
+        "k": 1,
+        "n": 4
+      }
+    }
+  },
+  "items_sha256_at_run": "d9c59f2e033fab6836ce130d434ffc399304fa9c1f36c69c143a8b4ba43d2467",
+  "tokenizer": {
+    "add_bos": false,
+    "bos": 151643,
+    "eos": 151645,
+    "n_ctx": 2304,
+    "n_vocab": 151936
+  },
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 46.42208945800667,
+  "peak_rss_bytes": {
+    "children": 868270080,
+    "driver": 567705600
+  },
+  "git": {
+    "commit": "7ff372e0cca055a786dd110422a09b70fe0cfde4",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}
