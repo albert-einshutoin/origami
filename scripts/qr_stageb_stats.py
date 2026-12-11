@@ -23,19 +23,46 @@ TASKS = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"
 MEAN_MARGIN = Fraction(1, 100)  # 1.0 pt
 TASK_MARGIN = Fraction(2, 100)  # 2.0 pts
 PPL_MARGIN = math.log(1.05)
+N_WINDOWS = 40
+OWN_CATEGORIES = ("conversation", "extraction", "tool_calling")
+VERDICTS = {"PASS", "FAIL", "INCONCLUSIVE"}
 
 
 def verdict(fail: bool, ok: bool) -> str:
     return "FAIL" if fail else ("PASS" if ok else "INCONCLUSIVE")
 
 
-def combine(verdicts: list[str]) -> str:
+def combine(parts: dict) -> str:
+    """Gate 2 combination over every registered part; an incomplete or malformed set gives no verdict."""
+    need = {"mean", "ppl", *(f"own:{c}" for c in OWN_CATEGORIES)}
+    missing = sorted(need - set(parts))
+    bad = sorted(k for k, v in parts.items() if v not in VERDICTS)
+    if missing or bad:
+        raise SystemExit(f"stage B parts missing {missing} or malformed {bad}; no verdict written")
+    verdicts = list(parts.values())
     return "FAIL" if "FAIL" in verdicts else ("PASS" if all(v == "PASS" for v in verdicts) else "INCONCLUSIVE")
 
 
+def load_json(path: str) -> dict:
+    try:
+        data = json.load(open(path))
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"{path}: missing or malformed ({e}); no verdict written")
+    if not isinstance(data, dict):
+        raise SystemExit(f"{path}: malformed (not a JSON object); no verdict written")
+    return data
+
+
 def samples(model: str, task: str) -> dict:
-    rows = (json.loads(line) for line in open(f"{OUT}/{model}/stageB/samples/{task}.jsonl") if line.strip())
-    return {r["doc_id"]: r["acc"] == 1.0 for r in rows}
+    path = f"{OUT}/{model}/stageB/samples/{task}.jsonl"
+    try:
+        rows = [json.loads(line) for line in open(path) if line.strip()]
+        out = {r["doc_id"]: r["acc"] == 1.0 for r in rows}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SystemExit(f"{path}: missing or malformed ({e!r}); no verdict written")
+    if len(out) != len(rows):
+        raise SystemExit(f"{path}: duplicate doc_id; no verdict written")
+    return out
 
 
 def task_stats(tb: paired.Table) -> dict:
@@ -52,7 +79,7 @@ def task_stats(tb: paired.Table) -> dict:
             "flag": (not qualifies) and lo_above}
 
 
-def public() -> tuple[dict, list[str]]:
+def public() -> tuple[dict, dict]:
     tables = {}
     for t in TASKS:
         b, c = samples("bf16", t), samples(CAND, t)
@@ -68,15 +95,15 @@ def public() -> tuple[dict, list[str]]:
         lo, hi = paired.mean_drop_interval(float(var), float(mean))
         mean_out[f"ddof{d}"] = {"lo_pts": 100 * lo, "hi_pts": 100 * hi, "verdict": verdict(
             paired.lower_bound_above(mean, var, MEAN_MARGIN), paired.upper_bound_within(mean, var, MEAN_MARGIN))}
-    endpoints = [mean_out["ddof1"]["verdict"]] + [s["per_task_verdict"] for s in tasks.values() if s["per_task_rule_applies"]]
+    endpoints = {"mean": mean_out["ddof1"]["verdict"],
+                 **{f"task:{t}": s["per_task_verdict"] for t, s in tasks.items() if s["per_task_rule_applies"]}}
     return {"tasks": tasks, "mean": mean_out}, endpoints
 
 
 def ppl() -> dict:
-    b = json.load(open(f"{OUT}/bf16/stageB/ppl.json"))["windows"]
-    c = json.load(open(f"{OUT}/{CAND}/stageB/ppl.json"))["windows"]
+    b, c = (ppl_windows(m) for m in ("bf16", CAND))
     if [(w["begin"], w["end"], w["n"]) for w in b] != [(w["begin"], w["end"], w["n"]) for w in c]:
-        raise SystemExit("PPL windows differ between BF16 and the candidate")
+        raise SystemExit("PPL windows differ between BF16 and the candidate; no verdict written")
     iv = paired.window_interval([w["nll"] / w["n"] for w in b], [w["nll"] / w["n"] for w in c])
     pooled = (sum(w["nll"] for w in c) - sum(w["nll"] for w in b)) / sum(w["n"] for w in b)
     return {**iv, "margin_ln": PPL_MARGIN, "ratio_lo": math.exp(iv["lo"]), "ratio_hi": math.exp(iv["hi"]),
@@ -84,19 +111,42 @@ def ppl() -> dict:
             "verdict": verdict(iv["lo"] > PPL_MARGIN, iv["hi"] <= PPL_MARGIN)}
 
 
+def ppl_windows(model: str) -> list:
+    path = f"{OUT}/{model}/stageB/ppl.json"
+    windows = load_json(path).get("windows")
+    ok = isinstance(windows, list) and len(windows) == N_WINDOWS and all(
+        isinstance(w, dict) and all(isinstance(w.get(k), (int, float)) for k in ("begin", "end", "n", "nll"))
+        and w["n"] > 0 for w in windows)
+    if not ok:
+        raise SystemExit(f"{path}: PPL part malformed (need {N_WINDOWS} windows with begin, end, n > 0, nll); "
+                         "no verdict written")
+    return windows
+
+
 def own() -> dict:
+    path = f"{OUT}/{CAND}/own/own_stats.json"
     try:
-        stats = json.load(open(f"{OUT}/{CAND}/own/own_stats.json"))
+        stats = json.load(open(path))
     except FileNotFoundError:
         raise SystemExit(f"{CAND}: own_stats.json missing; run scripts/qr_stats.py {CAND} after the own eval")
-    return {cat: s["verdict"] for cat, s in stats.items()}
+    except ValueError as e:
+        raise SystemExit(f"{path}: malformed ({e}); no verdict written")
+    if not isinstance(stats, dict):
+        raise SystemExit(f"{path}: malformed (not a JSON object); no verdict written")
+    bad = [c for c in OWN_CATEGORIES
+           if not isinstance(stats.get(c), dict) or stats[c].get("verdict") not in VERDICTS]
+    extra = sorted(set(stats) - set(OWN_CATEGORIES))
+    if bad or extra:
+        raise SystemExit(f"{path}: own-eval categories missing or malformed {bad}, unexpected {extra}; "
+                         f"all of {list(OWN_CATEGORIES)} are required; no verdict written")
+    return {c: stats[c]["verdict"] for c in OWN_CATEGORIES}
 
 
 if __name__ == "__main__":
     CAND = sys.argv[1]
     pub, pub_endpoints = public()
     p, o = ppl(), own()
-    out = {**pub, "ppl": p, "own": o,
-           "verdict": combine(pub_endpoints + [p["verdict"]] + list(o.values()))}
+    parts = {**pub_endpoints, "ppl": p["verdict"], **{f"own:{c}": v for c, v in o.items()}}
+    out = {**pub, "ppl": p, "own": o, "verdict": combine(parts)}
     json.dump(out, open(f"{OUT}/{CAND}/stageB/stageB_stats.json", "w"), indent=2)
     print(json.dumps(out, indent=1))

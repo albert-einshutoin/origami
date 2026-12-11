@@ -100,3 +100,45 @@ def test_missing_own_stats_exits_nonzero_without_a_verdict(tmp_path):
     _fixture(tmp_path, own=False)
     r, s = _run(tmp_path)
     assert r.returncode != 0 and "own_stats.json missing" in r.stderr and s is None
+
+
+def _assert_no_verdict(root: Path, needle: str) -> None:
+    r, s = _run(root)
+    assert r.returncode != 0 and needle in r.stderr and s is None, (r.returncode, r.stderr)
+
+
+def test_missing_extraction_category_exits_nonzero_without_a_verdict(tmp_path):
+    # Dropping a FAIL category must not turn the verdict into INCONCLUSIVE.
+    _fixture(tmp_path, own={"conversation": "PASS", "tool_calling": "PASS"})
+    _assert_no_verdict(tmp_path, "'extraction'")
+
+
+def test_empty_own_object_on_a_self_compare_exits_nonzero_without_a_verdict(tmp_path):
+    # BF16 against itself with an empty own object used to give {"own": {}, "verdict": "PASS"}.
+    _fixture(tmp_path)
+    _write_json(tmp_path / OUT / CAND / "own/own_stats.json", {})
+    _assert_no_verdict(tmp_path, "all of ['conversation', 'extraction', 'tool_calling'] are required")
+
+
+def test_malformed_own_verdict_exits_nonzero_without_a_verdict(tmp_path):
+    _fixture(tmp_path, own={"conversation": "PASS", "extraction": "pass", "tool_calling": "PASS"})
+    _assert_no_verdict(tmp_path, "'extraction'")
+
+
+def test_missing_ppl_part_exits_nonzero_without_a_verdict(tmp_path):
+    _fixture(tmp_path)
+    (tmp_path / OUT / CAND / "stageB/ppl.json").unlink()
+    _assert_no_verdict(tmp_path, "ppl.json: missing or malformed")
+
+
+def test_ppl_part_with_too_few_windows_exits_nonzero_without_a_verdict(tmp_path):
+    _fixture(tmp_path)
+    p = tmp_path / OUT / CAND / "stageB/ppl.json"
+    _write_json(p, {"windows": json.loads(p.read_text())["windows"][:39]})
+    _assert_no_verdict(tmp_path, "PPL part malformed")
+
+
+def test_missing_per_task_part_exits_nonzero_without_a_verdict(tmp_path):
+    _fixture(tmp_path)
+    (tmp_path / OUT / CAND / "stageB/samples/jmmlu.jsonl").unlink()
+    _assert_no_verdict(tmp_path, "jmmlu.jsonl: missing or malformed")
