@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.39,
+      "rubric_mean": 0.8391666666666667,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.98,
+        "finished": 0.79,
+        "no_loop": 0.555,
+        "no_think_tag": 1.0,
+        "on_topic": 0.71
+      },
+      "seconds": 933.8721025830018,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/qwen3-0.6b/e19_bf16_none_records.jsonl",
+  "arm": {},
+  "wall_s": 937.1009100419906
+}

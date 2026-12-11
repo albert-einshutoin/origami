@@ -1,0 +1,29 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.66,
+      "rubric_mean": 0.93,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.995,
+        "finished": 0.9,
+        "no_loop": 0.88,
+        "no_think_tag": 1.0,
+        "on_topic": 0.805
+      },
+      "seconds": 849.3527508749976,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/qwen3-0.6b/e19_bf16_repeat_records.jsonl",
+  "arm": {
+    "samplers": [
+      "penalties",
+      "top_k"
+    ],
+    "repeat_penalty": 1.1,
+    "repeat_last_n": 64
+  },
+  "wall_s": 850.51380604101
+}

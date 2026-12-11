@@ -1,0 +1,39 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.045,
+      "rubric_mean": 0.7833333333333333,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 1.0,
+        "finished": 0.065,
+        "no_loop": 0.69,
+        "no_think_tag": 1.0,
+        "on_topic": 0.945
+      },
+      "seconds": 1540.8348318749922,
+      "errors": 0
+    },
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.85,
+      "field_accuracy": 0.9516908212560387,
+      "json_rate": 1.0,
+      "seconds": 136.1552332919964,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.89,
+      "name_accuracy": 0.955,
+      "decision_accuracy": 0.96,
+      "parse_rate": 1.0,
+      "seconds": 290.5695015829988,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/qwen3.5-2b/own_records.jsonl",
+  "arm": {},
+  "wall_s": 1968.7926146249956
+}

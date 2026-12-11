@@ -156,7 +156,7 @@ Each tier reports:
 
 Every research area (R01–R32) has exactly one state, with its reason, in
 [`research-backlog.md`](research-backlog.md#kill-tests-and-review-verdicts-r01r32):
-- **dropped:** proven wrong. Currently R04 (stochastic computing as a runtime speed-up) and one statement: the raw
+- **dropped:** proven wrong. Currently R04 (stochastic computing as a runtime speed-up), R22 (its kill test E19-1 failed on 2026-12-11: decode penalties remove ≥ 80 % of the loops) and one statement: the raw
   30–35B MoE weights at 4-bit in 1–8 GB RAM (≈ 15 GB). The goal of 30–35B-class quality, compressed (MOE30), is
   kill-test-first. The v0.5 "10.6×" framing is also retired: sizes are compared with plain 4-bit (≈ 1.32×).
   Three sub-claims settled by the 2026-12-11 re-review are also dropped: exact prefix-KV sharing across R25

@@ -1,0 +1,147 @@
+{
+  "metal": {
+    "tests": [
+      {
+        "n_prompt": 128,
+        "n_gen": 0,
+        "avg_ts": 1008.446224,
+        "stddev_ts": 2.302661,
+        "samples_ts": [
+          1012.13,
+          1008.04,
+          1008.72,
+          1007.42,
+          1005.92
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 99,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      },
+      {
+        "n_prompt": 512,
+        "n_gen": 0,
+        "avg_ts": 1028.433685,
+        "stddev_ts": 14.073008,
+        "samples_ts": [
+          1048.39,
+          1034.86,
+          1027.79,
+          1018.79,
+          1012.33
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 99,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      },
+      {
+        "n_prompt": 0,
+        "n_gen": 128,
+        "avg_ts": 80.758399,
+        "stddev_ts": 0.693445,
+        "samples_ts": [
+          81.172,
+          81.14,
+          80.9096,
+          81.0388,
+          79.5315
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 99,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      }
+    ],
+    "process": {
+      "max_rss_bytes": 1297121280,
+      "peak_footprint_bytes": 200935104
+    },
+    "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01_tiers/lfm3-1.7b/lfm3-1.7b-q4_k_m.gguf -p 128,512 -n 128 -r 5 -ngl 99 -t 4 -o json"
+  },
+  "cpu": {
+    "tests": [
+      {
+        "n_prompt": 128,
+        "n_gen": 0,
+        "avg_ts": 256.608244,
+        "stddev_ts": 3.202725,
+        "samples_ts": [
+          259.166,
+          258.032,
+          257.837,
+          251.056,
+          256.951
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 0,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      },
+      {
+        "n_prompt": 512,
+        "n_gen": 0,
+        "avg_ts": 253.76392,
+        "stddev_ts": 0.253985,
+        "samples_ts": [
+          253.621,
+          253.657,
+          253.611,
+          253.719,
+          254.212
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 0,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      },
+      {
+        "n_prompt": 0,
+        "n_gen": 128,
+        "avg_ts": 61.902031,
+        "stddev_ts": 0.101978,
+        "samples_ts": [
+          61.9972,
+          62.0236,
+          61.804,
+          61.8193,
+          61.8661
+        ],
+        "model_size": 1091380480,
+        "model_n_params": 1728801600,
+        "n_gpu_layers": 0,
+        "n_threads": 4,
+        "backends": "MTL,BLAS",
+        "build_commit": "f7c9e79",
+        "type_k": "f16",
+        "flash_attn": -1
+      }
+    ],
+    "process": {
+      "max_rss_bytes": 2423078912,
+      "peak_footprint_bytes": 1289718184
+    },
+    "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01_tiers/lfm3-1.7b/lfm3-1.7b-q4_k_m.gguf -p 128,512 -n 128 -r 5 -ngl 0 -t 4 -o json"
+  },
+  "wall_s": 38.07830374999321
+}

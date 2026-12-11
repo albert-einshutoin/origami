@@ -1,0 +1,39 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.725,
+      "rubric_mean": 0.9475,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.99,
+        "finished": 0.81,
+        "no_loop": 0.94,
+        "no_think_tag": 1.0,
+        "on_topic": 0.945
+      },
+      "seconds": 948.9312039579963,
+      "errors": 0
+    },
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.89,
+      "field_accuracy": 0.9597423510466989,
+      "json_rate": 0.995,
+      "seconds": 125.40614137500233,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.865,
+      "name_accuracy": 0.93,
+      "decision_accuracy": 0.93,
+      "parse_rate": 1.0,
+      "seconds": 157.00341658300022,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/lfm3-1.7b/own_records.jsonl",
+  "arm": {},
+  "wall_s": 1232.4782918749988
+}

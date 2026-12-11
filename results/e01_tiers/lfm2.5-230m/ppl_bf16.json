@@ -1,0 +1,11 @@
+{
+  "context": 2048,
+  "stride": 2048,
+  "n_tokens": 299033,
+  "n_windows": 40,
+  "n_scored": 81880,
+  "total_nll": 300842.4491633757,
+  "ppl": 39.416606606985596,
+  "bos_prepended": true,
+  "wall_s": 30.291069541999605
+}

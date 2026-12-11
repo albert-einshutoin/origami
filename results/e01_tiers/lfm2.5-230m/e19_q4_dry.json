@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.555,
+      "rubric_mean": 0.915,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.99,
+        "finished": 0.735,
+        "no_loop": 0.96,
+        "no_think_tag": 1.0,
+        "on_topic": 0.805
+      },
+      "seconds": 201.29397462500492,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/lfm2.5-230m/e19_q4_dry_records.jsonl",
+  "arm": {
+    "samplers": [
+      "dry",
+      "top_k"
+    ],
+    "dry_multiplier": 0.8,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 4096
+  },
+  "wall_s": 202.33921616600128
+}

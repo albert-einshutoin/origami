@@ -1,0 +1,127 @@
+{
+  "tasks": {
+    "arc_easy": {
+      "metrics": {
+        "acc": {
+          "value": 0.78,
+          "stderr": 0.02936514188266327
+        },
+        "acc_norm": {
+          "value": 0.735,
+          "stderr": 0.0312852815908872
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 2376,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Easy",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "arc_challenge": {
+      "metrics": {
+        "acc": {
+          "value": 0.54,
+          "stderr": 0.03533045720097818
+        },
+        "acc_norm": {
+          "value": 0.53,
+          "stderr": 0.035380203419000424
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1172,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Challenge",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "hellaswag": {
+      "metrics": {
+        "acc": {
+          "value": 0.505,
+          "stderr": 0.035442288003096976
+        },
+        "acc_norm": {
+          "value": 0.68,
+          "stderr": 0.03306761764450861
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 10042,
+      "dataset": "Rowan/hellaswag",
+      "dataset_name": null,
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+      "task_version": 1.0
+    },
+    "piqa": {
+      "metrics": {
+        "acc": {
+          "value": 0.78,
+          "stderr": 0.02936514188266327
+        },
+        "acc_norm": {
+          "value": 0.78,
+          "stderr": 0.02936514188266327
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1838,
+      "dataset": "baber/piqa",
+      "dataset_name": null,
+      "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+      "task_version": 1.0
+    },
+    "winogrande": {
+      "metrics": {
+        "acc": {
+          "value": 0.72,
+          "stderr": 0.03182868716477583
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1267,
+      "dataset": "allenai/winogrande",
+      "dataset_name": "winogrande_xl",
+      "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+      "task_version": 1.0
+    },
+    "jmmlu": {
+      "metrics": {
+        "acc": {
+          "value": 0.47,
+          "stderr": 0.035380203419000424
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 7536,
+      "dataset": "nlp-waseda/JMMLU",
+      "dataset_name": null,
+      "revision": "3637b25e444ccfdcde4d23a783cbe8e674faa01b",
+      "task_version": 1.0,
+      "macro": {
+        "macro_acc": 0.4695469546954696,
+        "n_subjects": 2,
+        "per_subject": {
+          "abstract_algebra": 0.42424242424242425,
+          "anatomy": 0.5148514851485149
+        }
+      }
+    }
+  },
+  "acc_mean": 0.6325,
+  "tokenizer": {
+    "add_bos": false,
+    "bos": 11,
+    "eos": 248046,
+    "n_ctx": 2304,
+    "n_vocab": 248320
+  },
+  "wall_s": 703.8040757910057
+}

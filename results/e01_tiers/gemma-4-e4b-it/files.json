@@ -1,0 +1,14 @@
+{
+  "bf16": {
+    "path": "artifacts/e01_tiers/gemma-4-e4b-it/gemma-4-e4b-it-bf16.gguf",
+    "bytes": 15053091744,
+    "sha256": "8e7c59397553d3b0ecc5016c6b7e4de1b51d6988016a3fa3ee214efc6adab679"
+  },
+  "q4": {
+    "path": "artifacts/e01_tiers/gemma-4-e4b-it/gemma-4-e4b-it-q4_k_m.gguf",
+    "bytes": 5331569568,
+    "sha256": "ddd14e9a31ece3cb959b58bb5f12fe783bb70f9d627a70551d00e6905201f080"
+  },
+  "download_bytes": 16024781005,
+  "wall_s": 480.54758004200994
+}

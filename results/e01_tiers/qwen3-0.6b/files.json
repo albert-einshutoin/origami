@@ -1,0 +1,14 @@
+{
+  "bf16": {
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "bytes": 1509347264,
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "q4": {
+    "path": "artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+    "bytes": 484219840,
+    "sha256": "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75"
+  },
+  "download_bytes": 0,
+  "wall_s": 0.6874555419926764
+}

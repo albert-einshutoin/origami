@@ -1,0 +1,39 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.08,
+      "rubric_mean": 0.8358333333333334,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 1.0,
+        "finished": 0.08,
+        "no_loop": 0.95,
+        "no_think_tag": 1.0,
+        "on_topic": 0.985
+      },
+      "seconds": 3417.7705700410006,
+      "errors": 0
+    },
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.875,
+      "field_accuracy": 0.9130434782608695,
+      "json_rate": 1.0,
+      "seconds": 325.0419799579977,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.665,
+      "name_accuracy": 0.68,
+      "decision_accuracy": 0.68,
+      "parse_rate": 1.0,
+      "seconds": 390.590399875,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/gemma-4-e4b-it/own_records.jsonl",
+  "arm": {},
+  "wall_s": 4134.645889334002
+}

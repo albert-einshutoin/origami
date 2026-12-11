@@ -289,6 +289,34 @@ Total HF download predicted ≈ 35.6 GB (BF16 safetensors), all to Satechi.
 
 **Expected** (not a hypothesis): decode speed on Metal falls roughly with file size.
 
+### Results (2026-12-11): E01-F, E01-T, E01-S, E01-Q, E19-1/2/3
+
+**Source.** `make e01-tiers`, started 06:27 on code `6649a8d` with the pre-registration `db9c687`; the report was written at 13:14. Only docs commits landed during the run (no change under `src/`, `experiments/`, `native/`, `evals/`, `Makefile` or the lock file since `6649a8d`), so `tiers.json` records the HEAD at report time (`91ac318`, dirty with a docs edit). Config sha256 in `tiers.json`. Full table: [`results/e01_tiers/tiers.md`](../results/e01_tiers/tiers.md). HF download: 35,648,458,474 bytes (predicted ≈ 35.6 GB). In the committed copies of `run.log`, the server logs and `fit.json`, the absolute project-root prefix is stripped (paths are repo-relative); nothing else is changed.
+
+**Per tier** (plain Q4_K_M; peak RSS on CPU with one 2,048-token context; own eval v2, 200 items per category, rate with Wilson 95 % lower bound).
+
+| tier | budget MB | pick | file MB | peak RSS MB | decode tok/s Metal / CPU | conversation | extraction | tool calls | public mean | PPL Q4 ÷ BF16 |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| T1 | 644 | lfm2.5-230m | 153 | 383 | 420.5 / 420.7 | 49.0 (≥ 42.2) | 50.5 (≥ 43.6) | 48.5 (≥ 41.7) | 45.8 | 1.000 |
+| T2 | 1,288 | lfm2.5-230m | 153 | 383 | 420.5 / 420.7 | 49.0 (≥ 42.2) | 50.5 (≥ 43.6) | 48.5 (≥ 41.7) | 45.8 | 1.000 |
+| T4 | 2,577 | lfm3-1.7b | 1,100 | 1,580 | 80.8 / 61.9 | 72.5 (≥ 65.9) | 89.0 (≥ 83.9) | 86.5 (≥ 81.1) | 42.2 | 1.066 |
+| T8 | 5,154 | lfm3-1.7b | 1,100 | 1,580 | 80.8 / 61.9 | 72.5 (≥ 65.9) | 89.0 (≥ 83.9) | 86.5 (≥ 81.1) | 42.2 | 1.066 |
+
+Peak RSS of the other models: qwen3-0.6b 899, qwen3.5-0.8b 1,021, qwen3.5-2b 1,984, qwen3.5-4b 3,639, gemma-4-e4b-it 6,394 MB (above the T8 budget).
+
+**Verdicts** (pre-registered rules above).
+- **E01-F** (smallest fitting tier as predicted): qwen3-0.6b T2 **pass**; lfm2.5-230m T1 **pass**; qwen3.5-0.8b T2 **pass**; lfm3-1.7b predicted T2, measured T4 (1,580 > 1,288 MB) **fail**; qwen3.5-2b T4 **pass**; qwen3.5-4b T8 **pass**; gemma-4-e4b-it predicted T8, fits no tier (6,394 > 5,154 MB) **fail**.
+- **E01-T** (tier pick as predicted): T1 lfm2.5-230m **pass**; T2 predicted lfm3-1.7b, picked lfm2.5-230m (lfm3-1.7b does not fit) **fail**; T4 predicted qwen3.5-2b, picked lfm3-1.7b (mean of the three rates 82.7 vs 59.5; qwen3.5-2b conversation 4.5 %) **fail**; T8 predicted gemma-4-e4b-it, picked lfm3-1.7b (gemma does not fit; qwen3.5-4b mean 66.5) **fail**.
+- **E01-S** (scaling): one pair of distinct picks, lfm2.5-230m → lfm3-1.7b; lfm3-1.7b beats it in 3 of 3 categories **pass**.
+- **E01-Q** (Q4 ÷ BF16 PPL vs the predicted side of 1.05): qwen3-0.6b 1.084 (predicted > 1.05) **pass**; lfm2.5-230m 1.000 **fail**; qwen3.5-0.8b 1.031 **fail**; lfm3-1.7b 1.066 **fail**; qwen3.5-2b 1.050 (1.0495) **pass**; qwen3.5-4b 1.051 **fail**; gemma-4-e4b-it 1.014 **pass**. 3 of 7 predictions hold. Not a Gate 2 claim.
+- **E19-1** (R22 kill test, original Qwen3-0.6B, BF16 GGUF, conversation): base 89 loops in 200, pass 39.0 %. repeat 24 loops (removes 73.0 %), pass 66.0 %; DRY 8 loops (removes 91.0 %), pass 61.5 %. Best no-harm arm DRY removes ≥ 80 % → **R22 killed**.
+- **E19-2** (per tier pick, Q4_K_M): lfm2.5-230m base 55 → DRY 8 (85.5 %), **killed** for this pick; lfm3-1.7b base 12 → repeat 4 (66.7 %, best arm), **survives** for this pick.
+- **E19-3** (no harm, every arm): all six arms pass (each arm's pass rate ≥ the Wilson 95 % lower bound of its no-penalty rate; both arms raise the pass rate on the original and on lfm2.5-230m, and lfm3-1.7b DRY is 70.5 vs base 72.5, above its bound) **pass**.
+
+**Notes.**
+- The plain arm here is the Q4_K_M file. The original's BF16 own-eval run in this step covers conversation only (E19 arms); extraction and tool calls in BF16 run as QR step 0 (owner decision 2).
+- Expected, not a hypothesis: decode speed on Metal falls with file size (420 → 28 tok/s from 153 MB to 5.3 GB), as expected.
+
 ## Phase 1 post-mortem: owner decision (2026-12-11)
 
 ### Decision record

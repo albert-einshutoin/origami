@@ -1,0 +1,14 @@
+{
+  "bf16": {
+    "path": "artifacts/e01_tiers/lfm2.5-230m/lfm2.5-230m-bf16.gguf",
+    "bytes": 461883968,
+    "sha256": "79f22c9f3095c3ceb81a52e2fa80e3c512f504213d367b513fd35f0cf7dd4629"
+  },
+  "q4": {
+    "path": "artifacts/e01_tiers/lfm2.5-230m/lfm2.5-230m-q4_k_m.gguf",
+    "bytes": 153406016,
+    "sha256": "db5807caedb45f5e76e536ca1575365c239395933e2969eda5582d8902fb9ad8"
+  },
+  "download_bytes": 464152197,
+  "wall_s": 16.202303375001065
+}
