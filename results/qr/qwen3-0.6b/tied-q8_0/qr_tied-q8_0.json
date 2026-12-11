@@ -1,0 +1,160 @@
+{
+  "candidate": "tied-q8_0 (tied-vocabulary Q8_0, QR candidate 6, the last in the order)",
+  "file": {
+    "path": "artifacts/q2/qwen3-0.6b-tied-q8_0.gguf",
+    "bytes": 639446912,
+    "sha256": "95954f6b8ec11e5ffa62fb6e50644c68c58af9262d29ea875cc1683d1072792d"
+  },
+  "reference": {
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "stage_reached": "B",
+  "stage_A": {
+    "rule": "FAIL only if the paired 95 % lower bound of the public-set mean drop is above 1.0 pt (success-criteria.md, Prospective procedure, item 2); compared exactly (qr_stats.py)",
+    "mean_drop": "-1/600",
+    "mean_drop_pts": -0.16666666666666669,
+    "ci95_pts": [
+      -0.8212179701963027,
+      0.48788463686296946
+    ],
+    "exact_fail": {
+      "ddof1": false,
+      "ddof0": false
+    },
+    "result": "not FAIL"
+  },
+  "stage_B": {
+    "rule": "experiment-log.md, \"Stage B public set\" (full task, BF16 re-scored on the same runtime); qr_stageb_stats.py",
+    "six_task_mean": {
+      "mean_drop_pts": 0.07059496592103001,
+      "ci95_pts_ddof1": [
+        -0.12854833727281495,
+        0.269738269114875
+      ],
+      "result": "PASS"
+    },
+    "per_task": {
+      "arc_easy": {
+        "n": 2376,
+        "drop": "-7/2376",
+        "ci95_pts": [
+          -0.6725236443741086,
+          0.0832980551485194
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      },
+      "arc_challenge": {
+        "n": 1172,
+        "drop": "0",
+        "ci95_pts": [
+          -0.529061108626388,
+          0.529061108626388
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      },
+      "hellaswag": {
+        "n": 10042,
+        "drop": "-1/5021",
+        "ci95_pts": [
+          -0.12682362221958496,
+          0.08699091957071023
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      },
+      "piqa": {
+        "n": 1838,
+        "drop": "3/1838",
+        "ci95_pts": [
+          -0.1566861781077346,
+          0.4831279626561568
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      },
+      "winogrande": {
+        "n": 1267,
+        "drop": "13/1267",
+        "ci95_pts": [
+          0.13884806528450064,
+          1.9132434895694848
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      },
+      "jmmlu": {
+        "n": 7536,
+        "drop": "-17/3768",
+        "ci95_pts": [
+          -0.7737793240315926,
+          -0.12855613244399125
+        ],
+        "rule_applies": true,
+        "result": "PASS",
+        "flag": false
+      }
+    },
+    "ppl": {
+      "ci95_mean_nll_diff": [
+        -0.002215946652761782,
+        -0.0010126215496541226
+      ],
+      "ratio_ci95": [
+        0.9977865067444884,
+        0.9989878909785337
+      ],
+      "pooled_ppl_ratio": 0.9983870181545407,
+      "margin": "ln 1.05",
+      "result": "PASS"
+    }
+  },
+  "own_eval": {
+    "conversation": {
+      "orig_k": 78,
+      "cand_k": 67,
+      "n": 200,
+      "newcombe95_pp": [
+        -1.5217551994983745,
+        12.435274862911115
+      ],
+      "floor_pct": 30,
+      "floor_met": true,
+      "result": "INCONCLUSIVE"
+    },
+    "extraction": {
+      "orig_k": 135,
+      "cand_k": 133,
+      "n": 200,
+      "newcombe95_pp": [
+        -1.6356885826111736,
+        3.6510672694042565
+      ],
+      "floor_pct": 60,
+      "floor_met": true,
+      "result": "PASS"
+    },
+    "tool_calling": {
+      "orig_k": 88,
+      "cand_k": 92,
+      "n": 200,
+      "newcombe95_pp": [
+        -4.555372161183664,
+        0.5655825297096139
+      ],
+      "floor_pct": 35,
+      "floor_met": true,
+      "result": "PASS"
+    }
+  },
+  "verdict": "INCONCLUSIVE",
+  "verdict_reason": "no endpoint FAILs and not all PASS: own-eval conversation (Newcombe 95 % [-1.52, 12.44] pp, upper bound above the 5 pp margin) is INCONCLUSIVE; the six-task mean (95 % [-0.129, 0.270] pts), all six per-task results, PPL, extraction and tool calls PASS",
+  "next": "Listed as INCONCLUSIVE (not a PASS). This is the last candidate in the order; the registered rule (\"QR. Reference quant search\"): \"If no candidate has a confirmed PASS, record 'no PASS confirmed among the searched candidates' (with each one's verdict) and report to the owner (Fable P7's alternative). Run no further candidates.\" The own-eval categories are not enlarged past 200 (open owner decision on the item source)."
+}

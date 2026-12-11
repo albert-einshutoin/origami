@@ -42,6 +42,8 @@ MODELS = {
                     "dfb8ccea8a1f9eaea440333706fe7e3c6477e792ec885b8f49e9bf6dfa7c3476"),
     "tied-q6_k": ("artifacts/q2/qwen3-0.6b-tied-q6_k.gguf",
                   "3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22"),
+    "tied-q8_0": ("artifacts/q2/qwen3-0.6b-tied-q8_0.gguf",
+                  "95954f6b8ec11e5ffa62fb6e50644c68c58af9262d29ea875cc1683d1072792d"),
 }
 T_SHA_PREFIX, T_SHA_SUFFIX, T_BYTES = "d3cc1186", "2f75f41", 396_704_640
 FIVE = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande"]
