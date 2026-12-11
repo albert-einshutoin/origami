@@ -587,6 +587,50 @@ What this changes and what it does not:
   - Free space on / stayed at 42 GiB. No download: the dataset cache was the same size before and after.
 - Run from 7ff372e. The tree differed only by the `tied-q5_k_m` entry in `scripts/qr_run.py` (sha256 checked), committed with these results; no commit landed on the branch during the run. Results: `results/qr/qwen3-0.6b/tied-q5_k_m/`, with the verdict in `qr_tied-q5_k_m.json`. Raw logs, commands, the server log and disk readings stay outside the repo with a SHA256 list.
 
+**QR candidate 5 results: tied Q6_K (2026-12-12; run as registered in "QR. Reference quant search", "QR candidate order after T", "Stage B public set" and success-criteria.md "Prospective procedure"; verdict: INCONCLUSIVE at stage B).**
+- Candidate: the tied Q6_K (`artifacts/q2/qwen3-0.6b-tied-q6_k.gguf`, 495,106,944 bytes, sha256 `3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22`). Size and sha256 were checked at run time and match the pin in "QR candidate order after T". Reference: the original BF16 GGUF (sha256 `b3314af7…51cf6bac`). Runtime and settings are the same as for candidates 3 and 4: llama.cpp b13151 (`f7c9e791`), `experiments/e01_tiers.toml`, `llama-score` 0-shot, n_ctx 2,049, 4 threads, all layers on the GPU, seeds 0. The own eval ran through `llama-server` (eval v2, plain arm).
+- Stage A screen (same items and BF16 records as candidates 1 to 4):
+
+  | task (n = 200) | original k | Q6_K k | both | original only | Q6_K only | neither | drop (pts) | paired 95 % (pts) | McNemar p |
+  |---|---|---|---|---|---|---|---|---|---|
+  | ARC-Easy | 118 | 121 | 116 | 2 | 5 | 77 | −1.5 | [−4.09, 1.09] | 0.45 |
+  | ARC-Challenge | 55 | 59 | 53 | 2 | 6 | 139 | −2.0 | [−4.76, 0.76] | 0.29 |
+  | HellaSwag | 87 | 85 | 85 | 2 | 0 | 113 | 1.0 | [−0.38, 2.38] | 0.5 |
+  | PIQA | 133 | 136 | 132 | 1 | 4 | 63 | −1.5 | [−3.69, 0.69] | 0.38 |
+  | WinoGrande | 122 | 120 | 117 | 5 | 3 | 75 | 1.0 | [−1.78, 3.78] | 0.73 |
+  | JMMLU screen | 71 (JB) | 73 | 64 | 7 | 9 | 120 | −1.0 | [−4.93, 2.93] | 0.80 |
+
+  - Six-task mean drop: exactly −1/150 = **−0.667 pts**, paired 95 % **[−1.774, 0.441] pts** (n-denominator variant [−1.772, 0.438]). The lower bound is not above 1.0 pt, so **stage A does not FAIL** and stage B runs.
+- Stage B public set: each full task, against the committed BF16 stage B run (`results/qr/qwen3-0.6b/bf16/stageB/`, same runtime and settings, not re-run). Statistics come from `scripts/qr_stageb_stats.py` (exact boundary comparisons, sample variance), which also checked the registered full item counts, the 40-window set and every per-item acc.
+
+  | task | n | original k | Q6_K k | both | original only | Q6_K only | neither | drop (pts) | paired 95 % (pts) | half-width | McNemar p | per-task rule | result |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | ARC-Easy (test) | 2,376 | 1,441 | 1,454 | 1,404 | 37 | 50 | 885 | −0.547 | [−1.316, 0.222] | 0.769 | 0.20 | applies | PASS |
+  | ARC-Challenge (test) | 1,172 | 367 | 374 | 355 | 12 | 19 | 786 | −0.597 | [−1.528, 0.334] | 0.931 | 0.28 | applies | PASS |
+  | HellaSwag (validation) | 10,042 | 3,768 | 3,759 | 3,701 | 67 | 58 | 6,216 | 0.090 | [−0.129, 0.308] | 0.218 | 0.47 | applies | PASS |
+  | PIQA (validation) | 1,838 | 1,246 | 1,251 | 1,224 | 22 | 27 | 565 | −0.272 | [−1.019, 0.475] | 0.747 | 0.57 | applies | PASS |
+  | WinoGrande (validation) | 1,267 | 717 | 707 | 683 | 34 | 24 | 526 | 0.789 | [−0.389, 1.967] | 1.178 | 0.24 | applies | PASS |
+  | JMMLU (all 7,536) | 7,536 | 2,562 | 2,620 | 2,249 | 313 | 371 | 4,603 | −0.770 | [−1.450, −0.090] | 0.680 | 0.029 | applies | PASS |
+
+  - Every half-width is below 2.0 pts, so the per-task rule applies to all six tasks, and there are no flags. Every upper bound is ≤ 2.0 pts, so all six PASS. JMMLU's interval lies wholly below zero: the Q6_K scores higher than BF16 there (exactly −29/3768).
+  - Six-task mean drop **−0.218 pts**, paired 95 % **[−0.548, 0.112] pts** (n-denominator variant [−0.547, 0.112]). The upper bound is ≤ 1.0, so the mean is a **PASS**.
+  - PPL (WikiText-2, 40 windows of 2,047 scored tokens, 81,880 tokens): the per-window mean token NLL difference is −0.0040, paired 95 % **[−0.0060, −0.0021]** nats, against ln 1.05 = 0.0488. As a PPL ratio that is [0.9941, 0.9979], and the pooled ratio is 0.9960 (PPL 19.471 vs BF16 19.550). The upper bound is ≤ ln 1.05, so PPL is a **PASS**.
+- Own eval (eval v2, 200 items per category, paired against the original's records; Newcombe's paired score interval; floors frozen at 30 / 60 / 35 %). There were 0 request errors; the extraction JSON rate was 1.0 and the tool-call parse rate 1.0.
+
+  | category | original k | Q6_K k | both | original only | Q6_K only | neither | drop (pp) | paired 95 % (pp) | McNemar p | floor | category |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | conversation (pass) | 78 | 80 (40.0 %) | 47 | 31 | 33 | 89 | −1.0 | [−8.82, 6.84] | 0.90 | 30 %: met | INCONCLUSIVE |
+  | extraction (exact) | 135 | 133 (66.5 %) | 129 | 6 | 4 | 61 | 1.0 | [−2.28, 4.28] | 0.75 | 60 %: met | PASS |
+  | tool calls (exact, 200) | 88 | 89 (44.5 %) | 85 | 3 | 4 | 108 | −0.5 | [−3.25, 2.25] | 1.0 | 35 %: met | PASS |
+
+  - Every floor is met. Conversation's upper bound (6.84 pp) is above the 5 pp margin and its lower bound is not, so conversation is INCONCLUSIVE: 64 of its 200 items are discordant. It was not enlarged past 200, because the source of further items is still an open owner decision ("Stage B public set", own eval).
+- **Verdict for the tied Q6_K: INCONCLUSIVE.** By the Gate 2 combination, no endpoint FAILs and not all of them PASS. The only INCONCLUSIVE endpoint is own-eval conversation. Everything else PASSes: the six-task mean, all six per-task results, PPL, extraction and tool calls. Per the QR row it is recorded with its point scores and listed as **"unresolved, may be smaller"**. It is not a PASS and not the Gate 1 size reference. Next per the QR row: the tied Q8_0, **not started**. QR alone tests no registered hypothesis, so no failed hypothesis is recorded.
+- Wall time (whole process, `/usr/bin/time -l`) and peak RSS (largest child). Every job exited 0, one job at a time:
+  - Q6_K stage A: the five tasks took 107 s, 1,007,157,248 B; the JMMLU screen took 46 s, 918,093,824 B.
+  - Q6_K stage B: the full five tasks took 2,834 s, 1,055,506,432 B; the full JMMLU 1,497 s, 919,732,224 B; PPL 83 s, 1,287,815,168 B; the own eval 631 s, with `llama-server` at 6,597,279,744 B. Stage B total: 5,045 s.
+  - Free space on / stayed at 42 GiB. Nothing was downloaded: the dataset cache was the same size before and after.
+- Run from 5b3a5ce. The tree differed only by the `tied-q6_k` entry in `scripts/qr_run.py` (sha256 checked), which is committed with these results. No commit landed on the branch during the run. Results are in `results/qr/qwen3-0.6b/tied-q6_k/`, with the verdict in `qr_tied-q6_k.json`. Raw logs, commands, the server log and disk readings stay outside the repo, with a SHA256 list.
+
 **Q3. R01 kill test** (backlog rule; vocabulary arms 32k and 47,161 per the owner decision 2026-12-11 above, otherwise unchanged): ≥ 18 % of params removed, Gate 2 met, own-eval prompt tokens up ≤ 5 %. If it fails by arithmetic (Q1(c)), report to the owner before running or recording a verdict. Stage B public set: the full task, with BF16 re-scored the same way on the same runtime (owner decision 2026-12-11, "Stage B public set").
 
 **Q3 pre-registration (owner decisions 2026-12-11).** Two drafts were written independently, one by Claude and one by Codex, on the five open points of Q3 (listed under "Owner decision on the Gate 1 reference after Q2"). They agreed on points 2–5 in substance and differed on point 1. The owner chose (a) corpus A (Claude's draft), (b) nesting yes, and (c) NLL per byte for R01's WikiText-2 check. This block settles all five points. The R01 rule, the 18 % target, the arms (32,000 and 47,161), seed 20261211, the floors and every success-criteria threshold are unchanged, and no threshold is added.
