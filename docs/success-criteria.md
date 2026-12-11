@@ -139,6 +139,10 @@ future tests only; see item 5.)
 
 ## RAM tiers (for the E01-per-tier step)
 
+*Note (2026-12-11):* Main target changed on 2026-12-11 to 12–32 GB PCs and Apple Silicon Macs (Personal /
+Workstation); 1–8 GB is extra research (Nano / Edge); applied going forward only (concept v0.7 §2–3). The tiers below
+are the ones the E01-per-tier step used and stay as recorded; this note changes no gate, threshold or result.
+
 From concept v0.1:
 - initial device check: **2 GB class**, CPU only, limited tasks;
 - Personal Agent practical target: **4–8 GB**;
