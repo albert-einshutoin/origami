@@ -330,15 +330,19 @@ Rules are copied from the reviews; the source is named per test. None has run. O
 **Q4. Frontier-slope check** (Fable 5.3) **+ E01-R arm I** (Fable 5.2, only if Q2 ran).
 - Quantize the BF16 GGUF to Q4_K_S and Q3_K_M; llama-perplexity on the same text as E01. slope_q = ln(PPL_small / PPL_Q4_K_M) per 1 % of file bytes saved. FFN slopes for comparison (per 1 % of the Q4_K_M file): 0.020 / 0.026 / 0.039 (activation slice keep 0.75, keep 0.5, activation + LS keep 0.5).
 - slope_q ≤ 0.010: record, and stop for an owner report (Fable would close R03's equal-bytes test as FAIL; per the owner this is reported, not ended).
-- slope_q ≥ 0.020: E06 / test A is worth running (activation slice at keep 0.75 and 0.5 only).
+- slope_q ≥ 0.020: Astra's test A (Q6, activation slice at keep 0.75 only) is worth running. Fable's E06 idea also covers keep 0.5 (activation slice at keep 0.75 and 0.5, one day); keep 0.5 does not run under the owner's queue unless the owner adds it.
 - In between: owner's call.
-- Arm I: importance-matrix Q4_K_M calibrated on the LS-1 text mix (no eval items), in the better of the two layouts. The text mix is built and hashed before whichever of Q4 / Q5 runs first, and both use the same file. **I PASS:** own eval ≥ 41/78 and llama-perplexity ≤ 18.62 (+1 %). **I FAIL:** own eval ≤ 36/78 ("calibration does not repair the behaviour loss at 4 bits"; R16 moves up). **In between:** inconclusive; re-run on eval v2. Report tool calls on the 24 call-expected items.
+- Arm I: importance-matrix Q4_K_M calibrated on the LS-1 text mix (no eval items), in the better of the two layouts. The text mix is built and hashed before whichever of Q4 / Q5 runs first, and both use the same file. **I PASS:** own eval ≥ 41/78 and llama-perplexity ≤ 18.62 (+1 %). **I FAIL:** own eval ≤ 36/78 ("calibration does not repair the behaviour loss at 4 bits"; R16 moves up). **In between:** inconclusive; re-run on eval v2. On I PASS, the calibrated file joins the frontier as the reference to beat (Fable). Report tool calls on the 24 call-expected items.
 
 **Q5. LS-1** (Fable 5.1); also decides **H11′**: with ≥ 200k mixed calibration tokens, LS lowers WikiText-2 PPL against the slice (same neurons, keep 0.5, activation selection).
 - Fixed: Qwen3-0.6B, layers 12–15, activation selection, keep 0.5; index sets recomputed from the committed Gram (sha `69c014b7…`) so they equal the existing rows'; ridge chosen on the new hold-out by the D21 procedure.
 - Arms: A = slice (`activation:none:0.5`, PPL 20.762, own 35/78; reuse). B = LS on 9,553 JA tokens (`activation:ls:0.5`, PPL 21.351, own 49/78; reuse). C = same neurons, LS refit on ≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out. D (optional, descriptive): as C, Gram collected from the model already reduced below each layer.
 - Decided on C alone. **PASS:** PPL(C) ≤ 20.762, own(C) ≥ 45/78, and held-out / in-sample error ≤ 1.2 in every layer. **FAIL:** PPL(C) > 20.97 or own(C) < 42/78. **Otherwise inconclusive:** record, spend no more.
-- H11′ is supported on PASS, rejected on a PPL FAIL, inconclusive otherwise.
+- What each outcome means (Fable 5.1; no unconditional rejection of H11′):
+  - PASS: LS is a free improvement over slicing on both axes; it becomes the default map in R11 and R07. H11′ is supported.
+  - FAIL on PPL with held-out / in-sample error ≤ 1.2: the layer-local objective is the problem. LS stays only as R07's personalisation tool, and later layer-wise reconstruction ideas (R02's whitened SVD, R28's codec) are judged on end-task loss, not layer error.
+  - FAIL on the own eval: the +14 items came from fitting the style of the 45 calibration items; that is R07's hypothesis, tested there with controls.
+  - Any other outcome (including a PPL FAIL with the error ratio > 1.2, for which Fable states no reading): recorded as is, no H11′ verdict beyond it.
 
 **Q6. Astra's test A** (after R01, only if still relevant after Q4; ≤ 4 h; only if the stock exporter / runtime loads the shapes).
 - Keep 0.75 activation slice, same four layers, quantized; the saved bytes go to predeclared higher-precision tensor blocks chosen by byte count alone. Real file bytes, no padding, within 0.5 % of E01 and not larger. Reference: plain E01.
@@ -352,5 +356,5 @@ Rules are copied from the reviews; the source is named per test. None has run. O
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time.
 
 **Test B** (Astra, conditional, inside R11 as the LS recovery control; ≤ 3 h). Runs only when R11 has a deployable candidate with a reproducible tool deficit ≥ 10 pp on development data.
-- Primary: tool-call exact match. Frozen: selected neurons, ridge, precision, tokenizer, calibration tokens, decode settings. Arms: matched E00, the frozen slice, the slice + one LS refit; no LoRA. ≥ 50 held-out tool prompts + 40 WikiText windows.
+- Existing local data only. Primary: tool-call exact match. Frozen: selected neurons, ridge, precision, tokenizer, calibration tokens, decode settings. Arms: matched E00, the frozen slice, the slice + one LS refit; no LoRA. ≥ 50 held-out tool prompts + 40 WikiText windows.
 - **PASS:** the held-out slice also has a positive tool gap, LS closes ≥ half of it, and paired mean NLL is not higher than without LS. **FAIL:** otherwise. No qualifying deficit, no compatible artifact or no time: stop without a recovery claim.

@@ -96,8 +96,10 @@ own-eval floor all stay as in Gate 2 above.
      drop of exactly 2 pts, which meets "no task drops by > 2.0 pts". Phase 1 recorded that case as "2.0 > 2" through
      float rounding (ARC-Challenge, activation slice at keep 0.5 and 0.125); no verdict changed.
 2. **Two stages.**
-   - **Stage A, screen** (a subset, e.g. 200 items per task): **FAIL** if the paired 95 % lower bound of a drop is
-     above its margin. Otherwise the row goes to stage B, or stops as UNRESOLVED. Stage A never gives PASS.
+   - **Stage A, screen** (a subset, e.g. 200 items per task): **FAIL** only if the paired 95 % lower bound of the
+     public-set **mean** drop is above its 1.0-pt margin (Fable P2). Otherwise the row goes to stage B, or stops as
+     UNRESOLVED. Stage A never gives PASS.
+   - The per-task rule applies at stage B only (Fable P3).
    - **Stage B, confirm** (the full task, or a sample sized from the observed disagreement; plan on about 1,000
      items per task or the full bench): candidate, tokenizer, scoring protocol and endpoints are frozen before it
      runs.

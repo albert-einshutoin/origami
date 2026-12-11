@@ -119,7 +119,7 @@ None of these kill tests has been run.
 | R08 | kill-test-first: no review says W | P P P | Schema validator + constrained retry around the original model on the tool-calling eval. | **Pass:** tool exact match + ≥ 10 pts with ≤ 100 MB extra RAM. **Fail:** otherwise. **Post-mortem note:** both reviews find the real weakness is the **missed call** (no call where one is expected: original 8 of 24, E01 18 of 24; Fable), not format. Fable: a validator can repair at most 1 item (+3.6 pts) on the Phase 1 eval. Runs as Q8 with R16. | F R08; G R08 |
 | R09 | kill-test-first: no review says W | P P P | Record expert traces of a small MoE (OLMoE-1B-7B class) on the own eval; replay through an LRU cache holding 25 % of experts. Its hit rates also feed MOE30's SSD-streaming route. | **Pass:** ≥ 90 % per-token hit rate. **Fail:** < 70 %. In between: measure p95 latency. | F A7; G A9 |
 | R10 | kill-test-first: no review says W | P P D | Time-box ½ day to prove, in Lean 4, one property the code relies on (ridge-LS map optimality or the DEIM-map identity). | **Pass:** the proof surfaces an assumption the numeric tests miss. **Fail:** nothing new, so park R10. | F R10; G R10 |
-| R11 | kill-test-first: no review says W | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. Control: plain quantization at equal bytes. Gated on R21's throughput. Astra's test B (one LS refit as the recovery control, no LoRA) runs inside R11 only on a reproducible tool deficit ≥ 10 pp. | **Target restated 2026-12-11 (Fable's restatement):** the old target ("recovers ≥ 50 % of the own-eval gap") had no gap to recover on this row (49 vs 47 of 78). **Pass:** WikiText-2 PPL goes from ×1.092 of E00 to ≤ ×1.045, and at least half of the row's paired public-mean drop is recovered. **Fail:** otherwise, or 50M tokens would take > 1 week (R21). | F A9; F R11; Fable post-mortem §7 |
+| R11 | kill-test-first: no review says W | P P P | 30-min self-distillation LoRA on the keep-0.5 activation + LS row from the original 0.6B; measure tokens/s. Control: plain quantization at equal bytes. Gated on R21's throughput. Astra's test B (one LS refit as the recovery control, no LoRA) runs inside R11 only on a reproducible tool deficit ≥ 10 pp. | **Target restated 2026-12-11 (Fable's restatement):** the old target ("recovers ≥ 50 % of the own-eval gap") had no gap to recover on this row (49 vs 47 of 78). **Pass:** WikiText-2 PPL goes from ×1.092 of E00 to ≤ ×1.045 (Fable), and the paired public mean (Fable names this endpoint but gives no value; "recover ≥ half of the drop" is carried over from the old own-eval rule, pending the owner). **Fail:** otherwise, or 50M tokens would take > 1 week (R21). | F A9; F R11; Fable post-mortem §7 |
 | R12 | kill-test-first: no review says W | P P P | Measure decode time and peak memory for ≥ 3 candidates (Q4_K_M, Q3_K_M, keep-0.5 + Q4) at 2 thread counts on the M4, vs their bytes and FLOPs ranking. | **Pass:** measured ranking differs from the bytes/FLOPs ranking, so measurement changes a decision. **Fail:** same ranking. | A R12; F A1 |
 | R13 | kill-test-first: no review says W | P D D | L0 / learned gates over FFN neurons in layers 12–15, 2 h of training, vs activation + LS at the same keep, and vs fixed structure + same-budget LoRA. | **Pass:** beats both by > 2 SE on PPL. **Fail:** otherwise. | A R13 |
 | R14 | kill-test-first: no review says W | D D D | Tie layer 13 to layer 12's weights (one pair looped) in pretrained Qwen3-0.6B, no training. | **Pass:** PPL ≤ 1.25×. **Fail:** worse, which means retrofitting loops needs training beyond budget. | G R14; F R14 |
@@ -239,7 +239,7 @@ kill-test-first.
 - Activation slice, LS as a technique, SVD (R02), and everything else in the backlog keep their states.
 
 **Queue** (one heavy job at a time; each test is pre-registered in `experiment-log.md`, "Phase 1 post-mortem", before
-it runs; none has started):
+it runs; none of Q1–Q8 or test B has started; Q0 is running):
 
 | # | What | Runs when | Cost |
 |---|---|---|---|
@@ -251,7 +251,7 @@ it runs; none has started):
 | Q5 | Fable's LS-1; it also decides H11′ | after Q4 | ~1 h |
 | Q6 | Astra's test A (byte-matched keep 0.75 + Q4) | after R01, only if still relevant after Q4; slope_q ≤ 0.010 means record and report to the owner, not end | ≤ 4 h |
 | Q7 | R02 kill test | behind R01, only if Q1(e) does not close it; report-first | ≤ ½ day |
-| Q8 | R08 / R16 tool calling, focused on missed calls | after Q7 (or Q6 if Q7 does not run) | ≤ ½ day |
+| Q8 | R08 / R16 tool calling, focused on missed calls | after Q5, and after Q6 / Q7 if they run | ≤ ½ day |
 | cond. | Astra's test B, inside R11 as the LS recovery control | only on a reproducible tool deficit ≥ 10 pp | ≤ 3 h |
 
 ## Experiments
