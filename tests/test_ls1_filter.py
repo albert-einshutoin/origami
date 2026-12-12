@@ -113,22 +113,37 @@ def test_oasst_text_joins_turns_without_roles():
     assert ls1.oasst_text(row) == "質問\n答え"
 
 
-def test_draw_puts_every_fifth_unit_in_holdout_and_stops_at_the_fit_quota():
+def test_draw_puts_every_fifth_unit_in_holdout_and_draws_on_to_a_multiple_of_five():
     tokens = [10] * 100
     kept = [i % 7 != 0 for i in range(100)]
     d = ls1.draw(100, kept.__getitem__, tokens.__getitem__, fit_quota=200)
     order = [i for i in ls1.seed_order(100) if kept[i]]
-    drawn = order[:24]  # the 20th fit unit (200 tokens) is drawn position 24
+    drawn = order[:25]  # the 20th fit unit (200 tokens) is position 24; one more reaches 25, a multiple of 5
     assert d.fit == tuple(i for p, i in enumerate(drawn, 1) if p % 5) and len(d.fit) == 20
-    assert d.holdout == tuple(drawn[4::5]) and len(d.holdout) == 4
-    assert (d.holdout_tokens, d.fit_tokens, d.duplicates) == (40, 200, 0)
+    assert d.holdout == tuple(drawn[4::5]) and len(d.holdout) == 5
+    assert (d.holdout_tokens, d.fit_tokens, d.duplicates) == (50, 200, 0)
     assert not set(d.holdout) & set(d.fit) and all(kept[i] for i in d.holdout + d.fit)
     assert d == ls1.draw(100, kept.__getitem__, tokens.__getitem__, fit_quota=200)
 
 
-def test_draw_stops_right_after_the_crossing_fit_unit():
-    d = ls1.draw(20, lambda i: True, lambda i: 10, fit_quota=35)  # fit positions 1-4 reach 40 tokens
-    assert len(d.fit) == 4 and len(d.holdout) == 0 and d.fit_tokens == 40
+@pytest.mark.parametrize("fit_quota", [1, 7, 35, 40, 41, 123, 160, 333])
+def test_holdout_is_exactly_twenty_percent_of_drawn_units(fit_quota):
+    sizes = [1 + (i * 37) % 11 for i in range(400)]
+    d = ls1.draw(400, lambda i: i % 9 != 0, sizes.__getitem__, fit_quota=fit_quota)
+    drawn = len(d.fit) + len(d.holdout)
+    assert drawn % 5 == 0 and len(d.holdout) * 5 == drawn and len(d.holdout) / drawn == 0.2
+    assert d.fit_tokens >= fit_quota
+    assert sum(sizes[i] for i in d.fit[:-4]) < fit_quota  # the previous multiple of 5 had not reached the quota
+
+
+def test_draw_extends_past_the_quota_by_at_most_four_units():
+    d = ls1.draw(20, lambda i: True, lambda i: 10, fit_quota=35)  # fit reaches 40 at position 4; position 5 closes
+    assert len(d.fit) == 4 and len(d.holdout) == 1 and d.fit_tokens == 40
+
+
+def test_draw_raises_when_units_run_out_before_a_multiple_of_five():
+    with pytest.raises(ls1.QuotaNotMet):
+        ls1.draw(4, lambda i: True, lambda i: 10, fit_quota=10)
 
 
 def test_dedup_keeps_the_first_occurrence_in_seed_order_and_counts_drops():
@@ -146,7 +161,7 @@ def test_dedup_keeps_the_first_occurrence_in_seed_order_and_counts_drops():
 
 def test_draw_never_puts_one_normalized_string_in_both_parts():
     texts = [f"t{i % 13}" for i in range(400)]
-    d = ls1.draw(400, lambda i: True, lambda i: 1, fit_quota=10, key=lambda i: ls1.norm(texts[i]))
+    d = ls1.draw(400, lambda i: True, lambda i: 1, fit_quota=8, key=lambda i: ls1.norm(texts[i]))
     assert d.duplicates == 400 - 13
     assert not {texts[i] for i in d.fit} & {texts[i] for i in d.holdout}
 

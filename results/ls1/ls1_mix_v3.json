@@ -1,0 +1,220 @@
+{
+  "recipe": "docs/experiment-log.md, LS-1 text mix recipe; LS-1 text mix recipe, corrected (v2), with its correction (v3)",
+  "owner_picks": "1a A, 1b A, 1c A",
+  "seed": 20261212,
+  "split": {
+    "holdout_every": 5,
+    "dedup": "norm(unit) exact, first in seed order kept",
+    "stop": "fit tokens reach the source's fit quota, then the drawn count reaches a multiple of 5"
+  },
+  "started": "2026-12-12T13:30:19+0900",
+  "finished": "2026-12-12T13:30:53+0900",
+  "tokenizer": {
+    "gguf_sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac",
+    "add_special": false,
+    "parse_special": false,
+    "info": {
+      "add_bos": false,
+      "bos": 151643,
+      "n_vocab": 151936
+    }
+  },
+  "filter": {
+    "normalize": "NFKC, casefold, strip [\\s\\W_]+",
+    "near_dup_jaccard": 0.5,
+    "span": 20,
+    "eval_sets": {
+      "eval": 78,
+      "eval_v2": 600,
+      "calibration": 45
+    }
+  },
+  "inputs": {
+    "wikitext2_train": {
+      "revision": "Salesforce/wikitext@b08601e04326c79dfdd32d625aee71d232d685c3 wikitext-2-raw-v1 train",
+      "license": "CC BY-SA 3.0 and GFDL (card metadata); CC BY-SA 4.0 (card text); used locally since E01",
+      "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+    },
+    "wikinews": {
+      "revision": "dumps.wikimedia.org jawikinews-20261201-pages-articles.xml.bz2",
+      "license": "CC BY 4.0 (site rights info)",
+      "sha256": "5840b06a51fc672a70e081e9acbc3117a4c71b04d64d36307aef4eef81c05e04"
+    },
+    "oasst2": {
+      "revision": "llm-jp/oasst2-33k-ja@df6f564ceaa48d3435a200f9f926aa9ab71768a9 oasst2-33k-ja.jsonl",
+      "license": "Apache-2.0",
+      "sha256": "71f82d3d6bb167a03b0a09794097ba020bfcffda531a404508d26ee80a62497d"
+    },
+    "massive": {
+      "revision": "AmazonScience/massive@refs/convert/parquet ed58ac423a2f4121720918bf5301577edce4ffd3 ja-JP/train/0000.parquet (main ff6bd8e4b27c3543e4f8fe2108f32bb95a6f8740)",
+      "license": "CC BY 4.0",
+      "sha256": "90fb4b86ba1b6ff76d07deb21c9b4d08a5fba329e09f79c14ae64a5c01fb1c6e"
+    }
+  },
+  "fit_quotas_tokens": {
+    "wikitext2_train": 100000,
+    "wikinews": 50000,
+    "oasst2": 25000,
+    "massive": 25000
+  },
+  "sources": {
+    "wikitext2_train": {
+      "units": 629,
+      "dropped": 0,
+      "kept": 629,
+      "dropped_by_eval_set": {
+        "eval": 0,
+        "eval_v2": 0,
+        "calibration": 0
+      },
+      "exact_duplicates_dropped": 5,
+      "drawn_units": 35,
+      "holdout_units": 7,
+      "fit_units": 28,
+      "holdout_unit_share": 0.2,
+      "fit_unit_share": 0.8,
+      "holdout_tokens": 35590,
+      "fit_tokens": 123599,
+      "cross_part_exact": {
+        "raw": 0,
+        "normalized": 0
+      },
+      "eval_overlap_scan": {
+        "fit": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        },
+        "holdout": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        }
+      }
+    },
+    "wikinews": {
+      "units": 4107,
+      "dropped": 0,
+      "kept": 4107,
+      "dropped_by_eval_set": {
+        "eval": 0,
+        "eval_v2": 0,
+        "calibration": 0
+      },
+      "exact_duplicates_dropped": 8,
+      "drawn_units": 155,
+      "holdout_units": 31,
+      "fit_units": 124,
+      "holdout_unit_share": 0.2,
+      "fit_unit_share": 0.8,
+      "holdout_tokens": 13355,
+      "fit_tokens": 51386,
+      "cross_part_exact": {
+        "raw": 0,
+        "normalized": 0
+      },
+      "eval_overlap_scan": {
+        "fit": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        },
+        "holdout": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        }
+      }
+    },
+    "oasst2": {
+      "units": 32702,
+      "dropped": 388,
+      "kept": 32314,
+      "dropped_by_eval_set": {
+        "eval": 369,
+        "eval_v2": 8,
+        "calibration": 12
+      },
+      "exact_duplicates_dropped": 1193,
+      "drawn_units": 70,
+      "holdout_units": 14,
+      "fit_units": 56,
+      "holdout_unit_share": 0.2,
+      "fit_unit_share": 0.8,
+      "holdout_tokens": 7243,
+      "fit_tokens": 26675,
+      "cross_part_exact": {
+        "raw": 0,
+        "normalized": 0
+      },
+      "eval_overlap_scan": {
+        "fit": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        },
+        "holdout": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        }
+      }
+    },
+    "massive": {
+      "units": 11514,
+      "dropped": 188,
+      "kept": 11326,
+      "dropped_by_eval_set": {
+        "eval": 75,
+        "eval_v2": 140,
+        "calibration": 35
+      },
+      "exact_duplicates_dropped": 460,
+      "drawn_units": 3125,
+      "holdout_units": 625,
+      "fit_units": 2500,
+      "holdout_unit_share": 0.2,
+      "fit_unit_share": 0.8,
+      "holdout_tokens": 6233,
+      "fit_tokens": 25012,
+      "cross_part_exact": {
+        "raw": 0,
+        "normalized": 0
+      },
+      "eval_overlap_scan": {
+        "fit": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        },
+        "holdout": {
+          "eval": 0,
+          "eval_v2": 0,
+          "calibration": 0
+        }
+      }
+    }
+  },
+  "parts": {
+    "holdout": {
+      "file": "ls1_holdout.txt",
+      "bytes": 272186,
+      "sha256": "b5277576886d2f4c988b1664c28dd7c4285f69833b304f34bf2bc8b4fd9330f0",
+      "units": 677,
+      "tokens_whole_file": 63049
+    },
+    "fit": {
+      "file": "ls1_fit.txt",
+      "bytes": 958384,
+      "sha256": "d1aeb392246f2d5d478f0a64a44f7570339cfd3086f99f903c9ba3091863316f",
+      "units": 2708,
+      "tokens_whole_file": 229192
+    }
+  },
+  "total_tokens": 292241,
+  "cross_part_exact_all_sources": {
+    "raw": 0,
+    "normalized": 0
+  },
+  "manifest_sha256": "9a862388c445da2593851bbb1a263af6320e73c7673c4e21eea03c33ab649519"
+}

@@ -1,9 +1,10 @@
 """Build the LS-1 text mix as registered in ``docs/experiment-log.md`` ("LS-1 text mix recipe" as changed by
-"LS-1 text mix recipe, corrected (v2)").
+"LS-1 text mix recipe, corrected (v2)" and its v3 correction).
 
 Reads the pinned, already-downloaded sources (no network), filters every unit against eval/, eval_v2/ and
 calibration/, drops exact duplicates (normalized, first in seed order kept), then draws in seed 20261212 order:
-every 5th unit to the hold-out, the rest to fit, until fit reaches its quota. Writes:
+every 5th unit to the hold-out, the rest to fit, until fit reaches its quota and the drawn count is a multiple
+of 5 (hold-out = exactly a fifth of the drawn units). Writes:
   - OUT_DIR/ls1_fit.txt, OUT_DIR/ls1_holdout.txt, OUT_DIR/manifest.json (unit indices; local, ignored);
   - RECORD: counts and hashes only (no eval text, no per-item match), for the repo.
 Exits non-zero if a hash differs, eval_v2 is missing, or a source cannot fill its quotas.
@@ -84,6 +85,17 @@ def cross_part_texts(fit: list[str], holdout: list[str]) -> dict[str, int]:
 
 def cross_part(texts: list[str], d: ls1.Draw) -> dict[str, int]:
     return cross_part_texts([texts[i] for i in d.fit], [texts[i] for i in d.holdout])
+
+
+def overlap_scan(index: ls1.EvalIndex, texts: list[str], d: ls1.Draw) -> dict[str, dict[str, int]]:
+    """Re-run the registered eval check on every drawn unit: units per part that match each eval set (must be 0)."""
+    scan = {}
+    for part, ids in (("fit", d.fit), ("holdout", d.holdout)):
+        hits: Counter[str] = Counter()
+        for i in ids:
+            hits.update(index.matches(texts[i]))
+        scan[part] = {s: hits[s] for s in EVAL_SETS}
+    return scan
 
 
 def wikinews_units(path: Path) -> list[str]:
@@ -172,7 +184,10 @@ def main() -> None:
                                   "holdout_units": len(d.holdout), "fit_units": len(d.fit),
                                   "holdout_unit_share": len(d.holdout) / drawn, "fit_unit_share": len(d.fit) / drawn,
                                   "holdout_tokens": d.holdout_tokens, "fit_tokens": d.fit_tokens,
-                                  "cross_part_exact": cross_part(texts, d)})
+                                  "cross_part_exact": cross_part(texts, d),
+                                  "eval_overlap_scan": overlap_scan(index, texts, d)})
+            if len(d.holdout) * ls1.HOLDOUT_EVERY != drawn:
+                raise SystemExit(f"{name}: hold-out {len(d.holdout)} is not exactly a fifth of {drawn}")
             log(f"{name}: {d.duplicates} duplicates dropped; hold-out {len(d.holdout)} units {d.holdout_tokens} tok, "
                 f"fit {len(d.fit)} units {d.fit_tokens} tok")
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -194,10 +209,11 @@ def main() -> None:
     if files["fit"]["tokens_whole_file"] < 200_000:
         raise SystemExit(f"fit part has {files['fit']['tokens_whole_file']} tokens, fewer than 200,000")
     record = {
-        "recipe": "docs/experiment-log.md, LS-1 text mix recipe; LS-1 text mix recipe, corrected (v2)",
+        "recipe": ("docs/experiment-log.md, LS-1 text mix recipe; LS-1 text mix recipe, corrected (v2), "
+                   "with its correction (v3)"),
         "owner_picks": "1a A, 1b A, 1c A", "seed": ls1.SEED,
         "split": {"holdout_every": ls1.HOLDOUT_EVERY, "dedup": "norm(unit) exact, first in seed order kept",
-                  "stop": "fit tokens reach the source's fit quota"}, "started": started,
+                  "stop": "fit tokens reach the source's fit quota, then the drawn count reaches a multiple of 5"}, "started": started,
         "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "tokenizer": {"gguf_sha256": GGUF_SHA256, "add_special": False, "parse_special": False, "info": tokenizer},
         "filter": {"normalize": "NFKC, casefold, strip [\\s\\W_]+", "near_dup_jaccard": ls1.NEAR_DUP_JACCARD,

@@ -192,7 +192,7 @@ def oasst_text(row: dict) -> str:
     return "\n".join(turn["content"] for turn in row["conversations"])
 
 
-# ---- sampling (v2: owner picks 1b A and 1c A; "LS-1 text mix recipe, corrected (v2)") ----
+# ---- sampling (owner picks 1b A and 1c A; "LS-1 text mix recipe, corrected (v2)" with its v3 correction) ----
 
 HOLDOUT_EVERY = 5  # drawn positions 5, 10, 15, ... (1-indexed) go to the hold-out
 
@@ -233,7 +233,8 @@ def dedup(order: Sequence[int], kept: Callable[[int], bool], key: Callable[[int]
 def draw(n_units: int, kept: Callable[[int], bool], tokens: Callable[[int], int], fit_quota: int,
          key: Callable[[int], str] = lambda i: str(i), seed: int = SEED) -> Draw:
     """Seed order, skip filter-dropped units, drop exact duplicates (first kept), then draw: every 5th drawn unit
-    goes to the hold-out, the rest to fit; stop once fit tokens reach ``fit_quota`` (the crossing unit is kept)."""
+    goes to the hold-out, the rest to fit. Once fit tokens reach ``fit_quota``, keep drawing until the drawn count is
+    a multiple of 5 (at most 4 more units), so the hold-out is exactly a fifth of the drawn units."""
     unique, duplicates = dedup(seed_order(n_units, seed), kept, key)
     parts: tuple[list[int], list[int]] = ([], [])
     counts = [0, 0]
@@ -241,6 +242,7 @@ def draw(n_units: int, kept: Callable[[int], bool], tokens: Callable[[int], int]
         part = 0 if position % HOLDOUT_EVERY == 0 else 1
         parts[part].append(idx)
         counts[part] += tokens(idx)
-        if counts[1] >= fit_quota:
+        if counts[1] >= fit_quota and position % HOLDOUT_EVERY == 0:
             return Draw(tuple(parts[0]), tuple(parts[1]), counts[0], counts[1], duplicates)
-    raise QuotaNotMet(f"ran out of units: fit {counts[1]}/{fit_quota} after {len(unique)} unique units")
+    raise QuotaNotMet(f"ran out of units: fit {counts[1]}/{fit_quota} after {len(unique)} unique units "
+                      f"(the drawn count must also reach a multiple of {HOLDOUT_EVERY})")
