@@ -89,8 +89,10 @@ def untested(stage: str, reason: str, detail: dict | None = None) -> None:
 def timed(cmd: list[str], **kw) -> dict:
     start = time.perf_counter()
     proc = subprocess.run(cmd, capture_output=True, text=True, **kw)
-    return {"cmd": " ".join(str(c) for c in cmd).replace(str(PROJECT_ROOT) + "/", ""), "exit": proc.returncode,
-            "wall_s": time.perf_counter() - start, "stdout_tail": proc.stdout[-4000:], "stderr_tail": proc.stderr[-4000:]}
+    root = str(PROJECT_ROOT) + "/"
+    return {"cmd": " ".join(str(c) for c in cmd).replace(root, ""), "exit": proc.returncode,
+            "wall_s": time.perf_counter() - start, "stdout_tail": proc.stdout[-4000:].replace(root, ""),
+            "stderr_tail": proc.stderr[-4000:].replace(root, "")}
 
 
 # ---- build -------------------------------------------------------------------------------------------------------
@@ -137,9 +139,23 @@ def tensor_types(path: Path) -> dict[str, str]:
     return {t.name: t.tensor_type.name for t in GGUFReader(str(path)).tensors}
 
 
-def quantize(dst: Path, upgrades: list[int]) -> dict:
-    opts = [a for n in upgrades for a in ("--tensor-type", rf"^blk\.{n}\.ffn_down\.weight$={UPGRADE_TO}")]
+def quantize(dst: Path, upgrades: list[int], pins: dict[int, str] | None = None) -> dict:
+    """Stock llama-quantize Q4_K_M. With ``pins`` (the plain build's ffn_down types), every ffn_down is named
+    explicitly: the upgraded ones as Q6_K, the rest as their plain-build type. Overriding only some of them shifts
+    Q4_K_M's ffn_down layer counter (llama-quant.cpp skips the mix for overridden tensors) and so changes other
+    layers' types; pinning all of them keeps every tensor except the upgraded ones at its plain-build type."""
+    types = {n: (UPGRADE_TO if n in upgrades else t.lower()) for n, t in (pins or {}).items()}
+    opts = [a for n, t in sorted(types.items()) for a in ("--tensor-type", rf"^blk\.{n}\.ffn_down\.weight$={t}")]
     return timed([str(llamacpp.BIN / "llama-quantize"), *opts, str(BF16_SLICE), str(dst), llamacpp.QUANT_TYPE])
+
+
+def check_types(base: dict[str, str], path: Path, upgrades: list[int]) -> dict[str, list[str]]:
+    """Tensors whose type differs from the plain build, other than the upgraded ffn_down -> Q6_K."""
+    got, want = tensor_types(path), {**base, **{f"blk.{n}.ffn_down.weight": "Q6_K" for n in upgrades}}
+    bad = {k: [want.get(k), got.get(k)] for k in set(got) | set(want) if want.get(k) != got.get(k)}
+    if bad:
+        raise SystemExit(f"{path.name}: tensor types differ from the registered rule: {bad}")
+    return bad
 
 
 def build() -> None:
@@ -164,18 +180,21 @@ def build() -> None:
     if base["exit"] != 0:
         write("build.json", rec)
         untested("quantize", "stock llama-quantize did not quantize the keep-0.75 file", {"command": base})
-    types = tensor_types(BASE)
+    base_types = tensor_types(BASE)
+    types = base_types
+    pins = {n: types[f"blk.{n}.ffn_down.weight"] for n in range(28)}
     cands = [n for n in range(28) if types.get(f"blk.{n}.ffn_down.weight") == UPGRADE_FROM]
     rec["base"] = {"bytes": BASE.stat().st_size, "sha256": envinfo.sha256_file(BASE),
                    "ffn_down_types": {n: types[f"blk.{n}.ffn_down.weight"] for n in range(28)}, "candidates": cands}
     chosen, sizes = [], []
     if BASE.stat().st_size <= E01_BYTES:
         for j in range(1, len(cands) + 1):
-            q = quantize(TRIAL, cands[:j])
+            q = quantize(TRIAL, cands[:j], pins)
             rec["commands"].append(q)
             if q["exit"] != 0:
                 write("build.json", rec)
                 untested("quantize", "llama-quantize failed on an upgrade trial", {"command": q})
+            check_types(base_types, TRIAL, cands[:j])
             size = TRIAL.stat().st_size
             sizes.append({"upgraded": cands[:j], "bytes": size})
             if size > E01_BYTES:
@@ -183,8 +202,10 @@ def build() -> None:
             chosen = cands[:j]
     rec["trials"] = sizes
     rec["upgraded_layers"] = chosen
-    final = quantize(FINAL, chosen)
+    final = quantize(FINAL, chosen, pins)
     rec["commands"].append(final)
+    check_types(base_types, FINAL, chosen)
+    rec["types_check"] = "every tensor has its plain-build type except the upgraded ffn_down (Q6_K)"
     for p in (BASE, TRIAL):
         p.unlink(missing_ok=True)
     size = FINAL.stat().st_size

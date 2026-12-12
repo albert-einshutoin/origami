@@ -1,0 +1,494 @@
+{
+  "commands": [
+    {
+      "cmd": "slice (scripts/q6_run.py)",
+      "exit": 0,
+      "wall_s": 13.056055332999676
+    },
+    {
+      "cmd": "uv run --with sentencepiece==0.2.1 python .cache/llama.cpp/convert_hf_to_gguf.py .cache/q6/hf-keep075 --outtype bf16 --outfile artifacts/q6/qwen3-0.6b-keep075-bf16.gguf",
+      "exit": 0,
+      "wall_s": 10.072865708003519,
+      "stdout_tail": "",
+      "stderr_tail": "endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- endif %}\n{%- endif %}\nINFO:gguf.vocab:Setting normalizer_nfc to True\nINFO:gguf.vocab:Setting clean_spaces to False\nINFO:gguf.gguf_writer:Writing the following files:\nINFO:gguf.gguf_writer:artifacts/q6/qwen3-0.6b-keep075-bf16.gguf: n_tensors = 311, total_size = 1.5G\n\nWriting:   0%|          | 0.00/1.48G [00:00<?, ?byte/s]\nWriting:  21%|██        | 311M/1.48G [00:00<00:02, 403Mbyte/s]\nWriting:  42%|████▏     | 622M/1.48G [00:01<00:01, 443Mbyte/s]\nWriting:  45%|████▌     | 673M/1.48G [00:01<00:02, 366Mbyte/s]\nWriting:  48%|████▊     | 706M/1.48G [00:01<00:02, 312Mbyte/s]\nWriting:  50%|████▉     | 736M/1.48G [00:02<00:02, 285Mbyte/s]\nWriting:  51%|█████     | 758M/1.48G [00:02<00:02, 253Mbyte/s]\nWriting:  53%|█████▎    | 780M/1.48G [00:02<00:03, 225Mbyte/s]\nWriting:  54%|█████▍    | 800M/1.48G [00:02<00:03, 209Mbyte/s]\nWriting:  55%|█████▌    | 818M/1.48G [00:02<00:03, 195Mbyte/s]\nWriting:  56%|█████▋    | 838M/1.48G [00:02<00:03, 186Mbyte/s]\nWriting:  58%|█████▊    | 855M/1.48G [00:03<00:03, 162Mbyte/s]\nWriting:  59%|█████▉    | 874M/1.48G [00:03<00:03, 168Mbyte/s]\nWriting:  60%|██████    | 893M/1.48G [00:03<00:03, 150Mbyte/s]\nWriting:  61%|██████▏   | 912M/1.48G [00:03<00:03, 152Mbyte/s]\nWriting:  63%|██████▎   | 931M/1.48G [00:03<00:03, 155Mbyte/s]\nWriting:  64%|██████▍   | 947M/1.48G [00:03<00:03, 153Mbyte/s]\nWriting:  65%|██████▌   | 968M/1.48G [00:03<00:03, 160Mbyte/s]\nWriting:  67%|██████▋   | 987M/1.48G [00:03<00:03, 150Mbyte/s]\nWriting:  68%|██████▊   | 1.01G/1.48G [00:04<00:03, 156Mbyte/s]\nWriting:  69%|██████▉   | 1.03G/1.48G [00:04<00:02, 159Mbyte/s]\nWriting:  70%|███████   | 1.04G/1.48G [00:04<00:02, 154Mbyte/s]\nWriting:  72%|███████▏  | 1.06G/1.48G [00:04<00:02, 168Mbyte/s]\nWriting:  73%|███████▎  | 1.08G/1.48G [00:04<00:02, 162Mbyte/s]\nWriting:  74%|███████▍  | 1.10G/1.48G [00:04<00:02, 165Mbyte/s]\nWriting:  75%|███████▌  | 1.12G/1.48G [00:04<00:02, 167Mbyte/s]\nWriting:  77%|███████▋  | 1.14G/1.48G [00:04<00:02, 157Mbyte/s]\nWriting:  78%|███████▊  | 1.16G/1.48G [00:04<00:02, 162Mbyte/s]\nWriting:  79%|███████▉  | 1.18G/1.48G [00:05<00:02, 153Mbyte/s]\nWriting:  80%|████████  | 1.20G/1.48G [00:05<00:01, 153Mbyte/s]\nWriting:  82%|████████▏ | 1.21G/1.48G [00:05<00:01, 155Mbyte/s]\nWriting:  83%|████████▎ | 1.23G/1.48G [00:05<00:01, 148Mbyte/s]\nWriting:  84%|████████▍ | 1.25G/1.48G [00:05<00:01, 158Mbyte/s]\nWriting:  86%|████████▌ | 1.27G/1.48G [00:05<00:01, 143Mbyte/s]\nWriting:  87%|████████▋ | 1.29G/1.48G [00:05<00:01, 150Mbyte/s]\nWriting:  88%|████████▊ | 1.31G/1.48G [00:05<00:01, 153Mbyte/s]\nWriting:  89%|████████▉ | 1.33G/1.48G [00:06<00:01, 139Mbyte/s]\nWriting:  91%|█████████ | 1.35G/1.48G [00:06<00:00, 150Mbyte/s]\nWriting:  92%|█████████▏| 1.36G/1.48G [00:06<00:00, 140Mbyte/s]\nWriting:  93%|█████████▎| 1.38G/1.48G [00:06<00:00, 148Mbyte/s]\nWriting:  94%|█████████▍| 1.40G/1.48G [00:06<00:00, 152Mbyte/s]\nWriting:  96%|█████████▌| 1.42G/1.48G [00:06<00:00, 148Mbyte/s]\nWriting:  97%|█████████▋| 1.44G/1.48G [00:06<00:00, 164Mbyte/s]\nWriting:  98%|█████████▊| 1.46G/1.48G [00:06<00:00, 152Mbyte/s]\nWriting: 100%|█████████▉| 1.48G/1.48G [00:07<00:00, 156Mbyte/s]\nWriting: 100%|██████████| 1.48G/1.48G [00:07<00:00, 207Mbyte/s]\nINFO:hf-to-gguf:Model successfully exported to artifacts/q6/qwen3-0.6b-keep075-bf16.gguf\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-base.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.9489239170216024,
+      "stdout_tail": "\nllama_quantize: quantize time =  3762.72 ms\nllama_quantize:    total time =  3762.72 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.86 MiB ( 5.0958 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.857333042018581,
+      "stdout_tail": "\nllama_quantize: quantize time =  3792.22 ms\nllama_quantize:    total time =  3792.22 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.66 MiB ( 5.0936 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.8999465000233613,
+      "stdout_tail": "\nllama_quantize: quantize time =  3828.18 ms\nllama_quantize:    total time =  3828.18 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.86 MiB ( 5.0958 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.8335724170028698,
+      "stdout_tail": "\nllama_quantize: quantize time =  3768.91 ms\nllama_quantize:    total time =  3768.91 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.86 MiB ( 5.0958 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.8746297920006327,
+      "stdout_tail": "\nllama_quantize: quantize time =  3807.34 ms\nllama_quantize:    total time =  3807.34 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.66 MiB ( 5.0936 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.826616207981715,
+      "stdout_tail": "\nllama_quantize: quantize time =  3762.80 ms\nllama_quantize:    total time =  3762.80 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   450.86 MiB ( 5.0958 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.8632888330030255,
+      "stdout_tail": "\nllama_quantize: quantize time =  3796.52 ms\nllama_quantize:    total time =  3796.52 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   451.63 MiB ( 5.1045 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.882093624997651,
+      "stdout_tail": "\nllama_quantize: quantize time =  3806.75 ms\nllama_quantize:    total time =  3806.75 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   452.21 MiB ( 5.1111 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.855548416991951,
+      "stdout_tail": "\nllama_quantize: quantize time =  3778.56 ms\nllama_quantize:    total time =  3778.56 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   452.21 MiB ( 5.1111 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.8441504999937024,
+      "stdout_tail": "\nllama_quantize: quantize time =  3773.60 ms\nllama_quantize:    total time =  3773.60 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   452.79 MiB ( 5.1176 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.911668082990218,
+      "stdout_tail": "\nllama_quantize: quantize time =  3844.27 ms\nllama_quantize:    total time =  3844.27 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   453.56 MiB ( 5.1264 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.18\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 4.0539759999956,
+      "stdout_tail": "\nllama_quantize: quantize time =  3975.50 ms\nllama_quantize:    total time =  3975.50 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   453.56 MiB ( 5.1264 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.18\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.19\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 4.009953500004485,
+      "stdout_tail": "\nllama_quantize: quantize time =  3929.92 ms\nllama_quantize:    total time =  3929.92 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   454.34 MiB ( 5.1351 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.18\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.19\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.21\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.9037335829925723,
+      "stdout_tail": "\nllama_quantize: quantize time =  3831.04 ms\nllama_quantize:    total time =  3831.04 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   455.11 MiB ( 5.1439 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.18\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.19\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.21\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.22\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf .cache/q6/keep075-q4_k_m-trial.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 3.996792916994309,
+      "stdout_tail": "\nllama_quantize: quantize time =  3928.31 ms\nllama_quantize:    total time =  3928.31 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   455.11 MiB ( 5.1439 BPW)\n"
+    },
+    {
+      "cmd": ".cache/llama.cpp/build/bin/llama-quantize --tensor-type ^blk\\.3\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.4\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.6\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.7\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.9\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.10\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.12\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.13\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.15\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.16\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.18\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.19\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.21\\.ffn_down\\.weight$=q6_k --tensor-type ^blk\\.22\\.ffn_down\\.weight$=q6_k artifacts/q6/qwen3-0.6b-keep075-bf16.gguf artifacts/q6/qwen3-0.6b-keep075-q4_k_m-up.gguf Q4_K_M",
+      "exit": 0,
+      "wall_s": 4.106533499987563,
+      "stdout_tail": "\nllama_quantize: quantize time =  4033.19 ms\nllama_quantize:    total time =  4033.19 ms\n",
+      "stderr_tail": "MiB\n[ 284/ 311] blk.25.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 285/ 311] blk.25.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 286/ 311] blk.25.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q6_K size = 6.00 MiB -> 2.46 MiB\n[ 287/ 311] blk.25.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 288/ 311] blk.25.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 289/ 311] blk.25.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 290/ 311] blk.26.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 291/ 311] blk.26.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 292/ 311] blk.26.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 293/ 311] blk.26.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 294/ 311] blk.26.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 295/ 311] blk.26.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 296/ 311] blk.26.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 297/ 311] blk.26.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 298/ 311] blk.26.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 299/ 311] blk.26.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 300/ 311] blk.26.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 301/ 311] blk.27.attn_k.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q4_K size = 2.00 MiB -> 0.56 MiB\n[ 302/ 311] blk.27.attn_k_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 303/ 311] blk.27.attn_norm.weight              - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 304/ 311] blk.27.attn_output.weight            - [  2048,   1024,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 305/ 311] blk.27.attn_q.weight                 - [  1024,   2048,      1,      1], type =   bf16, converting to    q4_K size = 4.00 MiB -> 1.12 MiB\n[ 306/ 311] blk.27.attn_q_norm.weight            - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 307/ 311] blk.27.attn_v.weight                 - [  1024,   1024,      1,      1], type =   bf16, converting to    q6_K size = 2.00 MiB -> 0.82 MiB\n[ 308/ 311] blk.27.ffn_down.weight               - [  3072,   1024,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 309/ 311] blk.27.ffn_gate.weight               - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\n[ 310/ 311] blk.27.ffn_norm.weight               - [  1024,      1,      1,      1], type =    f32, size = 0.00 MiB\n[ 311/ 311] blk.27.ffn_up.weight                 - [  1024,   3072,      1,      1], type =   bf16, converting to    q4_K size = 6.00 MiB -> 1.69 MiB\nllama_model_quantize_impl: model size  =  1415.75 MiB (16.0014 BPW)\nllama_model_quantize_impl: quant size  =   455.11 MiB ( 5.1439 BPW)\n"
+    }
+  ],
+  "slice": {
+    "snapshot_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "gram_sha256": "69c014b79eeccfaebf91e69f366a71bcb1d4799f617f2bc7a1333d5a526d4b1d",
+    "per_layer": {
+      "12": {
+        "k": 2304,
+        "index_sha": "c6551cb714efb600"
+      },
+      "13": {
+        "k": 2304,
+        "index_sha": "1bca41a86a146020"
+      },
+      "14": {
+        "k": 2304,
+        "index_sha": "e0853b8eda8f4257"
+      },
+      "15": {
+        "k": 2304,
+        "index_sha": "ba2da9448b594878"
+      }
+    },
+    "safetensors_sha256": "17516ffd221f64670aa4a99f0f02d01bd8ada3c1b3de06062a202bd3c40a6f6f"
+  },
+  "bf16_slice": {
+    "bytes": 1490472864,
+    "sha256": "c669d42efc5abb1076124c793de71188f83b7a2552d5b15237804bd732607fd8"
+  },
+  "base": {
+    "bytes": 478708640,
+    "sha256": "ff3f57a77091ac90161131396c32a9276f2944da09451f8067b9ab5ecb8a18c2",
+    "ffn_down_types": {
+      "0": "Q6_K",
+      "1": "Q6_K",
+      "2": "Q6_K",
+      "3": "Q4_K",
+      "4": "Q4_K",
+      "5": "Q6_K",
+      "6": "Q4_K",
+      "7": "Q4_K",
+      "8": "Q6_K",
+      "9": "Q4_K",
+      "10": "Q4_K",
+      "11": "Q6_K",
+      "12": "Q4_K",
+      "13": "Q4_K",
+      "14": "Q6_K",
+      "15": "Q4_K",
+      "16": "Q4_K",
+      "17": "Q6_K",
+      "18": "Q4_K",
+      "19": "Q4_K",
+      "20": "Q6_K",
+      "21": "Q4_K",
+      "22": "Q4_K",
+      "23": "Q6_K",
+      "24": "Q6_K",
+      "25": "Q6_K",
+      "26": "Q6_K",
+      "27": "Q6_K"
+    },
+    "candidates": [
+      3,
+      4,
+      6,
+      7,
+      9,
+      10,
+      12,
+      13,
+      15,
+      16,
+      18,
+      19,
+      21,
+      22
+    ]
+  },
+  "trials": [
+    {
+      "upgraded": [
+        3
+      ],
+      "bytes": 478505888
+    },
+    {
+      "upgraded": [
+        3,
+        4
+      ],
+      "bytes": 478708640
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6
+      ],
+      "bytes": 478708640
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "bytes": 478505888
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9
+      ],
+      "bytes": 478708640
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10
+      ],
+      "bytes": 479519648
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12
+      ],
+      "bytes": 480127904
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13
+      ],
+      "bytes": 480127904
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15
+      ],
+      "bytes": 480736160
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16
+      ],
+      "bytes": 481547168
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18
+      ],
+      "bytes": 481547168
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19
+      ],
+      "bytes": 482358176
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        21
+      ],
+      "bytes": 483169184
+    },
+    {
+      "upgraded": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22
+      ],
+      "bytes": 483169184
+    }
+  ],
+  "upgraded_layers": [
+    3,
+    4,
+    6,
+    7,
+    9,
+    10,
+    12,
+    13,
+    15,
+    16,
+    18,
+    19,
+    21,
+    22
+  ],
+  "final": {
+    "path": "artifacts/q6/qwen3-0.6b-keep075-q4_k_m-up.gguf",
+    "bytes": 483169184,
+    "sha256": "8053f2d57022d1865e7ba5bdcb702880fcc82681d1afbff2e694b387e7d7f119",
+    "ffn_down_types": {
+      "0": "Q6_K",
+      "1": "Q6_K",
+      "2": "Q6_K",
+      "3": "Q6_K",
+      "4": "Q6_K",
+      "5": "Q4_K",
+      "6": "Q6_K",
+      "7": "Q6_K",
+      "8": "Q4_K",
+      "9": "Q6_K",
+      "10": "Q6_K",
+      "11": "Q6_K",
+      "12": "Q6_K",
+      "13": "Q6_K",
+      "14": "Q4_K",
+      "15": "Q6_K",
+      "16": "Q6_K",
+      "17": "Q4_K",
+      "18": "Q6_K",
+      "19": "Q6_K",
+      "20": "Q6_K",
+      "21": "Q6_K",
+      "22": "Q6_K",
+      "23": "Q4_K",
+      "24": "Q4_K",
+      "25": "Q6_K",
+      "26": "Q4_K",
+      "27": "Q4_K"
+    },
+    "ffn_shapes": {
+      "blk.12.ffn_down.weight": [
+        2304,
+        1024
+      ],
+      "blk.12.ffn_gate.weight": [
+        1024,
+        2304
+      ],
+      "blk.12.ffn_up.weight": [
+        1024,
+        2304
+      ],
+      "blk.13.ffn_down.weight": [
+        2304,
+        1024
+      ],
+      "blk.13.ffn_gate.weight": [
+        1024,
+        2304
+      ],
+      "blk.13.ffn_up.weight": [
+        1024,
+        2304
+      ],
+      "blk.14.ffn_down.weight": [
+        2304,
+        1024
+      ],
+      "blk.14.ffn_gate.weight": [
+        1024,
+        2304
+      ],
+      "blk.14.ffn_up.weight": [
+        1024,
+        2304
+      ],
+      "blk.15.ffn_down.weight": [
+        2304,
+        1024
+      ],
+      "blk.15.ffn_gate.weight": [
+        1024,
+        2304
+      ],
+      "blk.15.ffn_up.weight": [
+        1024,
+        2304
+      ]
+    }
+  },
+  "byte_rule": {
+    "min": 481798741,
+    "max": 484219840,
+    "bytes": 483169184,
+    "met": true
+  },
+  "wall_s": 94.51687841600506,
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  }
+}
