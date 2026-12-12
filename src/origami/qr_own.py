@@ -94,41 +94,82 @@ def look_code_sha256() -> str:
     return h.hexdigest()
 
 
-def check_batch_records(k: int, rows: Sequence[Mapping], model: str) -> dict[str, bool]:
+def record_pass(r: object, where: str) -> tuple[str, bool]:
+    """(id, pass) of one scored record, or JoinError: the record is an object, its id a string, its score an object
+    and score.pass a real JSON boolean (a string, number, null or missing pass is refused, never coerced)."""
+    if not isinstance(r, Mapping):
+        raise JoinError(f"{where}: a record is {type(r).__name__}, not an object")
+    rid = r.get("id")
+    if not isinstance(rid, str):
+        raise JoinError(f"{where}: a record id is {type(rid).__name__}, not a string")
+    score = r.get("score")
+    if not isinstance(score, Mapping):
+        raise JoinError(f"{where}: {rid} score is {type(score).__name__}, not an object")
+    if "pass" not in score:
+        raise JoinError(f"{where}: {rid} has no score.pass")
+    if type(score["pass"]) is not bool:
+        raise JoinError(f"{where}: {rid} score.pass is {type(score['pass']).__name__}, not a JSON boolean")
+    return rid, score["pass"]
+
+
+def check_base_records(rows: Sequence[object], where: str) -> dict[str, bool]:
+    """The original conversation records of one model (strictly typed, no duplicate id), or JoinError."""
+    out: dict[str, bool] = {}
+    for r in rows:
+        if not isinstance(r, Mapping) or not isinstance(r.get("category"), str):
+            raise JoinError(f"{where}: a record is not an object with a string category")
+        if r["category"] != EXTENDABLE:
+            continue
+        rid, ok = record_pass(r, where)
+        if rid in out:
+            raise JoinError(f"{where}: duplicate item id {rid}")
+        out[rid] = ok
+    return out
+
+
+def check_batch_records(k: int, rows: Sequence[object], model: str) -> dict[str, bool]:
     """Batch K's records for MODEL as written by scripts/qr_optionc_run.py, or JoinError.
 
-    The ids must equal BATCH_IDS[k] in order, and every record must carry the registered batch sha256 and MODEL's
-    pinned GGUF sha256.
+    Every record is strictly typed (record_pass), the ids equal BATCH_IDS[k] in order, and every record carries the
+    registered batch sha256 and MODEL's pinned GGUF sha256.
     """
     if k not in BATCH_SHA256:
         raise JoinError(f"batch {k}: not registered (only {sorted(BATCH_SHA256)})")
     if model not in MODEL_SHA256:
         raise JoinError(f"model {model!r}: not pinned for option C")
-    if [r.get("id") for r in rows] != BATCH_IDS[k]:
-        raise JoinError(f"batch {k} / {model}: record ids differ from BATCH_IDS[{k}] (registered ids, in order)")
+    where = f"batch {k} / {model}"
+    passes = [record_pass(r, where) for r in rows]
+    if [rid for rid, _ in passes] != BATCH_IDS[k]:
+        raise JoinError(f"{where}: record ids differ from BATCH_IDS[{k}] (registered ids, in order)")
     for r in rows:
         if r.get("category") != EXTENDABLE:
-            raise JoinError(f"batch {k} / {model}: {r['id']} category is {r.get('category')!r}")
+            raise JoinError(f"{where}: {r['id']} category is {r.get('category')!r}")
         if r.get("batch_sha256") != BATCH_SHA256[k]:
-            raise JoinError(f"batch {k} / {model}: {r['id']} batch_sha256 differs from BATCH_SHA256[{k}]")
+            raise JoinError(f"{where}: {r['id']} batch_sha256 differs from BATCH_SHA256[{k}]")
         if r.get("model_sha256") != MODEL_SHA256[model]:
-            raise JoinError(f"batch {k} / {model}: {r['id']} model_sha256 differs from the pinned {model} GGUF")
-    return {r["id"]: bool(r["score"]["pass"]) for r in rows}
+            raise JoinError(f"{where}: {r['id']} model_sha256 differs from the pinned {model} GGUF")
+    return dict(passes)
 
 
-def check_previous_look(k: int, prev: Mapping | None, recomputed: Mapping, code_sha: str) -> None:
-    """Stop rule in code: look K needs look K-1 written by this code, recomputable, and INCONCLUSIVE."""
-    if k == 1:
-        return
-    n_prev = BASE_N + BATCH_N * (k - 1)
-    if prev is None:
-        raise JoinError(f"look {k}: the look at n = {n_prev} does not exist (looks run in order)")
-    if prev.get("code_sha256") != code_sha:
-        raise JoinError(f"look {k}: the look at n = {n_prev} was not written by this look code")
-    if prev.get("look_n") != n_prev or prev.get("batches") != k - 1:
-        raise JoinError(f"look {k}: the look at n = {n_prev} has look_n / batches that do not match")
-    if dict(prev.get(EXTENDABLE, {})) != dict(recomputed):
-        raise JoinError(f"look {k}: the stored look at n = {n_prev} differs from its recomputation from the records")
-    if recomputed["verdict"] != "INCONCLUSIVE":
-        raise JoinError(f"look {k}: the look at n = {n_prev} is {recomputed['verdict']}, not INCONCLUSIVE; "
-                        "option C stopped there")
+def check_previous_looks(k: int, stored: Mapping[int, Mapping | None], recomputed: Mapping[int, Mapping],
+                         code_sha: str) -> None:
+    """Stop rule in code: look K needs every look 1..K-1 to recompute from the records as INCONCLUSIVE, and each of
+    those looks to exist as a file written by this code and equal to its recomputation.
+
+    The recomputed verdicts decide; the files only have to agree. A missing or forged earlier file cannot skip a stop.
+    """
+    for j in range(1, k):
+        n_j = BASE_N + BATCH_N * j
+        verdict = recomputed[j][EXTENDABLE]["verdict"]
+        if verdict != "INCONCLUSIVE":
+            raise JoinError(f"look {k}: the look at n = {n_j} recomputes from the records as {verdict}, "
+                            "not INCONCLUSIVE; option C stopped there")
+    for j in range(1, k):
+        n_j = BASE_N + BATCH_N * j
+        prev = stored.get(j)
+        if prev is None:
+            raise JoinError(f"look {k}: the look at n = {n_j} does not exist (looks run in order)")
+        if prev.get("code_sha256") != code_sha:
+            raise JoinError(f"look {k}: the look at n = {n_j} was not written by this look code")
+        if dict(prev) != dict(recomputed[j]):
+            raise JoinError(f"look {k}: the stored look at n = {n_j} differs from its recomputation from the records")

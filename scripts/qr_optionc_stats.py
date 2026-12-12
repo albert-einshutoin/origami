@@ -6,9 +6,11 @@ on BF16 and tied Q6_K by scripts/qr_optionc_run.py (``{OUT}/optionc/batch{k}/bf1
 ``.../tied-q6_k_records.jsonl``), and writes ``{OUT}/tied-q6_k/own/optionc_look{n}.json``. extraction and tool_calling
 are carried forward unchanged from the frozen ``own_stats.json``.
 
-Gates (exit non-zero and write nothing otherwise): the candidate is tied-q6_k; each batch's record ids equal
-``qr_own.BATCH_IDS[k]`` in order and carry the registered batch sha256 and the pinned GGUF sha256 of their model; for
-K >= 2 the look at K - 1 exists, was written by this code, matches its recomputation and is INCONCLUSIVE.
+Gates (exit non-zero and write nothing otherwise): the candidate is tied-q6_k; every record read is strictly typed
+(score.pass a real JSON boolean, never coerced); each batch's record ids equal ``qr_own.BATCH_IDS[k]`` in order and carry
+the registered batch sha256 and the pinned GGUF sha256 of their model; for K >= 2 every look 1..K-1 is recomputed here
+from the records and must be INCONCLUSIVE, and each of those look files must exist, be written by this code and equal
+its recomputation.
 Rules: docs/experiment-log.md "Owner decision on QR: option C" and the option C pre-registration (and its amendment).
 """
 import json, os, sys
@@ -20,11 +22,7 @@ CAT, KEY, FLOOR = "conversation", "pass", 30
 
 
 def base_recs(p):
-    rows = [r for r in map(json.loads, open(p)) if r["category"] == CAT]
-    out = {r["id"]: bool(r["score"][KEY]) for r in rows}
-    if len(out) != len(rows):
-        raise qr_own.JoinError(f"{p}: duplicate item id")
-    return out
+    return qr_own.check_base_records([json.loads(x) for x in open(p)], p)
 
 
 def batch_recs(k, model):
@@ -32,9 +30,17 @@ def batch_recs(k, model):
                                       model)
 
 
-def look(base, k):
+def look(base, frozen, k, code_sha):
+    """The look file for K exactly as written (JSON round-tripped), recomputed from the records."""
     batches = [(batch_recs(b, qr_own.REFERENCE), batch_recs(b, qr_own.CANDIDATE)) for b in range(1, k + 1)]
-    return qr_own.endpoint(*qr_own.join(base, batches), CAT, FLOOR)
+    cur = qr_own.endpoint(*qr_own.join(base, batches), CAT, FLOOR)
+    out = {"look_n": cur["n"], "batches": k, CAT: cur, "base_200": frozen[CAT],
+           **{c: frozen[c] for c in frozen if c != CAT}, "code_sha256": code_sha}
+    return json.loads(json.dumps(out))
+
+
+def look_path(own, k):
+    return f"{own}/optionc_look{qr_own.BASE_N + qr_own.BATCH_N * k}.json"
 
 
 def main():
@@ -49,17 +55,16 @@ def main():
     code_sha = qr_own.look_code_sha256()
     try:
         base = (base_recs(BASE_BF16), base_recs(f"{own}/own_records.jsonl"))
-        if k > 1:
-            prev_path = f"{own}/optionc_look{qr_own.BASE_N + qr_own.BATCH_N * (k - 1)}.json"
-            prev = json.load(open(prev_path)) if os.path.exists(prev_path) else None
-            qr_own.check_previous_look(k, prev, json.loads(json.dumps(look(base, k - 1))), code_sha)
-        cur = look(base, k)
-    except (qr_own.JoinError, FileNotFoundError, KeyError) as e:
+        frozen = json.load(open(f"{own}/own_stats.json"))
+        recomputed = {j: look(base, frozen, j, code_sha) for j in range(1, k + 1)}
+        stored = {j: json.load(open(look_path(own, j))) if os.path.exists(look_path(own, j)) else None
+                  for j in range(1, k)}
+        qr_own.check_previous_looks(k, stored, recomputed, code_sha)
+    except (qr_own.JoinError, OSError, KeyError, TypeError, ValueError) as e:
         sys.exit(f"refused, nothing written: {e}")
-    frozen = json.load(open(f"{own}/own_stats.json"))
-    out = {"look_n": cur["n"], "batches": k, CAT: cur, "base_200": frozen[CAT],
-           **{c: frozen[c] for c in frozen if c != CAT}, "code_sha256": code_sha}
-    json.dump(out, open(f"{own}/optionc_look{cur['n']}.json", "w"), indent=2)
+    out = recomputed[k]
+    with open(look_path(own, k), "w") as f:
+        json.dump(out, f, indent=2)
     print(json.dumps(out, indent=1))
 
 
