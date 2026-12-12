@@ -943,7 +943,8 @@ What this changes and what it does not:
 - **Byte rule:** met. 481,798,741 ≤ 484,182,944 ≤ 484,219,840, which is 36,896 B (0.0076 %) under E01.
 - **Load (the first scoring step):** failed. llama.cpp b13151: `check_tensor_dims: tensor 'blk.12.ffn_gate.weight' has wrong shape; expected 1024, 3072, got 1024, 2304`. The qwen3 graph creates every layer's FFN tensors with layer 0's `n_ff`. This is a registered Untested condition ("the stock converter / runtime does not load uneven FFN widths"), so the run stopped there, with no further engineering time.
 - **Not measured:** the primary NLL against E01, PPL against BF16 and the own eval. The E01 and BF16 arms were not run. No public set was scored.
-- **Time:** about 3 min 7 s of command wall time (12:13:46–12:17:55, including the discarded first build). The 4 h cap was not reached.
+- **Time:** 4 min 9 s wall clock (12:13:46–12:17:55, including the discarded first build; 3 min 7 s of it inside commands). The 4 h cap was not reached.
+- **Records:** `build.json` and `build_attempt1.json` were edited after the run only to strip the local project path from the captured converter output (no number changed). The output-only change to the runner's `timed()` that does this came with the amended a577072 and was not in the code that ran.
 - **Verdict: Untested.** No claim either way on reduction + quant against plain quant at equal bytes. The R03 equal-bytes question stays open on this runtime.
 - **Failed hypothesis (precondition):** "stock llama.cpp b13151 runs a qwen3 GGUF with uneven per-layer FFN widths" is **rejected**. Its converter and quantizer accept such a file, but its loader does not. Any further FFN-slice test on this runtime needs a loader change, which is outside Q6 and needs its own owner decision.
 
