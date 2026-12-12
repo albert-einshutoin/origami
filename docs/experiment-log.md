@@ -1324,6 +1324,58 @@ The stats CLI recomputed looks K = 1 and K = 2 from the records as INCONCLUSIVE,
 - The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look500.json`, with `code_sha256` `fce8d6cb…396548`.
 - Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
 
+**Owner decision on arm I and Q5 inputs (2026-12-12).** Owner decision, verbatim: 「おすすめで全部決める (Recommended)」. It adopts the recommended option of every open point in the arm I and Q5 input checks: A1, B1, C1, D1 (arm I) and E1, F1, G2, H1 (Q5). No threshold, margin, floor, n or queue order changes. The queue order stays arm I, then Q5.
+
+**Arm I pre-registration addendum (2026-12-12; written and committed before any build or run of arm I).** It fixes every input of the arm I line (Q4 block, "Arm I: importance-matrix Q4_K_M …") with the line or decision that fixes it. It changes no threshold.
+- **Layout (owner pick A1, tied).** T leads E01 on every measure Q2 recorded: bytes, llama-perplexity, own eval and tool calls (Q2 results). So "the better of the two layouts" is the tied layout. Base: the Q2 tied BF16 `artifacts/q2/qwen3-0.6b-tied-bf16.gguf`, 1,198,182,272 bytes, sha256 `42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962` (Q2 results, "Build").
+- **Calibration text.** The LS-1 v3 fit part `.cache/ls1/mix_v3/ls1_fit.txt`, sha256 `d1aeb392246f2d5d478f0a64a44f7570339cfd3086f99f903c9ba3091863316f`, 229,192 tokens. Fixed by the v3 correction ("They become the LS-1 text mix for arm I and Q5") and the codex PASS on b9e70cb. The fit part only: the hold-out is never seen (LS-1 recipe; owner decision "imatrix on 80 %"). The eval, eval_v2 and calibration items are excluded (LS-1 recipe filter; v3 re-scan, 0 matches).
+- **Tool (owner pick B1).** `llama-imatrix` from the same llama.cpp checkout, b13151 `f7c9e791ea1695e3c3ae5912e387d707d37284d3`. It is not built yet; it is built once with `cmake --build .cache/llama.cpp/build -j 8 --target llama-imatrix`.
+  - Before the build, the checkout HEAD must equal `f7c9e791…` and `llama-server` must hash to `21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9`.
+  - Every regular file in `build/bin` is hashed before and after. If any existing file changes, the run stops. New files are allowed. Record: `results/armI/tool.json`.
+- **imatrix settings (owner pick B1, "defaults with stated values").** `llama-imatrix -m <tied BF16> -f ls1_fit.txt -o .cache/armI/ls1_fit.imatrix.gguf -c 512 -ngl 99 -t 4`.
+  - Every chunk of the fit part: no `--chunks` is given, so the tool takes all of them (about 447 at 512).
+  - It is computed on the tied BF16, the file that is then quantized.
+  - Threads: 4, as `experiments/e01_tiers.toml` (`threads = 4`; "seed and threads as in the E01 tier config"). imatrix does no sampling, so no seed applies.
+  - Output format: the tool's default (GGUF imatrix). It is hashed before use.
+  - **Correction to the B1 text (for codex and the owner to overturn).** B1 said the output tensor is collected and called that "the tool's default". In b13151 the default is the opposite: `process_output` is false, so `output.weight` is not collected unless `--process-output` is passed. The tied file has no `output.weight` anyway, and `token_embd` is not collected under either setting. The run uses the true default, with no `--process-output`, because the owner's pick is "defaults". If codex or the owner reads B1 as requiring `--process-output`, it is added before the run.
+- **Quantize.** Stock `llama-quantize` b13151, `llama-quantize --imatrix .cache/armI/ls1_fit.imatrix.gguf <tied BF16> artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf Q4_K_M` (arm I line and Q4 addendum: the importance matrix is the only change). The file is hashed and its bytes recorded (`results/armI/quantize.json`). It is the arm's file, not an intermediate one, so it is kept until the arm's records are complete.
+- **PPL (≤ 18.62).** `llama-perplexity -m <arm I file> -f .cache/e01_wikitext2_test.txt -c 2048 --chunks 40 -ngl 99`, text sha256 `696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83` (Q4 addendum; Q2 results). The point estimate is read from "Final estimate: PPL = x +/- y" and compared as written, as in Q2.
+- **Own eval (owner pick C1, torch harness).** The 41/78 and 36/78 thresholds were set against E01's 33/78, which was measured with the torch harness, so the same harness is used. Q2 used it for T as well. Command: `python -m origami.ffn.row --stage serve --variant gguf:artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf --layers 12,13,14,15 --gram-dir artifacts/ffn/gram --ridge 0.01`, with the `experiments/ffn_sweep.toml [full.serve]` profile: MPS fp32, seed 0, all 78 items. The weights are dequantized from the GGUF.
+  - own = conversation `pass` + extraction `exact` + tool `exact`. On the committed records this rule reproduces T 36, E01 33, arm A 35 and arm B 49 (`tests/test_armi_q5.py`).
+- **Tool calls on the 24 call-expected items** (reported, deciding nothing). From the same records: `decision_ok` summed over the tool items whose expected call in `evals/eval/tool_calling.jsonl` is not null. This reproduces T 7, E01 6 and original 16. The 4 no-call items are reported beside them.
+- **Verdict** (arm I line, unchanged). **PASS:** own ≥ 41 and PPL ≤ 18.62. **FAIL:** own ≤ 36. **Otherwise INCONCLUSIVE.**
+- **Eval v2 on INCONCLUSIVE (owner pick D1, descriptive only).** Eval v2 (200 items per category) through `llama-server` b13151 with the E01 tier settings (`origami.tiers.run.own_eval`, as Q6 ran it) on the arm I file. It is reported beside the 78-item result, sets no threshold and changes no verdict.
+  - Per-item records go to `results/armI/armI_v2_own_records.jsonl` (gitignored). The server log goes to `.cache/armI/`.
+  - It runs only after an INCONCLUSIVE verdict.
+- **Code that runs** (committed unchanged with this addendum): `scripts/armI_run.py` stages `tool`, `imatrix`, `quantize`, `ppl`, `own`, `stats` and `evalv2`, one invocation per stage, one heavy job at a time. Also `src/origami/armi.py` (counts, PPL parse, verdict) and the existing `origami.ffn.row`. Each stage checks its input hashes and stops below 10 GiB free. Records go to `results/armI/`.
+- **Not run.** Nothing here is built or run before codex verifies this addendum.
+
+**Q5 pre-registration addendum (2026-12-12; written and committed before any build or run of Q5).** It fixes every input of the "Q5. LS-1" block with the line or decision that fixes it. It changes no threshold. Q5 runs after arm I, as queued.
+- **Fixed by the Q5 block.** Qwen3-0.6B at revision `c1899de289a04d12100db370d81485cdf75e47ca`, layers 12–15, activation selection, keep 0.5 (k = 1,536). The index sets are recomputed from the committed Gram `artifacts/ffn/gram` (sha256 `69c014b79eeccfaebf91e69f366a71bcb1d4799f617f2bc7a1333d5a526d4b1d`). They must equal the existing rows' digests: 12 `392e6e259a58bf3e`, 13 `015b75f83436cce2`, 14 `9fb61f1160d7000a`, 15 `240835f6c7b6f053`. A mismatch stops the run before any map is saved.
+- **Texts.** Fit: `.cache/ls1/mix_v3/ls1_fit.txt` (sha256 `d1aeb392…316f`). Hold-out: `.cache/ls1/mix_v3/ls1_holdout.txt` (sha256 `b5277576886d2f4c988b1664c28dd7c4285f69833b304f34bf2bc8b4fd9330f0`). Both are fixed by the LS-1 recipe ("Q5 arm C's LS refit uses the fit part"; the ridge choice and the error ratio use the hold-out; the refit never sees the hold-out), the v3 correction and the codex PASS.
+- **Gram on raw text (owner pick E1).**
+  - Each part's whole file is tokenized once with the pinned snapshot's HF tokenizer: `add_special_tokens=False`, no chat template, no BOS.
+  - **Tokenizer check, before any forward pass.** These ids must equal `llama-tok`'s ids on the same file, from `artifacts/e01/qwen3-0.6b-bf16.gguf` (sha256 `b3314af7…51cf6bac`) with add_special and parse_special false, the tokenizer that counted the 229,192 tokens. If they differ in either part, the run stops and reports the first differing position (`results/q5/tokcheck.json`).
+  - The ids are cut into consecutive non-overlapping windows of 2,048 tokens, the last one shorter. Each window is one forward pass of the original model.
+  - G = HᵀH, with H the input of `mlp.down_proj`, accumulated in float64 over every token once.
+  - CPU, fp32, seed 0, as `[full.calib]`. Original model in every layer (the contrast with arm D).
+- **LS map.** M = Wd G[:,S] (G[S,S] + λI)⁻¹ on the fit-part Gram, with λ relative to the mean of diag(G[S,S]) (D19, D21; `reduce.ls_map`).
+- **Ridge (owner pick F1).** Grid {1e-6, 1e-4, 1e-2, 1e-1}, the values D21 compared. One λ for all four layers, the one with the lowest mean held-out error over layers 12–15. An exact tie goes to the larger λ.
+- **Error ratio.** Relative FFN output error sqrt(Σ‖M h_S − Wd h‖² / Σ‖Wd h‖²) (`reduce.output_error`). In-sample is measured on the fit-part Gram, held-out on the hold-out Gram, both with the map fit on the fit part. Each layer's ratio at the chosen λ is compared with ≤ 1.2. The full table over the grid is recorded (`results/q5/ridge.json`).
+- **Arm C file.** The four index sets and maps are saved to `.cache/q5/armC_maps.safetensors`, gitignored and hashed. They are applied by the new variant kind `maps:<path>` in `origami.ffn.row`: gate and up are sliced to the index, and down is replaced by M.
+- **PPL(C) and own(C) (owner pick G2, harness).** The Phase 1 row harness as it is, with the `ffn_sweep.toml [full]` profiles.
+  - Score: CPU fp32, WikiText-2 test, 40 windows of 2,048, stride 2,048; PPL from `score.wikitext2.ppl`. The public subset at limit 200 is reported beside it.
+  - Serve: MPS fp32, seed 0, all 78 items, own counted as in arm I.
+- **Same-session re-score of arm A (owner pick G2, descriptive).** Arm A (`ffn:activation:none:0.5`) is re-scored for PPL and own eval in the same session. If either differs from its record (PPL 20.76196367696757, own 35), both values are reported and the difference goes to the owner. Reuse is not changed, and the verdict uses the registered 20.762 and 35.
+- **Verdict** (Q5 block, unchanged). **PASS:** PPL(C) ≤ 20.762, own(C) ≥ 45 and every layer's ratio ≤ 1.2. **FAIL:** PPL(C) > 20.97 or own(C) < 42. **Otherwise INCONCLUSIVE:** record, spend no more. The readings of each outcome are as written in the Q5 block.
+- **Arm D (owner pick H1).** Not run.
+- **Code that runs** (committed unchanged with this addendum):
+  - `scripts/q5_run.py` stages: `tokcheck`, `gram fit`, `gram holdout`, `ridge`, `serve C`, `score C`, `serve A`, `score A`, `stats`.
+  - `src/origami/ffn/rawgram.py` (windows and Gram), `src/origami/ffn/q5.py` (index, maps, ridge pick, verdict) and `src/origami/armi.py` (own count).
+  - The `maps:` variant in `src/origami/ffn/variants.py` and `src/origami/ffn/row.py`.
+  - Records go to `results/q5/`. Grams and maps go to `.cache/q5/`.
+- **Not run.** Nothing here is built or run before codex verifies this addendum.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
