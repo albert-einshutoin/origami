@@ -44,10 +44,10 @@ IMATRIX_CTX, NGL, THREADS = 512, 99, 4  # owner pick B: tool defaults with -c 51
 PPL_CTX, PPL_CHUNKS = 2048, 40
 TOOL_TARGET = "llama-imatrix"
 LLAMA_SERVER_SHA256 = "21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9"  # read 2026-12-12; checked before the build
-# Owner pick B1, output tensors: PENDING OWNER. (a) False = the b13151 default, no --process-output (output-side
-# tensors, which in the tied file means token_embd.weight, get no imatrix statistics); (b) True = --process-output.
-# None refuses to run the imatrix stage.
-PROCESS_OUTPUT: bool | None = None
+# Owner pick B1, output tensors: (a) "標準のまま", the b13151 default, no --process-output. Output-side tensors,
+# which in the tied file means token_embd.weight (the tied LM head), get no imatrix statistics.
+# None would refuse to run the imatrix stage.
+PROCESS_OUTPUT: bool | None = False
 
 
 def write(name: str, data: dict) -> None:

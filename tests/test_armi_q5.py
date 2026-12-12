@@ -239,7 +239,6 @@ def _armi_run(monkeypatch, tmp_path):
     monkeypatch.setattr(mod, "check", lambda path, sha: {"path": str(path), "bytes": mod.TIED_BF16_BYTES, "sha256": sha})
     monkeypatch.setattr(mod, "timed", lambda cmd, **kw: calls.append(cmd) or {"exit": 1, "_out": ""})
     monkeypatch.setattr(mod.subprocess, "run", lambda *a, **kw: calls.append(a) or None)
-    monkeypatch.setattr(mod, "PROCESS_OUTPUT", False, raising=False)
     return mod, calls
 
 
@@ -287,3 +286,14 @@ def test_imatrix_runs_the_command_after_a_good_guard(monkeypatch, tmp_path, proc
     with pytest.raises(SystemExit):  # the stubbed command exits 1
         mod.imatrix()
     assert len(calls) == 1 and ("--process-output" in calls[0]) == flag
+
+
+def test_b1_is_the_owner_pick_a_tool_default(monkeypatch, tmp_path):
+    # Owner pick B1 (a), "標準のまま": no --process-output, the b13151 default.
+    mod, calls = _armi_run(monkeypatch, tmp_path)
+    assert mod.PROCESS_OUTPUT is False
+    hashes = _guard_record(mod)
+    monkeypatch.setattr(mod, "bin_hashes", lambda: hashes)
+    with pytest.raises(SystemExit):  # the stubbed command exits 1
+        mod.imatrix()
+    assert len(calls) == 1 and "--process-output" not in calls[0]
