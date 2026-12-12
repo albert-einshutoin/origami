@@ -840,6 +840,38 @@ What this changes and what it does not:
 - In between: owner's call.
 - Arm I: importance-matrix Q4_K_M calibrated on the LS-1 text mix (no eval items), in the better of the two layouts. The text mix is built and hashed before whichever of Q4 / Q5 runs first, and both use the same file. **I PASS:** own eval ≥ 41/78 and llama-perplexity ≤ 18.62 (+1 %). **I FAIL:** own eval ≤ 36/78 ("calibration does not repair the behaviour loss at 4 bits"; R16 moves up). **In between:** inconclusive; re-run on eval v2. On I PASS, the calibrated file joins the frontier as the reference to beat (Fable). Report tool calls on the 24 call-expected items.
 
+**Q4 pre-registration addendum (2026-12-12; written and committed before any Q4 run; no threshold, rule or item above is changed).** Each input the run needs, with the registered line that fixes it. Where nothing fixes a point, the part that depends on it is skipped and the point goes to the owner.
+- Slope part, base file: the original stock-layout BF16 GGUF, `artifacts/e01/qwen3-0.6b-bf16.gguf` (1,509,347,264 B, sha256 `b3314af7…51cf6bac`).
+  - Source: the log uses "the BF16 GGUF" for this file (Q2: "`token_embd.weight` and `output.weight` in the BF16 GGUF are byte-identical"; JB: "the original BF16 GGUF (`artifacts/e01/qwen3-0.6b-bf16.gguf` …)").
+  - The comparison slopes are "per 1 % of the Q4_K_M file". The owner decision after Q2 keeps E01 as the size/runtime comparator: "no '% of file' number is restated; E01 stays the size/runtime comparator".
+  - The slope text names no second layout. Only arm I does ("the better of the two layouts").
+- Slope part, quantizer: stock `llama-quantize` b13151 (`f7c9e791`), no imatrix, as E01's Q4_K_M was built (`origami.ffn.llamacpp.make_ggufs`: `llama-quantize BF16 OUT Q4_K_M`). Q4_K_S and Q3_K_M are made the same way, with only the type name changed. The importance matrix belongs to arm I only.
+- Slope reference: PPL_Q4_K_M is E01's Q4_K_M (`artifacts/e01/qwen3-0.6b-q4_k_m.gguf`, 484,219,840 B, sha256 `5a66c1be…c4e3f75`), recorded at 18.4397 ± 0.30105 (`results/ffn/e01/e01.json`). Q2 used the same measurement.
+  - The file is re-scored in this run with the same command, as a check of the same runtime. If the re-score differs from 18.4397, both slopes are reported and the difference goes to the owner.
+- "The same text as E01": `llama-perplexity -m M -f TEXT -c 2048 --chunks 40 -ngl 99`.
+  - TEXT is E01's WikiText-2 test file, sha256 `696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83` (`results/ffn/e01/e01.json`, `text_sha256`; Q2: "the same 40 chunks (ctx 2048, `-ngl 99`, same text file …)").
+- slope_q, from the registered line "slope_q = ln(PPL_small / PPL_Q4_K_M) per 1 % of file bytes saved … (per 1 % of the Q4_K_M file)":
+  - slope_q = ln(PPL_small / PPL_Q4_K_M) / s, where s = 100 × (bytes_Q4_K_M − bytes_small) / bytes_Q4_K_M;
+  - one value for Q4_K_S and one for Q3_K_M.
+- The text gives one slope_q but names two small files, and does not say how to combine them. So both are reported, each with its band (≤ 0.010, ≥ 0.020, in between).
+  - If both fall in the same band, that is the band.
+  - If they fall in different bands, the band is an open owner question, not settled here.
+  - The band is reported only; nothing is started or stopped on it.
+- Arm I: **not fixed; skipped.**
+  - "the LS-1 text mix" is Q5 arm C's mix: "≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out". No registered line names:
+    - a source for "JA general";
+    - a source for "JA task-style". The 45-item `evals/calibration` set is about 9,553 tokens, short of a 25 % share of 200k, and no line names a way to extend it;
+    - the token count's tokenizer;
+    - the sampling order or seed;
+    - the unit of the 20 % hold-out;
+    - which eval sets "no eval items" covers;
+    - whether the importance matrix uses the 80 % or all of it.
+  - Q3's corpus rules (jawiki, eval-text exclusion) were registered for R01 only.
+  - "the better of the two layouts" names no measure.
+    - On Q2's measures, T (tied) leads E01 (stock) on bytes (396,704,640 vs 484,219,840), llama-perplexity (18.4295 vs 18.4397), own eval (36 vs 33/78) and tool calls on the 24 call-expected items (7 vs 6).
+    - Q2 registered no "better" rule, so the layout is not picked here.
+  - Because the mix cannot be built, the clause "built and hashed before whichever of Q4 / Q5 runs first" cannot be met in Q4. The mix stays unbuilt and unhashed until the owner fixes its sources.
+
 **Q5. LS-1** (Fable 5.1); also decides **H11′**: with ≥ 200k mixed calibration tokens, LS lowers WikiText-2 PPL against the slice (same neurons, keep 0.5, activation selection).
 - Fixed: Qwen3-0.6B, layers 12–15, activation selection, keep 0.5; index sets recomputed from the committed Gram (sha `69c014b7…`) so they equal the existing rows'; ridge chosen on the new hold-out by the D21 procedure.
 - Arms: A = slice (`activation:none:0.5`, PPL 20.762, own 35/78; reuse). B = LS on 9,553 JA tokens (`activation:ls:0.5`, PPL 21.351, own 49/78; reuse). C = same neurons, LS refit on ≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out. D (optional, descriptive): as C, Gram collected from the model already reduced below each layer.
