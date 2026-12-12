@@ -915,6 +915,12 @@ What this changes and what it does not:
 - **FAIL:** a measured requirement is missed. **Untested:** the byte match, export path or time cap prevents a valid comparison; no further engineering time.
 - A pass still needs full Gate 2 confirmation. Phase 1 stays closed. Stage B public set for that confirmation: the full task, with BF16 re-scored the same way on the same runtime (owner decision 2026-12-11, "Stage B public set").
 
+**Owner decisions after Q4 (2026-12-12; relayed by the personal assistant).** Quoted:
+1. "Q4 slope result stands as recorded (deviation noted; no re-run)"
+2. "Run Q6 (Astra test A, keep 0.75 + Q4, ≤ 4 h). Pre-register per docs/success-criteria.md, codex-verify after."
+3. The LS-1 text mix is NOT to be built; arm I and Q5 stay blocked.
+- Effect: open owner question 6 of "Q4 results" (may Q4's slope part stand without the mix?) is answered yes; the slope result and its Deviation note stand unchanged. Questions 1–5 of "Q4 results" stay open. Q4 arm I and Q5 are not run and no mix is built. Q6 needs its own pre-registration before any build or run. No threshold, queue order or other pre-registered item changes.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
