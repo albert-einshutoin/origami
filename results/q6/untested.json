@@ -1,0 +1,5 @@
+{
+  "verdict": "Untested",
+  "stage": "load",
+  "reason": "llama.cpp did not load the keep-0.75 file: llama-score exited (code None) on info"
+}

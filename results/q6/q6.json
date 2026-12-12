@@ -1,0 +1,210 @@
+{
+  "verdict": "Untested",
+  "stage": "load",
+  "reason": "stock llama.cpp b13151 does not load the uneven FFN widths (registered Untested condition); run stopped, no further engineering time",
+  "loader_error": "error loading model: check_tensor_dims: tensor 'blk.12.ffn_gate.weight' has wrong shape; expected   1024,   3072, got   1024,   2304,      1,      1",
+  "loader_cause": "src/models/qwen3.cpp creates ffn_gate/up/down for every layer with n_ff = hparams.n_ff() (layer 0, 3072); converter and llama-quantize accept the 2304-wide layers 12-15",
+  "pre_registration_commit": "acd9dde",
+  "fix_commit": "a577072",
+  "export": {
+    "converter": "exit 0",
+    "bf16_slice": {
+      "bytes": 1490472864,
+      "sha256": "c669d42efc5abb1076124c793de71188f83b7a2552d5b15237804bd732607fd8"
+    }
+  },
+  "quantize": {
+    "base_plain_keep075_q4_k_m": {
+      "bytes": 478708640,
+      "sha256": "ff3f57a77091ac90161131396c32a9276f2944da09451f8067b9ab5ecb8a18c2",
+      "candidates": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22
+      ]
+    },
+    "upgraded_ffn_down_layers": [
+      3,
+      4,
+      6,
+      7,
+      9,
+      10,
+      12
+    ],
+    "trials": [
+      {
+        "upgraded": [
+          3
+        ],
+        "bytes": 479519648
+      },
+      {
+        "upgraded": [
+          3,
+          4
+        ],
+        "bytes": 480330656
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6
+        ],
+        "bytes": 481141664
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "bytes": 481952672
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6,
+          7,
+          9
+        ],
+        "bytes": 482763680
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          10
+        ],
+        "bytes": 483574688
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          12
+        ],
+        "bytes": 484182944
+      },
+      {
+        "upgraded": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          12,
+          13
+        ],
+        "bytes": 484791200
+      }
+    ],
+    "final": {
+      "path": "artifacts/q6/qwen3-0.6b-keep075-q4_k_m-up.gguf",
+      "bytes": 484182944,
+      "sha256": "2ff1f2523f8b0b29610d5abedf8b1579586592a1b63b5fedd155a723407a4c8f",
+      "ffn_shapes": {
+        "blk.12.ffn_down.weight": [
+          2304,
+          1024
+        ],
+        "blk.12.ffn_gate.weight": [
+          1024,
+          2304
+        ],
+        "blk.12.ffn_up.weight": [
+          1024,
+          2304
+        ],
+        "blk.13.ffn_down.weight": [
+          2304,
+          1024
+        ],
+        "blk.13.ffn_gate.weight": [
+          1024,
+          2304
+        ],
+        "blk.13.ffn_up.weight": [
+          1024,
+          2304
+        ],
+        "blk.14.ffn_down.weight": [
+          2304,
+          1024
+        ],
+        "blk.14.ffn_gate.weight": [
+          1024,
+          2304
+        ],
+        "blk.14.ffn_up.weight": [
+          1024,
+          2304
+        ],
+        "blk.15.ffn_down.weight": [
+          2304,
+          1024
+        ],
+        "blk.15.ffn_gate.weight": [
+          1024,
+          2304
+        ],
+        "blk.15.ffn_up.weight": [
+          1024,
+          2304
+        ]
+      }
+    }
+  },
+  "byte_rule": {
+    "min": 481798741,
+    "max": 484219840,
+    "bytes": 484182944,
+    "met": true
+  },
+  "attempt1_build_discarded": {
+    "reason": "partial --tensor-type override shifted the Q4_K_M ffn_down mix (8 layers Q6_K->Q4_K); never scored",
+    "final": {
+      "bytes": 483169184,
+      "sha256": "8053f2d57022d1865e7ba5bdcb702880fcc82681d1afbff2e694b387e7d7f119"
+    }
+  },
+  "measures": {
+    "primary_nll_vs_e01": "not measured",
+    "ppl_vs_bf16": "not measured",
+    "own_eval": "not measured",
+    "e01_and_bf16_arms": "not run (stopped at the Q6 load check)"
+  },
+  "time_cap": {
+    "start": "2026-12-12T12:13:46+09:00",
+    "end": "2026-12-12T12:17:55+09:00",
+    "wall_s_commands": 186.96,
+    "limit_h": 4,
+    "reached": false
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  }
+}
