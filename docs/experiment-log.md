@@ -840,7 +840,7 @@ What this changes and what it does not:
 - In between: owner's call.
 - Arm I: importance-matrix Q4_K_M calibrated on the LS-1 text mix (no eval items), in the better of the two layouts. The text mix is built and hashed before whichever of Q4 / Q5 runs first, and both use the same file. **I PASS:** own eval ≥ 41/78 and llama-perplexity ≤ 18.62 (+1 %). **I FAIL:** own eval ≤ 36/78 ("calibration does not repair the behaviour loss at 4 bits"; R16 moves up). **In between:** inconclusive; re-run on eval v2. On I PASS, the calibrated file joins the frontier as the reference to beat (Fable). Report tool calls on the 24 call-expected items.
 
-**Q4 pre-registration addendum (2026-12-12; written and committed before any Q4 run; no threshold, rule or item above is changed).** Each input the run needs, with the registered line that fixes it. Where nothing fixes a point, the part that depends on it is skipped and the point goes to the owner.
+**Q4 pre-registration addendum (2026-12-12; written and committed before any Q4 run; no threshold above is changed).** It does not meet one registered rule: it let the slope part run before the LS-1 text mix existed, which the arm I line above does not allow (see "Deviation" in "Q4 results"). Each input the run needs, with the registered line that fixes it. Where nothing fixes a point, the part that depends on it is skipped and the point goes to the owner.
 - Slope part, base file: the original stock-layout BF16 GGUF, `artifacts/e01/qwen3-0.6b-bf16.gguf` (1,509,347,264 B, sha256 `b3314af7…51cf6bac`).
   - Source: the log uses "the BF16 GGUF" for this file (Q2: "`token_embd.weight` and `output.weight` in the BF16 GGUF are byte-identical"; JB: "the original BF16 GGUF (`artifacts/e01/qwen3-0.6b-bf16.gguf` …)").
   - The comparison slopes are "per 1 % of the Q4_K_M file". The owner decision after Q2 keeps E01 as the size/runtime comparator: "no '% of file' number is restated; E01 stays the size/runtime comparator".
@@ -856,23 +856,29 @@ What this changes and what it does not:
 - The text gives one slope_q but names two small files, and does not say how to combine them. So both are reported, each with its band (≤ 0.010, ≥ 0.020, in between).
   - If both fall in the same band, that is the band.
   - If they fall in different bands, the band is an open owner question, not settled here.
-  - The band is reported only; nothing is started or stopped on it.
+  - This applies to this run only. Both files fell in between, whose registered branch is "owner's call", so this run started and ended nothing. The registered branches for slope_q ≤ 0.010 and ≥ 0.020 above are unchanged.
 - Arm I: **not fixed; skipped.**
   - "the LS-1 text mix" is Q5 arm C's mix: "≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out". No registered line names:
     - a source for "JA general";
     - a source for "JA task-style". The 45-item `evals/calibration` set is about 9,553 tokens, short of a 25 % share of 200k, and no line names a way to extend it;
     - the token count's tokenizer;
-    - the sampling order or seed;
-    - the unit of the 20 % hold-out;
-    - which eval sets "no eval items" covers;
-    - whether the importance matrix uses the 80 % or all of it.
+    - the sampling order and seed;
+    - the exact split procedure. Fable's LS-1 text (arm C) fixes the unit, "20% of items held out", but not how the items are drawn;
+    - whether the importance matrix uses the 80 % or all of it;
+    - whether "no eval items" also covers eval_v2. Fable's arm C fixes "disjoint from the 78 eval items".
   - Q3's corpus rules (jawiki, eval-text exclusion) were registered for R01 only.
   - "the better of the two layouts" names no measure.
     - On Q2's measures, T (tied) leads E01 (stock) on bytes (396,704,640 vs 484,219,840), llama-perplexity (18.4295 vs 18.4397), own eval (36 vs 33/78) and tool calls on the 24 call-expected items (7 vs 6).
     - Q2 registered no "better" rule, so the layout is not picked here.
-  - Because the mix cannot be built, the clause "built and hashed before whichever of Q4 / Q5 runs first" cannot be met in Q4. The mix stays unbuilt and unhashed until the owner fixes its sources.
+  - Because the mix cannot be built, the clause "built and hashed before whichever of Q4 / Q5 runs first" cannot be met in Q4. The mix stays unbuilt and unhashed until the owner fixes its sources. The slope part ran without it; see "Deviation" in "Q4 results".
 
-**Q4 results (2026-12-12; run as registered above and in the addendum, 8f4c9f8; verdict: slope part in between on both files, arm I not run).**
+**Q4 results (2026-12-12; run per the addendum, 8f4c9f8, with one ordering deviation from the registration, recorded below; verdict: slope part in between on both files, arm I not run).**
+- **Deviation (recorded 2026-12-12, after codex verification of 64272b9).** The arm I line registers that the LS-1 text mix "is built and hashed before whichever of Q4 / Q5 runs first". The slope part ran before any mix existed.
+  - The cause was the dev bot's brief for this run, which said to skip only the part whose inputs were not fixed. No registered line and no owner decision allowed the slope part to run first.
+  - The slope inputs do not use the mix: the stock BF16 GGUF, stock `llama-quantize` without an importance matrix, and E01's text.
+  - Whether the slope result stands, or Q4 re-runs after the mix exists, is an owner decision. Open owner question: may Q4's slope part stand without the mix?
+  - The clause still binds arm I and Q5.
+  - The numbers reproduced exactly under codex verification: bytes, sha256, PPL, both slopes and the band.
 - Files and PPL (`llama-perplexity -m M -f TEXT -c 2048 --chunks 40 -ngl 99`, TEXT sha256 `696cca6b…c4dfae83`; small files from `artifacts/e01/qwen3-0.6b-bf16.gguf` with stock `llama-quantize` b13151 `f7c9e791`, no imatrix):
 
   | file | bytes | sha256 | PPL | % bytes saved vs Q4_K_M | slope_q |
@@ -885,7 +891,7 @@ What this changes and what it does not:
 - slope_q = ln(PPL_small / PPL_Q4_K_M) / % saved: Q4_K_S ln 1.036926 = 0.036260 / 2.774541; Q3_K_M ln 1.315716 = 0.274381 / 14.506072.
 - **Band: in between (0.010 < slope_q < 0.020) for both files**, so the addendum's "if both fall in the same band" applies and no combination rule is needed. Per the text, "In between: owner's call." Reported only; Q6 is neither started nor ended here.
 - Descriptive: both slopes lie below the smallest FFN slope listed for comparison (0.020, activation slice keep 0.75). The Q3_K_M slope is within 0.0011 of it.
-- **Arm I: not run.** No registered line fixes the LS-1 text mix (JA general and JA task-style sources, tokenizer, sampling, hold-out unit, eval sets excluded) or the measure for "the better of the two layouts"; see the addendum. The mix is not built or hashed. Tool calls on the 24 call-expected items: not measured, as arm I did not run.
+- **Arm I: not run.** No registered line fixes the LS-1 text mix (JA general and JA task-style sources, tokenizer, sampling order and seed, split procedure, the importance matrix's share, whether eval_v2 is excluded) or the measure for "the better of the two layouts"; see the addendum. The mix is not built or hashed. Tool calls on the 24 call-expected items: not measured, as arm I did not run.
 - Runs (`/usr/bin/time -l`), one heavy job at a time, all exit 0:
   - quantize Q4_K_S: 6.25 s, 1,198,981,120 B;
   - quantize Q3_K_M: 2.30 s, 1,205,305,344 B;
