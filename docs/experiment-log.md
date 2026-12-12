@@ -1222,6 +1222,27 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
   Otherwise another candidate is written for the same id, until one is accepted.
 - **Re-freeze.** The batches are rewritten with the accepted replacements. `BATCH_IDS` is unchanged; `BATCH_SHA256`, the manifest and all hashes are updated, and the whole new set is re-checked (A + B external and internal, leniency) before the amendment commit.
 
+**QR option C: amendment 1 applied (2026-12-12, still before any scoring).** No option C item had been scored, no model had run on any of them and no `llama-server` was started for option C, before or during this amendment. It changes two things against 5547f9a:
+- **Gates in code** (committed in 65d71e7, which also declared the rule above).
+  - `scripts/qr_optionc_stats.py` exits non-zero and writes nothing unless:
+    - the candidate is `tied-q6_k`;
+    - for every batch 1..K, the record ids equal `qr_own.BATCH_IDS[k]` in order, and every record carries `BATCH_SHA256[k]` and its model's pinned GGUF sha256 (`qr_own.MODEL_SHA256`);
+    - for K ≥ 2, the look at K − 1 exists, was written by the same look code (`code_sha256` over `qr_own.py` and the stats script), equals its recomputation from the records, and is INCONCLUSIVE.
+  - The stop rule is therefore enforced in code. `scripts/qr_optionc_run.py` checks the `llama-server` sha256 (`21666bf2…b9deb9`) before the batch, config and model, and writes the batch and model sha256 into every record.
+- **Rubric-leniency rule, applied as declared.**
+  - The original 200 control counts give a nearest-rank P95 of 14, so T = max(14, 3) = 14.
+  - 14 of the 300 frozen items had a control count above 14 and were replaced in place: convc-010, 049, 136, 140, 173, 180, 184, 216, 254, 259, 261, 263, 268, 291.
+  - 16 candidates were written for them. Two first candidates were rejected: convc-216 matched eval_v2 under both A (near) and B, and convc-254 matched convc-152 internally under A or B. Their second candidates were accepted. Every accepted replacement had a control count of 0 or 1.
+  - convc-257 (control count 14, = T) is not above the threshold and was kept, as the rule says.
+- **Re-check of the re-frozen 300.** 0 matches under A or B against eval v1, eval_v2, calibration, LS-1 v3 fit and hold-out; 0 internal pairs; 0 lenient items (largest control count 14). Ids and order are unchanged.
+- **New hashes** (they supersede the ones in the pre-registration above):
+  - batch1.jsonl `af6a8a2522d23dcc20e8ef8b2d7c11efa322a9305852ee9318f1b99fca6788d6`
+  - batch2.jsonl `8c757a85f0e80b24da1963e83a14b5b993c1bd521bfd2beadeb774c9bbad0700`
+  - batch3.jsonl `68bf7907b0c2a4f4a4e25ec9d8c6bb4d150e74ff064938532b84fca934833aed`
+  - all 300 `6b6205b78d74a61e830e8a680490648bb51990175db30e7193c46b52887b1b76`
+  - manifest.json `eefe0a0fecec77544d6a34080d0e81d7967ddc7bb946ba517723b528380f30d1`
+- Models, runtime, per-look commands and the stop rule are unchanged from the pre-registration (the look CLI's only accepted candidate is `tied-q6_k`).
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").

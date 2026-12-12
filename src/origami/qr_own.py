@@ -20,10 +20,11 @@ LOOKS = (300, 400, 500)
 EXTENDABLE = "conversation"
 OWN_MARGIN = Fraction(5, 100)  # 5 pp
 # Option C batches (private, evals/eval_v2/optionc/batch{k}.jsonl), frozen before any model ran on them.
+# Re-frozen by amendment 1 (rubric-leniency rule, 14 items replaced in place), still before any scoring.
 BATCH_SHA256 = {
-    1: "cc37f3d70d2e3e76548b904ce12c581e14c5fb6c38c7fb4b4bf1f0ef029b4cf7",
-    2: "5fb5888e7b39488ba0723374ec708ca1cd10cae5c6d361cfa0723ce3980cc699",
-    3: "49453837d43a77e2f05826d52b10eded7019f5e586a972ec738ee88c25734496",
+    1: "af6a8a2522d23dcc20e8ef8b2d7c11efa322a9305852ee9318f1b99fca6788d6",
+    2: "8c757a85f0e80b24da1963e83a14b5b993c1bd521bfd2beadeb774c9bbad0700",
+    3: "68bf7907b0c2a4f4a4e25ec9d8c6bb4d150e74ff064938532b84fca934833aed",
 }
 # Only this candidate is scored under option C; BF16 is the paired reference. GGUF sha256 as in scripts/qr_run.py.
 CANDIDATE, REFERENCE = "tied-q6_k", "bf16"
