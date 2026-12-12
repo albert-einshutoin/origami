@@ -955,7 +955,7 @@ What this changes and what it does not:
   - JA task-style 1: `llm-jp/oasst2-33k-ja`, commit `df6f564ceaa48d3435a200f9f926aa9ab71768a9`, file `oasst2-33k-ja.jsonl` (73,789,956 B, LFS sha256 `71f82d3d6bb167a03b0a09794097ba020bfcffda531a404508d26ee80a62497d`), Apache-2.0.
   - JA task-style 2: MASSIVE ja-JP train, `AmazonScience/massive`, CC BY 4.0. The repo's loader script (main `ff6bd8e4b27c3543e4f8fe2108f32bb95a6f8740`) fetches its data from an S3 bucket outside Hugging Face. So the file used is Hugging Face's own parquet conversion of that repo: branch `refs/convert/parquet`, commit `ed58ac423a2f4121720918bf5301577edce4ffd3`, file `ja-JP/train/0000.parquet` (821,838 B). Only the train split is read.
   - Every download is made once, with `curl` from the URL pinned to that revision. Each lands in an ignored cache on the project volume and is checked against the size and hash above.
-- **Tokenizer.** Qwen3-0.6B, the same as the runs: `llama-tok` from the pinned llama.cpp build on the vocabulary of the E01 BF16 GGUF (sha256 `b3314af7…c1e3f75`), with `add_special` false and `parse_special` false, as in Q6.
+- **Tokenizer.** Qwen3-0.6B, the same as the runs: `llama-tok` from the pinned llama.cpp build on the vocabulary of the E01 BF16 GGUF (sha256 `b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac`; corrected 2026-12-12, it read `b3314af7…c1e3f75` by mistake, see "LS-1 text mix recipe, corrected (v2)"), with `add_special` false and `parse_special` false, as in Q6.
 - **Unit.** A source is turned into units in its canonical order:
   - WikiText-2 train: one article. The parquet rows are joined in order, and an article runs from one level-1 heading line (` = Title = `, a single `=` on each side) up to the next.
   - Wikinews: one page in namespace 0 that is not a redirect. Its text is the stored wikitext with the markup removed by the build script's fixed rules, which are:
@@ -1074,6 +1074,34 @@ What this changes and what it does not:
   - Tied Q6_K: 64 discordant items (31 + 33) against 0. Its interval [−8.82, 6.84] pp lies outside the BF16 vs BF16 interval at both ends. Reading (a).
   - Tied Q8_0: 51 discordant items (31 + 20) against 0. Its interval [−1.52, 12.44] pp lies outside the BF16 vs BF16 interval at both ends. Reading (a).
 - **No verdict changes.** The tied Q6_K and the tied Q8_0 stay INCONCLUSIVE at stage B, and "no PASS confirmed among the searched candidates" stands. The 5 pp margin, n = 200 and the floors are unchanged. No verdict-changing rule follows from reading (a). The open questions stay with the owner, among them the item source past 200, which the own-eval procedure needs to enlarge an INCONCLUSIVE category.
+
+**Owner picks on LS-1 and R01 (2026-12-12; recorded before any rebuild).** Owner decision, verbatim: "Owner picks: 1a A, 1b A, 1c A, 2 A." The picks answer the codex verification of the LS-1 build (FAIL at f5c0b55). They mean:
+- **1a A:** keep the built filter scope. An item's own texts get containment, Jaccard and the 20-character span check; every other string gets the span check only, as registered in "LS-1 text mix recipe", "Disjointness filter". This is recorded as an **owner-approved deviation** from the proposal's scope, which applied all three checks to every text field.
+- **1b A:** hold out exactly 20 % of items per source: every 5th item in seed order (rule below).
+- **1c A:** remove identical strings before the split (rule below).
+- **2 A:** close R01 as **FAIL**. The backlog row becomes ended (FAIL; "Q3 results", 48aaf11). Nothing is re-run.
+
+These picks change no threshold, QR verdict or other queue item. The queue stays: arm I, Q5, Q8, then Q7. Arm I and Q5 are not run by the rebuild.
+
+**R01 close (owner pick 2 A).** R01's kill test (Q3) FAILed by its registered rule ("Q3 results", 48aaf11): both arms fail the ≤ 5 % prompt-token rule. R01 is now ended as FAIL. Nothing is re-run, and no rule or threshold is changed.
+
+**LS-1 text mix recipe, corrected (v2; owner picks 1a A, 1b A, 1c A).** It replaces only the steps named below of "LS-1 text mix recipe". Everything else in that block still holds: sources and pinned revisions, tokenizer, units, the disjointness filter (scope per 1a), the seed 20261212, the per-source fit quotas, whole units, the file layout, use and storage.
+- **Erratum (tokenizer hash).** The recipe's tokenizer line gives the E01 BF16 GGUF as `b3314af7…c1e3f75`. That ending belongs to the E01 Q4_K_M file. The file the build checks, and always checked, is the BF16 GGUF, sha256 `b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac`. The line is corrected in place.
+- **WikiText-2 train pin.** The builder now checks the train parquet against sha256 `e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7` and 6,357,543 B. Any other file is rejected, including the validation parquet of the same revision. A test covers this.
+- **Order per source** (the sources in the registered order):
+  1. Shuffle all unit indices in canonical order with a fresh `random.Random(20261212)`. This step is unchanged.
+  2. Walk the shuffled list and skip the units the registered eval filter dropped.
+  3. **Deduplicate (1c A).** Drop a unit whose normalized text (the registered `norm`: NFKC, casefold, strip runs of whitespace, punctuation and `_`) equals that of a unit earlier in this seed order. The first occurrence is kept. Deduplication runs over every filter-kept unit of the source, not only the drawn ones. The per-source drop counts are recorded.
+  4. **Split (1b A).** Draw the remaining units in that order and number them 1, 2, 3, …. Units at positions 5, 10, 15, … go to the hold-out; all others go to the fit part.
+  5. **Stop** the source when its fit tokens reach its registered share of 200,000. The shares are WikiText-2 50 % (100,000), Wikinews 25 % (50,000), oasst2 12.5 % (25,000) and MASSIVE 12.5 % (25,000). The fit unit that crosses the quota is kept, and nothing is drawn after it.
+  6. If a source runs out first, the build stops and the owner decides.
+- **What this replaces.** The registered hold-out token quotas (25,000 / 12,500 / 6,250 / 6,250) and the "hold-out first" walk are replaced. The hold-out's size now follows from the split: ⌊N / 5⌋ of the N units drawn from a source. That is exactly 20 % whenever N is a multiple of 5, and otherwise just under 20 %. The record states N, the counts and the share per source.
+- **Record (v2).** It is a new file, `results/ls1/ls1_mix_v2.json`. The first build's record stays as it is. It holds:
+  - fit, hold-out and manifest sha256 and tokens;
+  - units and tokens per source and part, and each source's fit and hold-out unit share;
+  - the dedup counts;
+  - a check that no exact string, raw or normalized, sits in both the fit and hold-out parts.
+- **Use.** The v2 files are written to a new ignored folder (`.cache/ls1/mix_v2/`) and become the LS-1 text mix for arm I and Q5. The first build is kept only as a record.
 
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
