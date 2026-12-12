@@ -1,10 +1,10 @@
-"""LS-1 mix: the disjointness filter, the unit makers and the hold-out-first sampler (no model, no network)."""
+"""LS-1 mix: the disjointness filter, the unit makers, dedup and the every-5th hold-out sampler (no model, no network)."""
 
 import pytest
 
 from origami import ls1
 from origami.evals import prompts
-from origami.paths import EVALS_DIR
+from origami.paths import EVALS_DIR, PROJECT_ROOT
 
 CATEGORIES = prompts.CATEGORIES
 
@@ -113,20 +113,76 @@ def test_oasst_text_joins_turns_without_roles():
     assert ls1.oasst_text(row) == "質問\n答え"
 
 
-def test_draw_fills_holdout_first_and_is_deterministic():
+def test_draw_puts_every_fifth_unit_in_holdout_and_stops_at_the_fit_quota():
     tokens = [10] * 100
     kept = [i % 7 != 0 for i in range(100)]
-    d = ls1.draw(100, kept.__getitem__, tokens.__getitem__, holdout_quota=50, fit_quota=200)
-    assert (d.holdout_tokens, d.fit_tokens) == (50, 200)
-    assert len(d.holdout) == 5 and len(d.fit) == 20
+    d = ls1.draw(100, kept.__getitem__, tokens.__getitem__, fit_quota=200)
+    order = [i for i in ls1.seed_order(100) if kept[i]]
+    drawn = order[:24]  # the 20th fit unit (200 tokens) is drawn position 24
+    assert d.fit == tuple(i for p, i in enumerate(drawn, 1) if p % 5) and len(d.fit) == 20
+    assert d.holdout == tuple(drawn[4::5]) and len(d.holdout) == 4
+    assert (d.holdout_tokens, d.fit_tokens, d.duplicates) == (40, 200, 0)
     assert not set(d.holdout) & set(d.fit) and all(kept[i] for i in d.holdout + d.fit)
-    assert d == ls1.draw(100, kept.__getitem__, tokens.__getitem__, holdout_quota=50, fit_quota=200)
-    import random
-    order = list(range(100))
-    random.Random(ls1.SEED).shuffle(order)
-    assert list(d.holdout + d.fit) == [i for i in order if kept[i]][:25]
+    assert d == ls1.draw(100, kept.__getitem__, tokens.__getitem__, fit_quota=200)
+
+
+def test_draw_stops_right_after_the_crossing_fit_unit():
+    d = ls1.draw(20, lambda i: True, lambda i: 10, fit_quota=35)  # fit positions 1-4 reach 40 tokens
+    assert len(d.fit) == 4 and len(d.holdout) == 0 and d.fit_tokens == 40
+
+
+def test_dedup_keeps_the_first_occurrence_in_seed_order_and_counts_drops():
+    texts = ["a", "A ", "b", "c", "b", "x"]
+    kept = [True, True, True, True, True, False]
+    order = ls1.seed_order(6)
+    unique, dropped = ls1.dedup(order, kept.__getitem__, lambda i: ls1.norm(texts[i]))
+    first = {}
+    for i in order:
+        if kept[i]:
+            first.setdefault(ls1.norm(texts[i]), i)
+    assert unique == tuple(i for i in order if kept[i] and first[ls1.norm(texts[i])] == i)
+    assert dropped == 2 and len(unique) == 3
+
+
+def test_draw_never_puts_one_normalized_string_in_both_parts():
+    texts = [f"t{i % 13}" for i in range(400)]
+    d = ls1.draw(400, lambda i: True, lambda i: 1, fit_quota=10, key=lambda i: ls1.norm(texts[i]))
+    assert d.duplicates == 400 - 13
+    assert not {texts[i] for i in d.fit} & {texts[i] for i in d.holdout}
 
 
 def test_draw_raises_when_a_source_runs_out():
     with pytest.raises(ls1.QuotaNotMet):
-        ls1.draw(10, lambda i: True, lambda i: 10, holdout_quota=20, fit_quota=100)
+        ls1.draw(10, lambda i: True, lambda i: 10, fit_quota=100)
+
+
+def _ls1_mix():
+    import sys
+
+    scripts = str(PROJECT_ROOT / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import ls1_mix
+
+    return ls1_mix
+
+
+def test_wikitext_train_is_pinned_and_another_file_is_rejected(tmp_path):
+    mix = _ls1_mix()
+    _, sha, size = mix.FILES["wikitext2_train"]
+    assert sha == "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7" and size == 6_357_543
+    other = tmp_path / "validation-00000-of-00001.parquet"
+    other.write_bytes(b"not the train split")
+    with pytest.raises(SystemExit, match="sha256"):
+        mix.check(other, sha, size)
+
+
+def test_real_wikitext_validation_parquet_is_rejected():
+    mix = _ls1_mix()
+    _, sha, size = mix.FILES["wikitext2_train"]
+    hub = PROJECT_ROOT / ".cache" / "hf" / "hub" / "datasets--Salesforce--wikitext" / "snapshots"
+    found = sorted(hub.glob("*/wikitext-2-raw-v1/validation-00000-of-00001.parquet"))
+    if not found:
+        pytest.skip("cached WikiText-2 validation parquet not present")
+    with pytest.raises(SystemExit):
+        mix.check(found[0], sha, size)

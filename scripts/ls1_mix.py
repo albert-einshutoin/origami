@@ -1,7 +1,9 @@
-"""Build the LS-1 text mix as registered in ``docs/experiment-log.md`` ("LS-1 text mix recipe").
+"""Build the LS-1 text mix as registered in ``docs/experiment-log.md`` ("LS-1 text mix recipe" as changed by
+"LS-1 text mix recipe, corrected (v2)").
 
 Reads the pinned, already-downloaded sources (no network), filters every unit against eval/, eval_v2/ and
-calibration/, draws the hold-out first and then the fit part (seed 20261212), and writes:
+calibration/, drops exact duplicates (normalized, first in seed order kept), then draws in seed 20261212 order:
+every 5th unit to the hold-out, the rest to fit, until fit reaches its quota. Writes:
   - OUT_DIR/ls1_fit.txt, OUT_DIR/ls1_holdout.txt, OUT_DIR/manifest.json (unit indices; local, ignored);
   - RECORD: counts and hashes only (no eval text, no per-item match), for the repo.
 Exits non-zero if a hash differs, eval_v2 is missing, or a source cannot fill its quotas.
@@ -27,7 +29,8 @@ from origami import ls1
 from origami.evals import prompts
 
 FILES = {  # name: (relative path, sha256, bytes)
-    "wikitext2_train": ("wikitext-2-raw-v1/train-00000-of-00001.parquet", None, None),
+    "wikitext2_train": ("wikitext-2-raw-v1/train-00000-of-00001.parquet",
+                        "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7", 6_357_543),
     "wikinews": ("wikinews/jawikinews-20261201-pages-articles.xml.bz2",
                  "5840b06a51fc672a70e081e9acbc3117a4c71b04d64d36307aef4eef81c05e04", 10_082_450),
     "oasst2": ("oasst2/oasst2-33k-ja.jsonl", "71f82d3d6bb167a03b0a09794097ba020bfcffda531a404508d26ee80a62497d",
@@ -45,8 +48,8 @@ REVISIONS = {
 LICENSES = {"wikitext2_train": "CC BY-SA 3.0 and GFDL (card metadata); CC BY-SA 4.0 (card text); used locally since E01",
             "wikinews": "CC BY 4.0 (site rights info)",
             "oasst2": "Apache-2.0", "massive": "CC BY 4.0"}
-QUOTAS = {"wikitext2_train": (25_000, 100_000), "wikinews": (12_500, 50_000), "oasst2": (6_250, 25_000),
-          "massive": (6_250, 25_000)}  # (hold-out, fit) tokens, in the registered source order
+FIT_QUOTAS = {"wikitext2_train": 100_000, "wikinews": 50_000, "oasst2": 25_000,
+              "massive": 25_000}  # fit tokens (50 / 25 / 12.5 / 12.5 % of 200k), in the registered source order
 GGUF_SHA256 = "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
 EVAL_SETS = ("eval", "eval_v2", "calibration")
 EVAL_SIZES = {"eval": 78, "eval_v2": 600, "calibration": 45}
@@ -64,13 +67,23 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def check(path: Path, want_sha: str | None, want_size: int | None) -> str:
+def check(path: Path, want_sha: str, want_size: int) -> str:
     got = sha256(path)
-    if want_sha and got != want_sha:
+    if got != want_sha:
         raise SystemExit(f"{path.name}: sha256 {got} differs from the pinned {want_sha}")
-    if want_size and path.stat().st_size != want_size:
+    if path.stat().st_size != want_size:
         raise SystemExit(f"{path.name}: {path.stat().st_size} B differs from the pinned {want_size} B")
     return got
+
+
+def cross_part_texts(fit: list[str], holdout: list[str]) -> dict[str, int]:
+    """Distinct strings found in both parts: raw, and after the registered ``norm``."""
+    return {"raw": len(set(fit) & set(holdout)),
+            "normalized": len({ls1.norm(t) for t in fit} & {ls1.norm(t) for t in holdout})}
+
+
+def cross_part(texts: list[str], d: ls1.Draw) -> dict[str, int]:
+    return cross_part_texts([texts[i] for i in d.fit], [texts[i] for i in d.holdout])
 
 
 def wikinews_units(path: Path) -> list[str]:
@@ -146,18 +159,22 @@ def main() -> None:
                     cache[i] = len(tok.tokenize(texts[i], parse_special=False))
                 return cache[i]
 
-            hq, fq = QUOTAS[name]
             try:
-                d = ls1.draw(len(texts), kept_by_source[name].__getitem__, n_tokens, hq, fq)
+                d = ls1.draw(len(texts), kept_by_source[name].__getitem__, n_tokens, FIT_QUOTAS[name],
+                             key=lambda i, texts=texts: ls1.norm(texts[i]))
             except ls1.QuotaNotMet as exc:
                 raise SystemExit(f"{name}: {exc}; stop and ask the owner (no substitute source)") from exc
             parts["holdout"] += [texts[i] for i in d.holdout]
             parts["fit"] += [texts[i] for i in d.fit]
             manifest[name] = {"holdout": list(d.holdout), "fit": list(d.fit)}
-            sources[name].update({"holdout_units": len(d.holdout), "fit_units": len(d.fit),
-                                  "holdout_tokens": d.holdout_tokens, "fit_tokens": d.fit_tokens})
-            log(f"{name}: hold-out {len(d.holdout)} units {d.holdout_tokens} tok, fit {len(d.fit)} units "
-                f"{d.fit_tokens} tok")
+            drawn = len(d.holdout) + len(d.fit)
+            sources[name].update({"exact_duplicates_dropped": d.duplicates, "drawn_units": drawn,
+                                  "holdout_units": len(d.holdout), "fit_units": len(d.fit),
+                                  "holdout_unit_share": len(d.holdout) / drawn, "fit_unit_share": len(d.fit) / drawn,
+                                  "holdout_tokens": d.holdout_tokens, "fit_tokens": d.fit_tokens,
+                                  "cross_part_exact": cross_part(texts, d)})
+            log(f"{name}: {d.duplicates} duplicates dropped; hold-out {len(d.holdout)} units {d.holdout_tokens} tok, "
+                f"fit {len(d.fit)} units {d.fit_tokens} tok")
         out_dir.mkdir(parents=True, exist_ok=True)
         files = {}
         for part, texts in parts.items():
@@ -171,17 +188,23 @@ def main() -> None:
         tok.close()
     (out_dir / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
     total = files["fit"]["tokens_whole_file"] + files["holdout"]["tokens_whole_file"]
+    both = cross_part_texts(parts["fit"], parts["holdout"])
+    if both["raw"] or both["normalized"]:
+        raise SystemExit(f"exact strings in both fit and hold-out: {both}")
     if files["fit"]["tokens_whole_file"] < 200_000:
         raise SystemExit(f"fit part has {files['fit']['tokens_whole_file']} tokens, fewer than 200,000")
     record = {
-        "recipe": "docs/experiment-log.md, LS-1 text mix recipe", "seed": ls1.SEED, "started": started,
+        "recipe": "docs/experiment-log.md, LS-1 text mix recipe; LS-1 text mix recipe, corrected (v2)",
+        "owner_picks": "1a A, 1b A, 1c A", "seed": ls1.SEED,
+        "split": {"holdout_every": ls1.HOLDOUT_EVERY, "dedup": "norm(unit) exact, first in seed order kept",
+                  "stop": "fit tokens reach the source's fit quota"}, "started": started,
         "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "tokenizer": {"gguf_sha256": GGUF_SHA256, "add_special": False, "parse_special": False, "info": tokenizer},
         "filter": {"normalize": "NFKC, casefold, strip [\\s\\W_]+", "near_dup_jaccard": ls1.NEAR_DUP_JACCARD,
                    "span": ls1.SPAN, "eval_sets": EVAL_SIZES},
         "inputs": {n: {"revision": REVISIONS[n], "license": LICENSES[n], "sha256": hashes[n]} for n in FILES},
-        "quotas_tokens": {n: {"holdout": h, "fit": f} for n, (h, f) in QUOTAS.items()},
-        "sources": sources, "parts": files, "total_tokens": total,
+        "fit_quotas_tokens": FIT_QUOTAS,
+        "sources": sources, "parts": files, "total_tokens": total, "cross_part_exact_all_sources": both,
         "manifest_sha256": sha256(out_dir / "manifest.json"),
     }
     record_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-"""LS-1 text mix: units, the disjointness filter and the hold-out-first sampler (no model, no network).
+"""LS-1 text mix: units, the disjointness filter, dedup and the every-5th hold-out sampler (no model, no network).
 
 The recipe is registered in ``docs/experiment-log.md`` ("LS-1 text mix recipe"). This module holds the pure parts so
 that ``tests/test_ls1_filter.py`` can check them; ``scripts/ls1_mix.py`` reads the sources, tokenizes and writes.
@@ -192,7 +192,10 @@ def oasst_text(row: dict) -> str:
     return "\n".join(turn["content"] for turn in row["conversations"])
 
 
-# ---- sampling ----
+# ---- sampling (v2: owner picks 1b A and 1c A; "LS-1 text mix recipe, corrected (v2)") ----
+
+HOLDOUT_EVERY = 5  # drawn positions 5, 10, 15, ... (1-indexed) go to the hold-out
+
 
 @dataclass(frozen=True)
 class Draw:
@@ -200,31 +203,44 @@ class Draw:
     fit: tuple[int, ...]
     holdout_tokens: int
     fit_tokens: int
+    duplicates: int  # filter-kept units dropped as exact duplicates of an earlier unit in seed order
 
 
 class QuotaNotMet(RuntimeError):
     pass
 
 
-def draw(n_units: int, kept: Callable[[int], bool], tokens: Callable[[int], int], holdout_quota: int,
-         fit_quota: int, seed: int = SEED) -> Draw:
-    """Shuffle all unit indices with a fresh ``random.Random(seed)``, skip dropped units, fill the hold-out first,
-    then the fit part; whole units only (the unit that crosses a quota is kept)."""
+def seed_order(n_units: int, seed: int = SEED) -> list[int]:
     order = list(range(n_units))
     random.Random(seed).shuffle(order)
-    parts: tuple[list[int], list[int]] = ([], [])
-    counts = [0, 0]
-    quotas = (holdout_quota, fit_quota)
-    part = 0
+    return order
+
+
+def dedup(order: Sequence[int], kept: Callable[[int], bool], key: Callable[[int], str]) -> tuple[tuple[int, ...], int]:
+    """Filter-kept units of ``order`` whose ``key`` was not seen earlier in ``order``; and the count dropped."""
+    seen: set[str] = set()
+    unique: list[int] = []
     for idx in order:
-        if part == 2:
-            break
         if not kept(idx):
             continue
+        k = key(idx)
+        if k not in seen:
+            seen.add(k)
+            unique.append(idx)
+    return tuple(unique), sum(1 for i in order if kept(i)) - len(unique)
+
+
+def draw(n_units: int, kept: Callable[[int], bool], tokens: Callable[[int], int], fit_quota: int,
+         key: Callable[[int], str] = lambda i: str(i), seed: int = SEED) -> Draw:
+    """Seed order, skip filter-dropped units, drop exact duplicates (first kept), then draw: every 5th drawn unit
+    goes to the hold-out, the rest to fit; stop once fit tokens reach ``fit_quota`` (the crossing unit is kept)."""
+    unique, duplicates = dedup(seed_order(n_units, seed), kept, key)
+    parts: tuple[list[int], list[int]] = ([], [])
+    counts = [0, 0]
+    for position, idx in enumerate(unique, start=1):
+        part = 0 if position % HOLDOUT_EVERY == 0 else 1
         parts[part].append(idx)
         counts[part] += tokens(idx)
-        if counts[part] >= quotas[part]:
-            part += 1
-    if part < 2:
-        raise QuotaNotMet(f"ran out of units: hold-out {counts[0]}/{holdout_quota}, fit {counts[1]}/{fit_quota}")
-    return Draw(tuple(parts[0]), tuple(parts[1]), counts[0], counts[1])
+        if counts[1] >= fit_quota:
+            return Draw(tuple(parts[0]), tuple(parts[1]), counts[0], counts[1], duplicates)
+    raise QuotaNotMet(f"ran out of units: fit {counts[1]}/{fit_quota} after {len(unique)} unique units")

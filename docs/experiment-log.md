@@ -1103,6 +1103,24 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
   - a check that no exact string, raw or normalized, sits in both the fit and hold-out parts.
 - **Use.** The v2 files are written to a new ignored folder (`.cache/ls1/mix_v2/`) and become the LS-1 text mix for arm I and Q5. The first build is kept only as a record.
 
+**LS-1 v2 build results (2026-12-12).** The mix was rebuilt by the corrected recipe after it was committed (2687566). Record: `results/ls1/ls1_mix_v2.json`.
+- Filter drops are unchanged from the first build: WikiText-2 0 of 629, Wikinews 0 of 4,107, oasst2 388 of 32,702 and MASSIVE 188 of 11,514.
+
+| source | exact duplicates dropped | drawn | fit units / tokens | hold-out units / tokens | hold-out share |
+|---|---|---|---|---|---|
+| WikiText-2 | 5 | 31 | 25 / 104,713 | 6 / 29,340 | 19.35 % |
+| Wikinews | 8 | 151 | 121 / 50,345 | 30 / 13,129 | 19.87 % |
+| oasst2 | 1,193 | 68 | 55 / 26,566 | 13 / 6,816 | 19.12 % |
+| MASSIVE | 460 | 3,123 | 2,499 / 25,003 | 624 / 6,217 | 19.98 % |
+
+- Hold-out = ⌊drawn / 5⌋ in every source. The drawn count is not a multiple of 5 in any source, so each share is just under 20 %, as the corrected recipe states.
+- No exact string sits in both the fit and hold-out parts, raw or normalized (0 and 0, per source and over the whole mix).
+- Whole files:
+  - fit: 2,700 units, 209,146 tokens, sha256 `925204fa5d1a2e4652cf0b66b494874ecd8dbc50ac036255d087db761cdfead2`;
+  - hold-out: 673 units, 56,129 tokens, sha256 `dbcdd8be0df28a21a834b39cfa1a308b37e21f5689920676992fe1a8c04d240e`;
+  - manifest sha256 `3ae69879084d825f6d27a9df3fa153f93288c94941e75b49972caa4fe292496e`.
+- Nothing else was run: arm I and Q5 are not run, and no threshold, verdict or queue item changed.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
