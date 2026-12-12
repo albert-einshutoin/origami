@@ -75,8 +75,7 @@ make test                  # unit tests (scoring, H2 rule, FFN reduction, Gate 2
 ```
 
 `results/baseline.md` links the latest `make h2` result; run `make h2` first (or `make results`)
-so the report includes it. The project lives at `/Volumes/Satechi/Developer/origami`; all paths
-in code and results are project-relative.
+so the report includes it. All paths in code and results are relative to the repository root.
 
 The Hugging Face cache lives in `.cache/hf/` and activations in `artifacts/`
 (both gitignored; `make clean-cache clean-artifacts` removes them).
