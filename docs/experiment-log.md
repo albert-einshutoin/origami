@@ -1004,6 +1004,44 @@ What this changes and what it does not:
   - drop counts;
   - the fit and hold-out sha256s and total tokens.
 
+**LS-1 text mix results (2026-12-12; built as registered in "LS-1 text mix recipe", 9cadb07, committed 12:26:45, before the first download at 12:26:53; no deviation).** The record is `results/ls1/ls1_mix.json`. The mix itself, the downloads and the manifest stay in `.cache/ls1/`, which is ignored.
+- **Inputs.** Each pinned hash and size matched:
+  - Wikinews dump md5 and sha1 matched the dump status. Its sha256 is `5840b06a…5e04`.
+  - oasst2's sha256 equals its LFS hash.
+  - MASSIVE parquet sha256 `90fb4b86…1c6e`.
+  - WikiText-2 train parquet (already cached) sha256 `e83889ba…c9f7`.
+- **Licenses at the pinned revisions** match the proposal:
+  - oasst2-33k-ja: Apache-2.0 (card).
+  - MASSIVE: CC BY 4.0 (the repo's LICENSE and its tag).
+  - Japanese Wikinews: CC BY 4.0 (site rights info).
+  - WikiText-2 was not in the proposal. It has been in use since E01; its card says CC BY-SA.
+
+  The mix is local only.
+- **Downloads.** Each made once, with exit 0, 84.7 MB in all:
+  - oasst2 jsonl 73,789,956 B (plus the 782 B card);
+  - MASSIVE parquet 821,838 B (plus the 18,704 B LICENSE);
+  - Wikinews dump 10,082,450 B.
+- **Counts** (tokens: Qwen3-0.6B, `llama-tok` on the E01 BF16 vocabulary, counted per unit):
+
+  | source | units | dropped | eval | eval_v2 | calibration | hold-out units / tokens | fit units / tokens |
+  |---|---|---|---|---|---|---|---|
+  | WikiText-2 train | 629 | 0 | 0 | 0 | 0 | 9 / 25,318 | 21 / 101,183 |
+  | Japanese Wikinews | 4,107 | 0 | 0 | 0 | 0 | 33 / 12,982 | 118 / 50,492 |
+  | oasst2-33k-ja | 32,702 | 388 | 369 | 8 | 12 | 14 / 6,335 | 52 / 25,353 |
+  | MASSIVE ja-JP train | 11,514 | 188 | 75 | 140 | 35 | 620 / 6,251 | 2,529 / 25,002 |
+
+  - A dropped unit is counted under every eval set it matched.
+  - Most of oasst2's `eval` drops are conversations with a line that is only a greeting. That line is a near duplicate (line-level Jaccard ≥ 0.5) of a greeting item in `eval/`, so the rule as registered drops them.
+  - Every quota was met.
+- **Parts.** Tokens are counted again on each whole file:
+  - Fit: 2,720 units, 204,576 tokens (≥ 200,000), 856,813 B, sha256 `d32f25d5a3378f11471278db5c194c673142de73e5979b1844632d705f47fd94`.
+  - Hold-out: 676 units, 51,512 tokens, 214,317 B, sha256 `f67160d24f0ad21eaf56d48e48a3a59762723d893d4cd2bba88031d21bf0aed3`.
+  - Total: 256,088 tokens.
+  - The hold-out is 20.1 % of the total tokens.
+  - Manifest sha256 `5183bb81…ea92`.
+  - A second build from the same inputs gave byte-identical fit, hold-out and manifest files.
+- **Not run.** Q4 arm I and Q5 are not run. Each uses the fit part above, and Q5 also uses the hold-out, as registered.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
