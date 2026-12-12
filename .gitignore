@@ -21,3 +21,8 @@ results/**/e19_*_records.jsonl
 # QR option C batch records (contain generated text for private items)
 results/qr/**/optionc/**/*_records.jsonl
 results/qr/**/optionc/**/*.log
+# Per-item benchmark samples (with targets) and per-window PPL records stay local, never committed
+results/qr/**/samples/*.jsonl
+results/qr/**/stageA/jmmlu_screen_records.jsonl
+results/qr/**/stageB/ppl.json
+results/q3/ppl_bytes_*.json
