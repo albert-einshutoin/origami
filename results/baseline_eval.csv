@@ -1,0 +1,4 @@
+device,dtype,conversation_pass_rate,conversation_rubric_mean,extraction_exact_rate,extraction_field_accuracy,tool_exact_rate,tool_name_accuracy,tool_decision_accuracy
+cpu,fp32,0.44,0.7933,0.76,0.8816,0.6071,0.7143,0.7143
+cpu,bf16,0.4,0.7933,0.76,0.8816,0.6071,0.7143,0.7143
+mps,bf16,0.52,0.8267,0.76,0.8816,0.6071,0.7143,0.7143

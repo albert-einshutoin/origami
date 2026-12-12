@@ -1,0 +1,66 @@
+{
+  "source": {
+    "file": "server_e19_q4_repeat.log",
+    "sha256": "bf4f75c11bb83c3255841cea9201904a56183794f8a06d526de7f41180452c85"
+  },
+  "note": "Aggregate-only summary of a llama-server log; the per-request lines are kept private.",
+  "requests": 200,
+  "truncated_requests": 0,
+  "server": {
+    "model_file": "artifacts/e01_tiers/lfm3-1.7b/lfm3-1.7b-q4_k_m.gguf",
+    "n_threads": 4,
+    "n_slots": 1,
+    "n_ctx_slot": 4096
+  },
+  "wall_time_s": 951.305,
+  "timings": {
+    "prompt_processing": {
+      "ms": {
+        "mean": 66.395,
+        "median": 68.54,
+        "p95": 71.056,
+        "min": 50.46,
+        "max": 85.86
+      },
+      "tokens": {
+        "mean": 24.11,
+        "median": 24.0,
+        "p95": 29.0,
+        "min": 18,
+        "max": 35
+      }
+    },
+    "generation": {
+      "ms": {
+        "mean": 4678.221,
+        "median": 4861.22,
+        "p95": 6688.288,
+        "min": 661.11,
+        "max": 7025.89
+      },
+      "tokens": {
+        "mean": 362.035,
+        "median": 378.0,
+        "p95": 512.0,
+        "min": 53,
+        "max": 512
+      }
+    },
+    "total": {
+      "ms": {
+        "mean": 4744.616,
+        "median": 4922.085,
+        "p95": 6756.616,
+        "min": 713.1,
+        "max": 7096.61
+      },
+      "tokens": {
+        "mean": 386.145,
+        "median": 404.5,
+        "p95": 537.0,
+        "min": 74,
+        "max": 546
+      }
+    }
+  }
+}

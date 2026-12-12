@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.615,
+      "rubric_mean": 0.925,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.995,
+        "finished": 0.805,
+        "no_loop": 0.96,
+        "no_think_tag": 1.0,
+        "on_topic": 0.79
+      },
+      "seconds": 930.3266224160034,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/qwen3-0.6b/e19_bf16_dry_records.jsonl",
+  "arm": {
+    "samplers": [
+      "dry",
+      "top_k"
+    ],
+    "dry_multiplier": 0.8,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 4096
+  },
+  "wall_s": 931.6618789159984
+}

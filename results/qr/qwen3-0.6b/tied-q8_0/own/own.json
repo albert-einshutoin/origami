@@ -1,0 +1,90 @@
+{
+  "job": "own",
+  "model": {
+    "key": "tied-q8_0",
+    "path": "artifacts/q2/qwen3-0.6b-tied-q8_0.gguf",
+    "bytes": 639446912,
+    "sha256": "95954f6b8ec11e5ffa62fb6e50644c68c58af9262d29ea875cc1683d1072792d"
+  },
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.335,
+      "rubric_mean": 0.8266666666666667,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.98,
+        "finished": 0.75,
+        "no_loop": 0.5,
+        "no_think_tag": 1.0,
+        "on_topic": 0.73
+      },
+      "seconds": 562.2693851660006,
+      "errors": 0
+    },
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.665,
+      "field_accuracy": 0.8647342995169082,
+      "json_rate": 1.0,
+      "seconds": 71.31727212501573,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.46,
+      "name_accuracy": 0.55,
+      "decision_accuracy": 0.55,
+      "parse_rate": 1.0,
+      "seconds": 87.36763258298743,
+      "errors": 0
+    }
+  },
+  "records_file": "results/qr/qwen3-0.6b/tied-q8_0/own/own_records.jsonl",
+  "arm": {},
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 722.2384562500229,
+  "peak_rss_bytes": {
+    "children": 8542371840,
+    "driver": 367542272
+  },
+  "git": {
+    "commit": "195c33c3b26013a980debee0bc6f684f27c904ec",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}

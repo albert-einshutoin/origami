@@ -1,0 +1,24 @@
+{
+  "n_tensors": 311,
+  "token_embd.weight": {
+    "type": "BF16",
+    "shape": [
+      1024,
+      151936
+    ],
+    "n_bytes": 311164928,
+    "data_offset": 317116352,
+    "sha256": "8f29acf519434862d95613b2b4f6b9d14933a5e4d16baebf8ac0b33b410acfb6"
+  },
+  "output.weight": {
+    "type": "BF16",
+    "shape": [
+      1024,
+      151936
+    ],
+    "n_bytes": 311164928,
+    "data_offset": 5951424,
+    "sha256": "8f29acf519434862d95613b2b4f6b9d14933a5e4d16baebf8ac0b33b410acfb6"
+  },
+  "byte_identical": true
+}

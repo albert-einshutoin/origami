@@ -1,0 +1,138 @@
+{
+  "job": "Q2: E01-R step 0 + arm T (docs/experiment-log.md, Q2)",
+  "step0": {
+    "byte_identical": true,
+    "sha256": "8f29acf519434862d95613b2b4f6b9d14933a5e4d16baebf8ac0b33b410acfb6",
+    "n_bytes": 311164928,
+    "type": "BF16",
+    "verdict": "PASS",
+    "file": "step0.json"
+  },
+  "arm_T": {
+    "checks": {
+      "loads_and_generates": {
+        "value": "llama-perplexity (40 chunks) and llama-server (32-token greedy completion) load and run the file, exit 0",
+        "rule": "loads and generates",
+        "verdict": "PASS"
+      },
+      "file_bytes": {
+        "value": 396704640,
+        "e01_bytes": 484219840,
+        "reduction_pct": 18.07344366558793,
+        "rule": "<= 412 MB (>= 15 % below 484.2 MB)",
+        "verdict": "PASS"
+      },
+      "llama_perplexity": {
+        "value": 18.4295,
+        "plus_minus": 0.30086,
+        "e01": 18.4397,
+        "e01_plus_minus": 0.30105,
+        "rule": "<= 18.53",
+        "verdict": "PASS"
+      },
+      "own_eval": {
+        "value": 36,
+        "n": 78,
+        "parts": {
+          "conversation_pass": 9,
+          "extraction_exact": 16,
+          "tool_exact": 11
+        },
+        "wilson95_descriptive": [
+          0.35532396322799065,
+          0.5713635605960243
+        ],
+        "e01": 33,
+        "rule": ">= 30/78",
+        "verdict": "PASS"
+      }
+    },
+    "verdict": "PASS"
+  },
+  "reported_not_deciding": {
+    "tool_calls_on_24_call_expected": {
+      "T": 7,
+      "E01": 6,
+      "original": 16,
+      "no_call_items_with_a_call_T": 0
+    },
+    "public_subset_torch_first200": {
+      "arc_easy": {
+        "T_acc": 0.5,
+        "E01_acc": 0.5,
+        "n": 200
+      },
+      "arc_challenge": {
+        "T_acc": 0.255,
+        "E01_acc": 0.245,
+        "n": 200
+      },
+      "hellaswag": {
+        "T_acc": 0.415,
+        "E01_acc": 0.415,
+        "n": 200
+      },
+      "piqa": {
+        "T_acc": 0.675,
+        "E01_acc": 0.67,
+        "n": 200
+      },
+      "winogrande": {
+        "T_acc": 0.58,
+        "E01_acc": 0.59,
+        "n": 200
+      },
+      "jmmlu": {
+        "T_acc": 0.21,
+        "E01_acc": 0.205,
+        "n": 200
+      }
+    },
+    "torch_wikitext2_ppl_40_windows": {
+      "T": 21.1295370846918,
+      "E01": 21.16472255123616
+    },
+    "jmmlu_stratified_llama_score": {
+      "T": 63,
+      "n": 200,
+      "T_wilson95": [
+        0.2546232099022851,
+        0.3823495608573036
+      ],
+      "JB_bf16": 71,
+      "JB_wilson95": [
+        0.2919862754043116,
+        0.42347886924509565
+      ],
+      "paired": {
+        "jb_k": 71,
+        "both_correct": 53,
+        "t_only": 10,
+        "jb_only": 18,
+        "neither": 119,
+        "jb_records_sha256": "4f70fcdab33525a391257dc4c345431f84807013538713483634ddf4a83d8acf"
+      }
+    }
+  },
+  "files": {
+    "tied_bf16": {
+      "path": "artifacts/q2/qwen3-0.6b-tied-bf16.gguf",
+      "bytes": 1198182272,
+      "sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962"
+    },
+    "tied_q4_k_m": {
+      "path": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+      "bytes": 396704640,
+      "sha256": "d3cc1186378e47edc7f3667a7c49ccb12a5b0ec444bdb62fca07a23b62f75f41"
+    },
+    "source_bf16": {
+      "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+      "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+    }
+  },
+  "ppl_text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  }
+}

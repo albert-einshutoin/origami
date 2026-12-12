@@ -1,0 +1,80 @@
+{
+  "eval_set": "eval_v2",
+  "n_prompts": 600,
+  "rule": "100 * reduced <= 105 * original (total over all 600 eval v2 prompts)",
+  "parse_special": true,
+  "render": "apply_chat_template(tools, add_generation_prompt=True, enable_thinking=False, tokenize=False)",
+  "counts": {
+    "original": {
+      "file": {
+        "name": "qwen3-0.6b-tied-bf16.gguf",
+        "bytes": 1198182272,
+        "sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962"
+      },
+      "add_bos": false,
+      "total": 122142,
+      "per_category": {
+        "conversation": 5244,
+        "extraction": 28925,
+        "tool_calling": 87973
+      },
+      "raw_user_text": 11479
+    },
+    "32000": {
+      "file": {
+        "name": "r01-32000-bf16.gguf",
+        "bytes": 947778720,
+        "sha256": "12b9ab9c012216bfe6c8755bef96b1232d7913e9af23d6591571d33458832019"
+      },
+      "add_bos": false,
+      "total": 146522,
+      "per_category": {
+        "conversation": 5492,
+        "extraction": 30554,
+        "tool_calling": 110476
+      },
+      "raw_user_text": 11623
+    },
+    "47161": {
+      "file": {
+        "name": "r01-47161-bf16.gguf",
+        "bytes": 979369568,
+        "sha256": "06a807abd09997176714d62de5a471595027c48272b9aa4148ef421b56772b96"
+      },
+      "add_bos": false,
+      "total": 137650,
+      "per_category": {
+        "conversation": 5476,
+        "extraction": 29752,
+        "tool_calling": 102422
+      },
+      "raw_user_text": 11543
+    }
+  },
+  "arms": {
+    "32000": {
+      "reduced": 146522,
+      "original": 122142,
+      "ratio": 1.1996037399092858,
+      "per_category_ratio": {
+        "conversation": 1.0472921434019833,
+        "extraction": 1.0563180639585135,
+        "tool_calling": 1.2557943914610163
+      },
+      "raw_user_text_ratio": 1.0125446467462322,
+      "verdict": "FAIL"
+    },
+    "47161": {
+      "reduced": 137650,
+      "original": 122142,
+      "ratio": 1.126966972867646,
+      "per_category_ratio": {
+        "conversation": 1.044241037376049,
+        "extraction": 1.028591184096802,
+        "tool_calling": 1.1642435747331568
+      },
+      "raw_user_text_ratio": 1.005575398553881,
+      "verdict": "FAIL"
+    }
+  }
+}

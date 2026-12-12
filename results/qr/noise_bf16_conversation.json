@@ -1,0 +1,49 @@
+{
+  "registered": "docs/experiment-log.md, QR noise check pre-registration",
+  "orientation": "drop = rate(reference) - rate(re-run); orig = reference, cand = re-run",
+  "noise_bf16_vs_bf16": {
+    "orig_k": 78,
+    "rerun_k": 78,
+    "n": 200,
+    "both": 78,
+    "orig_only": 0,
+    "cand_only": 0,
+    "neither": 122,
+    "discordant": 0,
+    "drop": "0",
+    "drop_pp": 0.0,
+    "newcombe95_pp": [
+      -1.0555364232350923,
+      1.0555364232350923
+    ],
+    "newcombe95_width_pp": 2.1110728464701847,
+    "mcnemar_p": 1.0,
+    "output_identical": 200,
+    "rerun_errors": 0
+  },
+  "candidates": {
+    "tied-q6_k": {
+      "newcombe95_pp": [
+        -8.824857900848421,
+        6.844885615926599
+      ],
+      "discordant": 64,
+      "verdict_as_recorded": "INCONCLUSIVE",
+      "lower_outside_noise": true,
+      "upper_outside_noise": true,
+      "reading": "a"
+    },
+    "tied-q8_0": {
+      "newcombe95_pp": [
+        -1.5217551994983745,
+        12.435274862911115
+      ],
+      "discordant": 51,
+      "verdict_as_recorded": "INCONCLUSIVE",
+      "lower_outside_noise": true,
+      "upper_outside_noise": true,
+      "reading": "a"
+    }
+  },
+  "verdicts_changed": false
+}

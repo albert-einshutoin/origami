@@ -1,0 +1,701 @@
+{
+  "profile": "full",
+  "config_file": "experiments/baseline.toml",
+  "config_sha256": "cb19d52c760f597cc9a057b4bc117c392858b77e8417d6419390235d56f5ba49",
+  "profile_settings": {
+    "seed": 0,
+    "rows": [
+      {
+        "device": "cpu",
+        "dtype": "fp32"
+      },
+      {
+        "device": "cpu",
+        "dtype": "bf16"
+      },
+      {
+        "device": "mps",
+        "dtype": "bf16"
+      }
+    ],
+    "prompt_tokens": [
+      128,
+      512
+    ],
+    "output_tokens": 128,
+    "warmup": 2,
+    "repeats": 5,
+    "eval_limit": 0,
+    "capture": {
+      "layers": "12:16",
+      "device": "cpu",
+      "dtype": "fp32",
+      "max_bytes": 2147483648,
+      "chunk_bytes": 268435456,
+      "item_limit": 0
+    }
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "a28e50c6dc3eab0255d18311ede6913d1c1cbaa6",
+      "dirty": false
+    }
+  },
+  "model_disk": {
+    "total_bytes": 1519193708,
+    "weights_bytes": 1503300328
+  },
+  "eval_data_sha256": {
+    "evals/eval/conversation.jsonl": "e1d0d34bca4f1e86ced451c627e7ebadbd0d967cc3aaffb89a95cf952fe5161d",
+    "evals/eval/extraction.jsonl": "6f88cfb263bb1eefd247722f201205aa49edd2d1e5b7d993e534bdf4ee40797c",
+    "evals/eval/tool_calling.jsonl": "a8bdcba956b32f1bea02ee112aad8d4d323b579b9f817474f8bcc527317f07f0",
+    "evals/tools.json": "6e94c5fc8cc6fab2ff4834409339a39f525cbd5b219d71d1915a4957c2ace13f"
+  },
+  "rows": [
+    {
+      "device": "cpu",
+      "dtype": "fp32",
+      "load_s": 8.84118774999979,
+      "rss_before_load_bytes": 327876608,
+      "rss_after_load_bytes": 3471769600,
+      "footprint_after_load_bytes": 3412348168,
+      "perf": [
+        {
+          "prompt_tokens": 128,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 0.15045333400030358,
+            "min": 0.1484933340002499,
+            "max": 0.16479733300002408,
+            "stdev": 0.007156329467069874,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 23.361772382251576,
+            "min": 22.79421083581569,
+            "max": 23.695615087396924,
+            "stdev": 0.3857505080798006,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 5.5867292920002,
+            "min": 5.509421709000435,
+            "max": 5.736435625000013,
+            "stdev": 0.09742734338902966,
+            "n": 5
+          },
+          "rss_end_bytes": 3554426880,
+          "peak_rss_sampled_bytes": 3554426880,
+          "peak_footprint_sampled_bytes": 3492220240
+        },
+        {
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 0.5535199169999032,
+            "min": 0.49528491599994595,
+            "max": 2.31192533300009,
+            "stdev": 0.7770583871084984,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 13.668739996577782,
+            "min": 8.181854230177604,
+            "max": 20.376820081396396,
+            "stdev": 4.8691973094806,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 9.805845500000032,
+            "min": 6.727910333000182,
+            "max": 16.075736667,
+            "stdev": 3.8501227246995664,
+            "n": 5
+          },
+          "rss_end_bytes": 3179724800,
+          "peak_rss_sampled_bytes": 3179724800,
+          "peak_footprint_sampled_bytes": 3115535672
+        }
+      ],
+      "peak_footprint_bytes": 3824897744,
+      "peak_rss_bytes": 4974526464,
+      "eval": {
+        "conversation": {
+          "n": 25,
+          "pass_rate": 0.44,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.92,
+            "finished": 0.68,
+            "no_loop": 0.48,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          },
+          "seconds": 455.168305875
+        },
+        "extraction": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0,
+          "seconds": 48.931553040999916
+        },
+        "tool_calling": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0,
+          "seconds": 56.4035762919998
+        }
+      }
+    },
+    {
+      "device": "cpu",
+      "dtype": "bf16",
+      "load_s": 5.226916208000148,
+      "rss_before_load_bytes": 327385088,
+      "rss_after_load_bytes": 1118060544,
+      "footprint_after_load_bytes": 432310552,
+      "perf": [
+        {
+          "prompt_tokens": 128,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 1.5219505830000344,
+            "min": 1.2705734169999232,
+            "max": 3.1812268329999824,
+            "stdev": 0.7709585735492568,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 32.31523315131402,
+            "min": 13.925221459230698,
+            "max": 35.90102835598143,
+            "stdev": 10.250366989056769,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 5.452031958000134,
+            "min": 4.808123291999891,
+            "max": 10.75011533299994,
+            "stdev": 3.0469398495585533,
+            "n": 5
+          },
+          "rss_end_bytes": 2073624576,
+          "peak_rss_sampled_bytes": 2073640960,
+          "peak_footprint_sampled_bytes": 507283784
+        },
+        {
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 6.377233667000382,
+            "min": 5.752626542000144,
+            "max": 6.531215499999689,
+            "stdev": 0.31883399880202096,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 30.36832897091243,
+            "min": 29.76905483932914,
+            "max": 30.639698092066634,
+            "stdev": 0.41717092557205154,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 10.643451792000178,
+            "min": 9.897621832999903,
+            "max": 10.792020915999728,
+            "stdev": 0.3574043937730723,
+            "n": 5
+          },
+          "rss_end_bytes": 2097856512,
+          "peak_rss_sampled_bytes": 2097856512,
+          "peak_footprint_sampled_bytes": 474302816
+        }
+      ],
+      "peak_footprint_bytes": 536742240,
+      "peak_rss_bytes": 2103099392,
+      "eval": {
+        "conversation": {
+          "n": 25,
+          "pass_rate": 0.4,
+          "rubric_mean": 0.7933333333333333,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 1.0,
+            "finished": 0.68,
+            "no_loop": 0.44,
+            "no_think_tag": 1.0,
+            "on_topic": 0.64
+          },
+          "seconds": 256.96359875000053
+        },
+        "extraction": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0,
+          "seconds": 54.47982708299969
+        },
+        "tool_calling": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0,
+          "seconds": 112.44585945800009
+        }
+      }
+    },
+    {
+      "device": "mps",
+      "dtype": "bf16",
+      "load_s": 0.6893431669996062,
+      "rss_before_load_bytes": 327237632,
+      "rss_after_load_bytes": 494387200,
+      "footprint_after_load_bytes": 1691600048,
+      "perf": [
+        {
+          "prompt_tokens": 128,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 0.06987883299916575,
+            "min": 0.06794916699982423,
+            "max": 0.07192708399998082,
+            "stdev": 0.001444252516558565,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 67.04924186232475,
+            "min": 66.83930856576703,
+            "max": 67.25993103473066,
+            "stdev": 0.1703636447444189,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 1.9661326249997728,
+            "min": 1.9575764999999592,
+            "max": 1.970087082999271,
+            "stdev": 0.0055227439823974656,
+            "n": 5
+          },
+          "rss_end_bytes": 650199040,
+          "peak_rss_sampled_bytes": 650264576,
+          "peak_footprint_sampled_bytes": 1807975744
+        },
+        {
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "warmup": 2,
+          "repeats": 5,
+          "ttft_s": {
+            "median": 0.21673862500028918,
+            "min": 0.2149806660008835,
+            "max": 0.21966041699943162,
+            "stdev": 0.001734905505625946,
+            "n": 5
+          },
+          "decode_tok_s": {
+            "median": 61.64869358467517,
+            "min": 61.440973447339054,
+            "max": 61.77855598219902,
+            "stdev": 0.16006353586109276,
+            "n": 5
+          },
+          "e2e_s": {
+            "median": 2.279840791999959,
+            "min": 2.2708317910000915,
+            "max": 2.283932332999939,
+            "stdev": 0.006136282283357599,
+            "n": 5
+          },
+          "rss_end_bytes": 650379264,
+          "peak_rss_sampled_bytes": 650379264,
+          "peak_footprint_sampled_bytes": 1975862592
+        }
+      ],
+      "peak_footprint_bytes": 1975862592,
+      "peak_rss_bytes": 1119649792,
+      "eval": {
+        "conversation": {
+          "n": 25,
+          "pass_rate": 0.52,
+          "rubric_mean": 0.8266666666666667,
+          "check_rates": {
+            "non_empty": 1.0,
+            "japanese": 0.96,
+            "finished": 0.76,
+            "no_loop": 0.56,
+            "no_think_tag": 1.0,
+            "on_topic": 0.68
+          },
+          "seconds": 130.84476741700018
+        },
+        "extraction": {
+          "n": 25,
+          "exact_rate": 0.76,
+          "field_accuracy": 0.881578947368421,
+          "json_rate": 1.0,
+          "seconds": 16.52717020900036
+        },
+        "tool_calling": {
+          "n": 28,
+          "exact_rate": 0.6071428571428571,
+          "name_accuracy": 0.7142857142857143,
+          "decision_accuracy": 0.7142857142857143,
+          "parse_rate": 1.0,
+          "seconds": 17.33673141700001
+        }
+      }
+    }
+  ],
+  "activations": {
+    "tensor": "mlp.down_proj input = act_fn(gate_proj(x)) * up_proj(x)",
+    "layers": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "layer_indexing": "0-based index into model.model.layers (28 layers total)",
+    "intermediate_size": 3072,
+    "compute_device": "cpu",
+    "compute_dtype": "fp32",
+    "store_dtype": "float16",
+    "seed": 0,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "thinking_mode": false,
+    "data_files_sha256": {
+      "evals/calibration/conversation.jsonl": "f04d0f537de36bd21943b586463e1fbba23b0af439858dabe53b617a33a3fb41",
+      "evals/calibration/extraction.jsonl": "bb3943eb2a2aa2391939b79e359ef7138cb68567ac6d55a481b204e1b4a01126",
+      "evals/calibration/tool_calling.jsonl": "8febab490d59d0d34b44462e19d509a67349f2827031ed040e9c66e4277fea7c",
+      "evals/tools.json": "6e94c5fc8cc6fab2ff4834409339a39f525cbd5b219d71d1915a4957c2ace13f"
+    },
+    "categories": [
+      "conversation",
+      "extraction",
+      "tool_calling"
+    ],
+    "items": [
+      {
+        "id": "cal-conv-001",
+        "tokens": 91,
+        "prompt_tokens": 25
+      },
+      {
+        "id": "cal-conv-002",
+        "tokens": 77,
+        "prompt_tokens": 22
+      },
+      {
+        "id": "cal-conv-003",
+        "tokens": 97,
+        "prompt_tokens": 25
+      },
+      {
+        "id": "cal-conv-004",
+        "tokens": 99,
+        "prompt_tokens": 28
+      },
+      {
+        "id": "cal-conv-005",
+        "tokens": 94,
+        "prompt_tokens": 21
+      },
+      {
+        "id": "cal-conv-006",
+        "tokens": 92,
+        "prompt_tokens": 25
+      },
+      {
+        "id": "cal-conv-007",
+        "tokens": 63,
+        "prompt_tokens": 23
+      },
+      {
+        "id": "cal-conv-008",
+        "tokens": 73,
+        "prompt_tokens": 20
+      },
+      {
+        "id": "cal-conv-009",
+        "tokens": 74,
+        "prompt_tokens": 22
+      },
+      {
+        "id": "cal-conv-010",
+        "tokens": 95,
+        "prompt_tokens": 24
+      },
+      {
+        "id": "cal-conv-011",
+        "tokens": 69,
+        "prompt_tokens": 20
+      },
+      {
+        "id": "cal-conv-012",
+        "tokens": 93,
+        "prompt_tokens": 21
+      },
+      {
+        "id": "cal-conv-013",
+        "tokens": 83,
+        "prompt_tokens": 19
+      },
+      {
+        "id": "cal-conv-014",
+        "tokens": 71,
+        "prompt_tokens": 23
+      },
+      {
+        "id": "cal-conv-015",
+        "tokens": 72,
+        "prompt_tokens": 24
+      },
+      {
+        "id": "cal-ext-001",
+        "tokens": 158,
+        "prompt_tokens": 134
+      },
+      {
+        "id": "cal-ext-002",
+        "tokens": 197,
+        "prompt_tokens": 158
+      },
+      {
+        "id": "cal-ext-003",
+        "tokens": 165,
+        "prompt_tokens": 137
+      },
+      {
+        "id": "cal-ext-004",
+        "tokens": 169,
+        "prompt_tokens": 142
+      },
+      {
+        "id": "cal-ext-005",
+        "tokens": 181,
+        "prompt_tokens": 144
+      },
+      {
+        "id": "cal-ext-006",
+        "tokens": 176,
+        "prompt_tokens": 145
+      },
+      {
+        "id": "cal-ext-007",
+        "tokens": 174,
+        "prompt_tokens": 146
+      },
+      {
+        "id": "cal-ext-008",
+        "tokens": 181,
+        "prompt_tokens": 146
+      },
+      {
+        "id": "cal-ext-009",
+        "tokens": 162,
+        "prompt_tokens": 139
+      },
+      {
+        "id": "cal-ext-010",
+        "tokens": 157,
+        "prompt_tokens": 131
+      },
+      {
+        "id": "cal-ext-011",
+        "tokens": 180,
+        "prompt_tokens": 153
+      },
+      {
+        "id": "cal-ext-012",
+        "tokens": 174,
+        "prompt_tokens": 143
+      },
+      {
+        "id": "cal-ext-013",
+        "tokens": 187,
+        "prompt_tokens": 159
+      },
+      {
+        "id": "cal-ext-014",
+        "tokens": 168,
+        "prompt_tokens": 138
+      },
+      {
+        "id": "cal-ext-015",
+        "tokens": 187,
+        "prompt_tokens": 148
+      },
+      {
+        "id": "cal-tool-001",
+        "tokens": 354,
+        "prompt_tokens": 333
+      },
+      {
+        "id": "cal-tool-002",
+        "tokens": 368,
+        "prompt_tokens": 343
+      },
+      {
+        "id": "cal-tool-003",
+        "tokens": 365,
+        "prompt_tokens": 344
+      },
+      {
+        "id": "cal-tool-004",
+        "tokens": 391,
+        "prompt_tokens": 359
+      },
+      {
+        "id": "cal-tool-005",
+        "tokens": 415,
+        "prompt_tokens": 377
+      },
+      {
+        "id": "cal-tool-006",
+        "tokens": 402,
+        "prompt_tokens": 364
+      },
+      {
+        "id": "cal-tool-007",
+        "tokens": 329,
+        "prompt_tokens": 304
+      },
+      {
+        "id": "cal-tool-008",
+        "tokens": 375,
+        "prompt_tokens": 352
+      },
+      {
+        "id": "cal-tool-009",
+        "tokens": 393,
+        "prompt_tokens": 365
+      },
+      {
+        "id": "cal-tool-010",
+        "tokens": 385,
+        "prompt_tokens": 355
+      },
+      {
+        "id": "cal-tool-011",
+        "tokens": 425,
+        "prompt_tokens": 377
+      },
+      {
+        "id": "cal-tool-012",
+        "tokens": 394,
+        "prompt_tokens": 363
+      },
+      {
+        "id": "cal-tool-013",
+        "tokens": 379,
+        "prompt_tokens": 370
+      },
+      {
+        "id": "cal-tool-014",
+        "tokens": 331,
+        "prompt_tokens": 299
+      },
+      {
+        "id": "cal-tool-015",
+        "tokens": 388,
+        "prompt_tokens": 359
+      }
+    ],
+    "n_items": 45,
+    "n_tokens": 9553,
+    "n_assistant_tokens": 1784,
+    "bytes_activations": 234774528,
+    "max_bytes": 2147483648,
+    "truncated_by_cap": false,
+    "chunks": [
+      {
+        "file": "chunk_0000.safetensors",
+        "tokens": 9553,
+        "sha256": "b8353ea6ffa307fcd1ad38b8084d1327f222efb2e11619be77fd2be9e2d45fb7"
+      }
+    ],
+    "layer_stats": {
+      "layer_12": {
+        "max_abs": 17.788597106933594,
+        "over_fp16": 0,
+        "nonfinite": 0
+      },
+      "layer_13": {
+        "max_abs": 14.64751148223877,
+        "over_fp16": 0,
+        "nonfinite": 0
+      },
+      "layer_14": {
+        "max_abs": 39.60844802856445,
+        "over_fp16": 0,
+        "nonfinite": 0
+      },
+      "layer_15": {
+        "max_abs": 16.76767921447754,
+        "over_fp16": 0,
+        "nonfinite": 0
+      }
+    },
+    "seconds": 13.627191041000515,
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "python": "3.12.13",
+    "git": {
+      "commit": "a28e50c6dc3eab0255d18311ede6913d1c1cbaa6",
+      "dirty": true
+    },
+    "dir": "artifacts/activations/baseline",
+    "disk_bytes": 234915078
+  },
+  "wall_times_s": {
+    "row cpu-fp32": 680.0285377499999,
+    "row cpu-bf16": 568.9000298749997,
+    "row mps-bf16": 201.5919632920004,
+    "activation capture": 15.777566165999815,
+    "total": 1466.3019916249996
+  }
+}

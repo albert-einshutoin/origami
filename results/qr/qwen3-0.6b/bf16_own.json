@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "extraction": {
+      "n": 200,
+      "exact_rate": 0.675,
+      "field_accuracy": 0.8711755233494364,
+      "json_rate": 1.0,
+      "seconds": 130.16682691700407,
+      "errors": 0
+    },
+    "tool_calling": {
+      "n": 200,
+      "exact_rate": 0.44,
+      "name_accuracy": 0.53,
+      "decision_accuracy": 0.53,
+      "parse_rate": 1.0,
+      "seconds": 123.58569820801495,
+      "errors": 0
+    }
+  },
+  "records_file": "results/qr/qwen3-0.6b/bf16_own_records.jsonl",
+  "arm": {},
+  "wall_s": 257.8760759830475,
+  "model": {
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "bytes": 1509347264,
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "git": {
+    "commit": "5214467cbc710c4bde60e7e527829523ba1ab351",
+    "dirty": true,
+    "dirty_ignores": "results"
+  },
+  "note": "QR step 0: the original only, no candidate; conversation comes from results/e01_tiers/qwen3-0.6b/e19_bf16_none.json"
+}

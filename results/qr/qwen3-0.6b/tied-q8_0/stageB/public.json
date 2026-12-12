@@ -1,0 +1,155 @@
+{
+  "job": "public",
+  "model": {
+    "key": "tied-q8_0",
+    "path": "artifacts/q2/qwen3-0.6b-tied-q8_0.gguf",
+    "bytes": 639446912,
+    "sha256": "95954f6b8ec11e5ffa62fb6e50644c68c58af9262d29ea875cc1683d1072792d"
+  },
+  "tasks": {
+    "arc_easy": {
+      "metrics": {
+        "acc": {
+          "value": 0.6094276094276094,
+          "stderr": 0.010011059112064303
+        },
+        "acc_norm": {
+          "value": 0.5585016835016835,
+          "stderr": 0.010189314382749861
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 2376,
+      "n_samples_total": 2376,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Easy",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "arc_challenge": {
+      "metrics": {
+        "acc": {
+          "value": 0.31313993174061433,
+          "stderr": 0.013552671543623438
+        },
+        "acc_norm": {
+          "value": 0.3412969283276451,
+          "stderr": 0.013855831287497686
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1172,
+      "n_samples_total": 1172,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Challenge",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "hellaswag": {
+      "metrics": {
+        "acc": {
+          "value": 0.3754232224656443,
+          "stderr": 0.004832423630593549
+        },
+        "acc_norm": {
+          "value": 0.47251543517227645,
+          "stderr": 0.00498223713340941
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 10042,
+      "n_samples_total": 10042,
+      "dataset": "Rowan/hellaswag",
+      "dataset_name": null,
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+      "task_version": 1.0
+    },
+    "piqa": {
+      "metrics": {
+        "acc": {
+          "value": 0.676278563656148,
+          "stderr": 0.01091676501070871
+        },
+        "acc_norm": {
+          "value": 0.6741022850924918,
+          "stderr": 0.010935760218904009
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1838,
+      "n_samples_total": 1838,
+      "dataset": "baber/piqa",
+      "dataset_name": null,
+      "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+      "task_version": 1.0
+    },
+    "winogrande": {
+      "metrics": {
+        "acc": {
+          "value": 0.5556432517758485,
+          "stderr": 0.013965196769083407
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 1267,
+      "n_samples_total": 1267,
+      "dataset": "allenai/winogrande",
+      "dataset_name": "winogrande_xl",
+      "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+      "task_version": 1.0
+    }
+  },
+  "tokenizer": {
+    "add_bos": false,
+    "bos": 151643,
+    "eos": 151645,
+    "n_ctx": 2304,
+    "n_vocab": 151936
+  },
+  "limit": 0,
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 2728.531712374999,
+  "peak_rss_bytes": {
+    "children": 1199685632,
+    "driver": 1044856832
+  },
+  "git": {
+    "commit": "195c33c3b26013a980debee0bc6f684f27c904ec",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}

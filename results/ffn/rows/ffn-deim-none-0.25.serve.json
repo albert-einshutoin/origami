@@ -1,0 +1,189 @@
+{
+  "build": {
+    "variant": "ffn:deim:none:0.25",
+    "name": "ffn-deim-none-0.25",
+    "kind": "ffn",
+    "layers": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "ridge": 0.01,
+    "gram_sha256": "69c014b79eeccfaebf91e69f366a71bcb1d4799f617f2bc7a1333d5a526d4b1d",
+    "per_layer": {
+      "12": {
+        "k": 768,
+        "calib_output_rel_error": 1.0709416673313155,
+        "index_sha": "1b871db60aea4dec"
+      },
+      "13": {
+        "k": 768,
+        "calib_output_rel_error": 1.1921367938327698,
+        "index_sha": "4f97ef4387465627"
+      },
+      "14": {
+        "k": 768,
+        "calib_output_rel_error": 1.0020961561259416,
+        "index_sha": "12dcc3c11798bfe6"
+      },
+      "15": {
+        "k": 768,
+        "calib_output_rel_error": 0.9644175664769994,
+        "index_sha": "fd1db6080ed2ce36"
+      }
+    },
+    "params": {
+      "total": 567738368,
+      "ffn_layers": 9437184
+    },
+    "build_s": 11.99206045801111
+  },
+  "serve": {
+    "device": "mps",
+    "dtype": "fp32",
+    "rss_after_build_bytes": 1065713664,
+    "footprint_after_build_bytes": 3860547360,
+    "perf": [
+      {
+        "prompt_tokens": 128,
+        "output_tokens": 128,
+        "warmup": 2,
+        "repeats": 5,
+        "ttft_s": {
+          "median": 0.08023987500928342,
+          "min": 0.07422995800152421,
+          "max": 0.08206666698970366,
+          "stdev": 0.0031919702810772966,
+          "n": 5
+        },
+        "decode_tok_s": {
+          "median": 38.68825294788966,
+          "min": 37.3313690472458,
+          "max": 38.79677899674771,
+          "stdev": 0.6172072540978291,
+          "n": 5
+        },
+        "e2e_s": {
+          "median": 3.362738208990777,
+          "min": 3.3538612090051174,
+          "max": 3.4823589580046246,
+          "stdev": 0.05461499293140288,
+          "n": 5
+        },
+        "rss_end_bytes": 1221984256,
+        "peak_rss_sampled_bytes": 1221984256,
+        "peak_footprint_sampled_bytes": 4070803472
+      },
+      {
+        "prompt_tokens": 512,
+        "output_tokens": 128,
+        "warmup": 2,
+        "repeats": 5,
+        "ttft_s": {
+          "median": 0.24204695799562614,
+          "min": 0.23387333400023635,
+          "max": 0.24414383400289807,
+          "stdev": 0.004906588092126605,
+          "n": 5
+        },
+        "decode_tok_s": {
+          "median": 35.445047218780886,
+          "min": 35.27264773374464,
+          "max": 35.54617816160529,
+          "stdev": 0.11060349162588806,
+          "n": 5
+        },
+        "e2e_s": {
+          "median": 3.8252579999971204,
+          "min": 3.8102298749872716,
+          "max": 3.8447638750076294,
+          "stdev": 0.012978100126790014,
+          "n": 5
+        },
+        "rss_end_bytes": 1224409088,
+        "peak_rss_sampled_bytes": 1224409088,
+        "peak_footprint_sampled_bytes": 4075702312
+      }
+    ],
+    "peak_footprint_bytes": 5755916416,
+    "peak_rss_bytes": 5010522112,
+    "load_avg_start": [
+      2.6728515625,
+      3.0791015625,
+      3.05029296875
+    ],
+    "eval": {
+      "conversation": {
+        "n": 25,
+        "pass_rate": 0.0,
+        "rubric_mean": 0.4,
+        "check_rates": {
+          "non_empty": 0.92,
+          "japanese": 0.12,
+          "finished": 0.16,
+          "no_loop": 0.2,
+          "no_think_tag": 1.0,
+          "on_topic": 0.0
+        },
+        "seconds": 284.46988716699707
+      },
+      "extraction": {
+        "n": 25,
+        "exact_rate": 0.0,
+        "field_accuracy": 0.0,
+        "json_rate": 0.0,
+        "seconds": 117.2099848749931
+      },
+      "tool_calling": {
+        "n": 28,
+        "exact_rate": 0.14285714285714285,
+        "name_accuracy": 0.14285714285714285,
+        "decision_accuracy": 0.14285714285714285,
+        "parse_rate": 0.7142857142857143,
+        "seconds": 99.7222416660079
+      }
+    }
+  },
+  "profile": {
+    "device": "mps",
+    "dtype": "fp32",
+    "seed": 0,
+    "prompt_tokens": [
+      128,
+      512
+    ],
+    "output_tokens": 128,
+    "warmup": 2,
+    "repeats": 5,
+    "eval_limit": 0
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "af2f997ba7f929be36ddb569623c4a57194ea062",
+      "dirty": false,
+      "dirty_ignores": "results"
+    }
+  }
+}

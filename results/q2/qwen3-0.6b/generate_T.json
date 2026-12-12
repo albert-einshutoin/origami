@@ -1,0 +1,7 @@
+{
+  "prompt": "The capital of Japan is",
+  "content": " Tokyo. The capital of the United States is Washington, D.C. The capital of the United States is also Washington, D.C. The capital of the United",
+  "tokens_predicted": 32,
+  "stop_type": "limit",
+  "model_file": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf"
+}

@@ -1,0 +1,155 @@
+{
+  "job": "public",
+  "model": {
+    "key": "bf16",
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "bytes": 1509347264,
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "tasks": {
+    "arc_easy": {
+      "metrics": {
+        "acc": {
+          "value": 0.59,
+          "stderr": 0.034865138597849225
+        },
+        "acc_norm": {
+          "value": 0.575,
+          "stderr": 0.03504304603451139
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 2376,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Easy",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "arc_challenge": {
+      "metrics": {
+        "acc": {
+          "value": 0.275,
+          "stderr": 0.03165255790786193
+        },
+        "acc_norm": {
+          "value": 0.34,
+          "stderr": 0.03358032446172571
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1172,
+      "dataset": "allenai/ai2_arc",
+      "dataset_name": "ARC-Challenge",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "task_version": 1.0
+    },
+    "hellaswag": {
+      "metrics": {
+        "acc": {
+          "value": 0.435,
+          "stderr": 0.03514328173714403
+        },
+        "acc_norm": {
+          "value": 0.525,
+          "stderr": 0.03539972744976418
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 10042,
+      "dataset": "Rowan/hellaswag",
+      "dataset_name": null,
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+      "task_version": 1.0
+    },
+    "piqa": {
+      "metrics": {
+        "acc": {
+          "value": 0.665,
+          "stderr": 0.033458517029435794
+        },
+        "acc_norm": {
+          "value": 0.68,
+          "stderr": 0.03306761764450861
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1838,
+      "dataset": "baber/piqa",
+      "dataset_name": null,
+      "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+      "task_version": 1.0
+    },
+    "winogrande": {
+      "metrics": {
+        "acc": {
+          "value": 0.61,
+          "stderr": 0.03457567623250011
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 200,
+      "n_samples_total": 1267,
+      "dataset": "allenai/winogrande",
+      "dataset_name": "winogrande_xl",
+      "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+      "task_version": 1.0
+    }
+  },
+  "tokenizer": {
+    "add_bos": false,
+    "bos": 151643,
+    "eos": 151645,
+    "n_ctx": 2304,
+    "n_vocab": 151936
+  },
+  "limit": 200,
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 116.60128558299039,
+  "peak_rss_bytes": {
+    "children": 2019016704,
+    "driver": 844087296
+  },
+  "git": {
+    "commit": "7b064235d971bf5746e63db6a4ba8e544809b9c2",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}

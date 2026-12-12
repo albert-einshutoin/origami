@@ -1,0 +1,19 @@
+# Public benchmarks for Qwen3-0.6B. `uv run origami-public-bench` uses [full];
+# `--quick` uses [quick] (subset, results/quick/public_bench/).
+# Device choice: docs/experiment-log.md (H8) and docs/decisions.md (D15).
+
+[full]
+device = "cpu"
+dtype = "fp32"
+batch_size = 4
+tasks = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+limit = 0                   # 0 = every item; else first N items per task
+wikitext = { context = 2048, stride = 2048, max_windows = 0 }   # 0 = all full windows
+
+[quick]
+device = "cpu"
+dtype = "fp32"
+batch_size = 4
+tasks = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+limit = 100
+wikitext = { context = 2048, stride = 2048, max_windows = 8 }

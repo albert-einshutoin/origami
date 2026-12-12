@@ -1,0 +1,375 @@
+{
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3",
+    "repo": "https://github.com/ggml-org/llama.cpp"
+  },
+  "quant_type": "Q4_K_M",
+  "settings": {
+    "prompts": [
+      128,
+      512
+    ],
+    "gen": 128,
+    "repetitions": 5,
+    "threads": 4,
+    "ppl_ctx": 2048,
+    "ppl_chunks": 40
+  },
+  "formats": {
+    "bf16": {
+      "file": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+      "bytes": 1509347264,
+      "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac",
+      "bench": {
+        "metal": {
+          "tests": [
+            {
+              "n_prompt": 128,
+              "n_gen": 0,
+              "avg_ts": 2892.679401,
+              "stddev_ts": 7.451386,
+              "samples_ts": [
+                2896.45,
+                2884.75,
+                2891.01,
+                2887.68,
+                2903.5
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 512,
+              "n_gen": 0,
+              "avg_ts": 3130.915337,
+              "stddev_ts": 1.728342,
+              "samples_ts": [
+                3129.73,
+                3132.31,
+                3130.68,
+                3128.86,
+                3132.99
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 0,
+              "n_gen": 128,
+              "avg_ts": 78.12974,
+              "stddev_ts": 0.144156,
+              "samples_ts": [
+                78.2651,
+                78.2853,
+                78.1122,
+                77.9548,
+                78.0314
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            }
+          ],
+          "process": {
+            "max_rss_bytes": 1727315968,
+            "peak_footprint_bytes": 219285448
+          },
+          "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01/qwen3-0.6b-bf16.gguf -p 128,512 -n 128 -r 5 -ngl 99 -t 4 -o json"
+        },
+        "cpu": {
+          "tests": [
+            {
+              "n_prompt": 128,
+              "n_gen": 0,
+              "avg_ts": 714.489553,
+              "stddev_ts": 29.909072,
+              "samples_ts": [
+                667.247,
+                702.141,
+                733.297,
+                732.83,
+                736.934
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 512,
+              "n_gen": 0,
+              "avg_ts": 991.789444,
+              "stddev_ts": 11.415605,
+              "samples_ts": [
+                1004.44,
+                983.859,
+                987.865,
+                979.504,
+                1003.28
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 0,
+              "n_gen": 128,
+              "avg_ts": 12.974134,
+              "stddev_ts": 0.014009,
+              "samples_ts": [
+                12.9821,
+                12.9754,
+                12.9506,
+                12.9757,
+                12.9869
+              ],
+              "model_size": 1503395840,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            }
+          ],
+          "process": {
+            "max_rss_bytes": 1772830720,
+            "peak_footprint_bytes": 218073056
+          },
+          "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01/qwen3-0.6b-bf16.gguf -p 128,512 -n 128 -r 5 -ngl 0 -t 4 -o json"
+        }
+      },
+      "perplexity": {
+        "ppl": 17.1124,
+        "stderr": 0.27576,
+        "ctx": 2048,
+        "chunks": 40,
+        "ngl": 99
+      }
+    },
+    "q4_k_m": {
+      "file": "artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+      "bytes": 484219840,
+      "sha256": "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75",
+      "bench": {
+        "metal": {
+          "tests": [
+            {
+              "n_prompt": 128,
+              "n_gen": 0,
+              "avg_ts": 2813.381336,
+              "stddev_ts": 10.666748,
+              "samples_ts": [
+                2808.72,
+                2810.18,
+                2810.1,
+                2832.19,
+                2805.72
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 512,
+              "n_gen": 0,
+              "avg_ts": 2836.274183,
+              "stddev_ts": 39.034227,
+              "samples_ts": [
+                2900.63,
+                2842.96,
+                2824.47,
+                2809.28,
+                2804.02
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 0,
+              "n_gen": 128,
+              "avg_ts": 174.481235,
+              "stddev_ts": 0.858494,
+              "samples_ts": [
+                175.039,
+                174.365,
+                173.055,
+                174.747,
+                175.201
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 99,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            }
+          ],
+          "process": {
+            "max_rss_bytes": 702431232,
+            "peak_footprint_bytes": 218924280
+          },
+          "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01/qwen3-0.6b-q4_k_m.gguf -p 128,512 -n 128 -r 5 -ngl 99 -t 4 -o json"
+        },
+        "cpu": {
+          "tests": [
+            {
+              "n_prompt": 128,
+              "n_gen": 0,
+              "avg_ts": 685.878231,
+              "stddev_ts": 2.988299,
+              "samples_ts": [
+                688.752,
+                687.345,
+                685.078,
+                687.141,
+                681.075
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 512,
+              "n_gen": 0,
+              "avg_ts": 619.463355,
+              "stddev_ts": 1.407771,
+              "samples_ts": [
+                617.878,
+                618.361,
+                619.449,
+                621.338,
+                620.291
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            },
+            {
+              "n_prompt": 0,
+              "n_gen": 128,
+              "avg_ts": 153.334553,
+              "stddev_ts": 0.188125,
+              "samples_ts": [
+                153.599,
+                153.167,
+                153.152,
+                153.436,
+                153.318
+              ],
+              "model_size": 478268416,
+              "model_n_params": 751632384,
+              "n_gpu_layers": 0,
+              "n_threads": 4,
+              "backends": "MTL,BLAS",
+              "build_commit": "f7c9e79",
+              "type_k": "f16",
+              "flash_attn": -1
+            }
+          ],
+          "process": {
+            "max_rss_bytes": 1025687552,
+            "peak_footprint_bytes": 581633440
+          },
+          "cmd": ".cache/llama.cpp/build/bin/llama-bench -m artifacts/e01/qwen3-0.6b-q4_k_m.gguf -p 128,512 -n 128 -r 5 -ngl 0 -t 4 -o json"
+        }
+      },
+      "perplexity": {
+        "ppl": 18.4397,
+        "stderr": 0.30105,
+        "ctx": 2048,
+        "chunks": 40,
+        "ngl": 99
+      }
+    }
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "af2f997ba7f929be36ddb569623c4a57194ea062",
+      "dirty": false,
+      "dirty_ignores": "results"
+    }
+  },
+  "text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+  "wall_times_s": {
+    "bench bf16 metal": 9.860955999989528,
+    "bench bf16 cpu": 53.75826012498874,
+    "perplexity bf16": 39.00018958399596,
+    "bench q4_k_m metal": 5.2139178330107825,
+    "bench q4_k_m cpu": 10.55261004199565,
+    "perplexity q4_k_m": 43.70848837500671,
+    "total": 166.73564408300444
+  }
+}

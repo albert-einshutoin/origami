@@ -1,0 +1,141 @@
+{
+  "job": "jmmlu-full",
+  "model": {
+    "key": "bf16",
+    "path": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "bytes": 1509347264,
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "tasks": {
+    "jmmlu": {
+      "metrics": {
+        "acc": {
+          "value": 0.33996815286624205,
+          "stderr": 0.005457075156512854
+        }
+      },
+      "n_shot": 0,
+      "n_samples": 7536,
+      "n_samples_total": 7536,
+      "dataset": "nlp-waseda/JMMLU",
+      "dataset_name": null,
+      "revision": "3637b25e444ccfdcde4d23a783cbe8e674faa01b",
+      "task_version": 1.0,
+      "macro": {
+        "macro_acc": 0.33925413367229706,
+        "n_subjects": 56,
+        "per_subject": {
+          "abstract_algebra": 0.24242424242424243,
+          "anatomy": 0.24242424242424243,
+          "astronomy": 0.34459459459459457,
+          "business_ethics": 0.46511627906976744,
+          "clinical_knowledge": 0.22,
+          "college_biology": 0.27972027972027974,
+          "college_chemistry": 0.24242424242424243,
+          "college_computer_science": 0.3434343434343434,
+          "college_mathematics": 0.26262626262626265,
+          "college_medicine": 0.29333333333333333,
+          "college_physics": 0.2,
+          "computer_security": 0.5656565656565656,
+          "conceptual_physics": 0.36,
+          "econometrics": 0.26548672566371684,
+          "electrical_engineering": 0.375,
+          "elementary_mathematics": 0.2866666666666667,
+          "formal_logic": 0.344,
+          "global_facts": 0.13402061855670103,
+          "high_school_biology": 0.27702702702702703,
+          "high_school_chemistry": 0.28859060402684567,
+          "high_school_computer_science": 0.42857142857142855,
+          "high_school_european_history": 0.44666666666666666,
+          "high_school_geography": 0.29333333333333333,
+          "high_school_macroeconomics": 0.3310810810810811,
+          "high_school_mathematics": 0.22,
+          "high_school_microeconomics": 0.3221476510067114,
+          "high_school_physics": 0.22,
+          "high_school_psychology": 0.4066666666666667,
+          "high_school_statistics": 0.21333333333333335,
+          "human_aging": 0.37333333333333335,
+          "human_sexuality": 0.4076923076923077,
+          "international_law": 0.4666666666666667,
+          "japanese_civics": 0.4533333333333333,
+          "japanese_geography": 0.26618705035971224,
+          "japanese_history": 0.29333333333333333,
+          "japanese_idiom": 0.6866666666666666,
+          "jurisprudence": 0.308411214953271,
+          "logical_fallacies": 0.35333333333333333,
+          "machine_learning": 0.36036036036036034,
+          "management": 0.4215686274509804,
+          "marketing": 0.5533333333333333,
+          "medical_genetics": 0.32323232323232326,
+          "miscellaneous": 0.32,
+          "moral_disputes": 0.2972972972972973,
+          "nutrition": 0.3087248322147651,
+          "philosophy": 0.24,
+          "prehistory": 0.36666666666666664,
+          "professional_accounting": 0.3,
+          "professional_medicine": 0.3333333333333333,
+          "professional_psychology": 0.32666666666666666,
+          "public_relations": 0.3302752293577982,
+          "security_studies": 0.44,
+          "sociology": 0.49333333333333335,
+          "virology": 0.41333333333333333,
+          "world_history": 0.30666666666666664,
+          "world_religions": 0.3401360544217687
+        }
+      }
+    }
+  },
+  "tokenizer": {
+    "add_bos": false,
+    "bos": 151643,
+    "eos": 151645,
+    "n_ctx": 2304,
+    "n_vocab": 151936
+  },
+  "limit": 0,
+  "settings": {
+    "quant_type": "Q4_K_M",
+    "threads": 4,
+    "headroom_fraction": 0.6,
+    "fit_ctx_prompt": 1536,
+    "fit_ctx_gen": 512,
+    "bench_prompts": [
+      128,
+      512
+    ],
+    "bench_gen": 128,
+    "bench_reps": 5,
+    "ttft_prompt": 512,
+    "server_ctx": 4096,
+    "eval_set": "eval_v2",
+    "eval_limit": 0,
+    "public_tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "public_limit": 200,
+    "ppl_context": 2048,
+    "ppl_stride": 2048,
+    "ppl_windows": 40,
+    "score_ctx": 2048
+  },
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "config_sha256": "5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c",
+  "wall_s": 1443.6181371250132,
+  "peak_rss_bytes": {
+    "children": 1934131200,
+    "driver": 703774720
+  },
+  "git": {
+    "commit": "cb326fd689b39b31645a507861cfd99c72e0201d",
+    "dirty": true,
+    "dirty_ignores": "results"
+  }
+}

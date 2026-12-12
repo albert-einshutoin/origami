@@ -1,0 +1,3029 @@
+{
+  "config_file": "experiments/h2_cpu_dtype.toml",
+  "config_sha256": "40454c1f002efa0556c6ece288e5c6ecd27aaa67dfebac80a588a4b65df7c9da",
+  "config": {
+    "seed": 0,
+    "device": "cpu",
+    "dtypes": [
+      "fp32",
+      "bf16"
+    ],
+    "prompt_tokens": [
+      128,
+      512
+    ],
+    "output_tokens": 128,
+    "torch_threads": 4,
+    "warmup": 3,
+    "repeats": 40,
+    "monitor_interval_s": 5.0,
+    "quiet": {
+      "window_s": 10.0,
+      "recheck_s": 300.0,
+      "give_up_s": 2700.0
+    },
+    "rule": {
+      "min_ratio_change": 0.05,
+      "stability_tol": 0.03
+    }
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "788db394259fa79c30cda5327ca067a9f4629028",
+      "dirty": false
+    }
+  },
+  "threads": {
+    "torch_num_threads": 4,
+    "torch_num_interop_threads": 10,
+    "env": {
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "VECLIB_MAXIMUM_THREADS": "4"
+    }
+  },
+  "quiet_gate": {
+    "waited_s": 10.032823085784912,
+    "checks": [
+      {
+        "time": "2026-12-10T11:41:48+0900",
+        "load_avg": [
+          3.14404296875,
+          2.9189453125,
+          2.74951171875
+        ],
+        "heavy": [],
+        "top": [
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 53.1,
+            "system": true
+          },
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 19.7,
+            "system": false
+          },
+          {
+            "pid": 16780,
+            "name": "OpenBot",
+            "cpu": 11.9,
+            "system": false
+          },
+          {
+            "pid": 35133,
+            "name": "SkyComputerUseService",
+            "cpu": 11.3,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 11.0,
+            "system": true
+          }
+        ]
+      }
+    ]
+  },
+  "started": "2026-12-10T11:41:48+0900",
+  "wall_s": 1187.8297271728516,
+  "measured_span_s": 1101.2232060432434,
+  "load_s": {
+    "fp32": 0.40447491600207286,
+    "bf16": 0.23109212499548448
+  },
+  "load": {
+    "samples": 220,
+    "load_avg_start": [
+      5.29931640625,
+      3.5869140625,
+      3.01416015625
+    ],
+    "load_avg_middle": [
+      6.29443359375,
+      5.74267578125,
+      4.4716796875
+    ],
+    "load_avg_end": [
+      80.0654296875,
+      27.38427734375,
+      13.16455078125
+    ],
+    "cpu_total_median": 49.95,
+    "max_other_process": {
+      "pid": 17807,
+      "name": "node",
+      "cpu": 136.6,
+      "system": false
+    },
+    "max_other_non_system_process": {
+      "pid": 17807,
+      "name": "node",
+      "cpu": 136.6,
+      "system": false
+    },
+    "heavy_samples": [
+      {
+        "t": 1796870613.826245,
+        "load_avg": [
+          5.4169921875,
+          3.68994140625,
+          3.0595703125
+        ],
+        "cpu_total": 62.9,
+        "top": [
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 52.7,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 37.8,
+            "system": true
+          },
+          {
+            "pid": 16820,
+            "name": "OpenBot Helper",
+            "cpu": 21.1,
+            "system": false
+          },
+          {
+            "pid": 705,
+            "name": "MenuBarAgent",
+            "cpu": 19.8,
+            "system": true
+          },
+          {
+            "pid": 16780,
+            "name": "OpenBot",
+            "cpu": 11.4,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 52.7,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796870618.832374,
+        "load_avg": [
+          5.62353515625,
+          3.76123046875,
+          3.08837890625
+        ],
+        "cpu_total": 60.4,
+        "top": [
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 81.2,
+            "system": true
+          },
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 59.9,
+            "system": false
+          },
+          {
+            "pid": 16820,
+            "name": "OpenBot Helper",
+            "cpu": 22.8,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.8,
+            "system": true
+          },
+          {
+            "pid": 16780,
+            "name": "OpenBot",
+            "cpu": 10.4,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 59.9,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871024.696495,
+        "load_avg": [
+          6.1904296875,
+          5.396484375,
+          4.16259765625
+        ],
+        "cpu_total": 49.4,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 50.9,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.5,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.8,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 6.4,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871029.706017,
+        "load_avg": [
+          6.2548828125,
+          5.4228515625,
+          4.17919921875
+        ],
+        "cpu_total": 61.2,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 66.0,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 9.4,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.7,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 4.6,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871034.7144651,
+        "load_avg": [
+          6.634765625,
+          5.51513671875,
+          4.21875
+        ],
+        "cpu_total": 53.0,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.4,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.3,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 5.6,
+            "system": false
+          },
+          {
+            "pid": 34844,
+            "name": "Codex (Aperitif Renderer)",
+            "cpu": 4.8,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871039.724742,
+        "load_avg": [
+          6.42333984375,
+          5.48974609375,
+          4.21728515625
+        ],
+        "cpu_total": 55.8,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 72.0,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 9.2,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.0,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 6.3,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871044.7350929,
+        "load_avg": [
+          6.54931640625,
+          5.53125,
+          4.2392578125
+        ],
+        "cpu_total": 61.8,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.3,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 41.4,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.5,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.0,
+            "system": true
+          },
+          {
+            "pid": 1579,
+            "name": "T3 Code (Beta)",
+            "cpu": 7.9,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.3,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871049.7419589,
+        "load_avg": [
+          6.7451171875,
+          5.58837890625,
+          4.26708984375
+        ],
+        "cpu_total": 59.5,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 66.5,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.9,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 7.7,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 5.4,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871054.7532532,
+        "load_avg": [
+          6.92529296875,
+          5.64453125,
+          4.29443359375
+        ],
+        "cpu_total": 49.5,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.3,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 90.9,
+            "system": true
+          },
+          {
+            "pid": 34844,
+            "name": "Codex (Aperitif Renderer)",
+            "cpu": 16.6,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.8,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.8,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.3,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871059.763241,
+        "load_avg": [
+          6.77099609375,
+          5.6337890625,
+          4.29833984375
+        ],
+        "cpu_total": 40.7,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.7,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 60.5,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.0,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 9.9,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 8.8,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.7,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871064.771961,
+        "load_avg": [
+          6.62890625,
+          5.623046875,
+          4.30224609375
+        ],
+        "cpu_total": 43.5,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 44.8,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 36.9,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.0,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 9.0,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871069.78051,
+        "load_avg": [
+          6.658203125,
+          5.6455078125,
+          4.31787109375
+        ],
+        "cpu_total": 37.5,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 22.3,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 19.3,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.6,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 10.4,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871074.788188,
+        "load_avg": [
+          6.525390625,
+          5.634765625,
+          4.32177734375
+        ],
+        "cpu_total": 34.0,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.8,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 12.6,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.8,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.0,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 8.8,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.8,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871079.797631,
+        "load_avg": [
+          6.72314453125,
+          5.6904296875,
+          4.34912109375
+        ],
+        "cpu_total": 55.8,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.1,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 50.9,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 11.3,
+            "system": true
+          },
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 7.6,
+            "system": false
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 7.4,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.1,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871084.804142,
+        "load_avg": [
+          6.9052734375,
+          5.7451171875,
+          4.3759765625
+        ],
+        "cpu_total": 63.7,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.1,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 83.6,
+            "system": true
+          },
+          {
+            "pid": 34844,
+            "name": "Codex (Aperitif Renderer)",
+            "cpu": 13.7,
+            "system": false
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.7,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 8.9,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.1,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871089.81196,
+        "load_avg": [
+          6.99267578125,
+          5.7822265625,
+          4.39697265625
+        ],
+        "cpu_total": 51.8,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 33.1,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.0,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.7,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 7.2,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871094.826904,
+        "load_avg": [
+          6.5927734375,
+          5.71923828125,
+          4.3828125
+        ],
+        "cpu_total": 52.1,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 8.4,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.3,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 4.6,
+            "system": false
+          },
+          {
+            "pid": 34844,
+            "name": "Codex (Aperitif Renderer)",
+            "cpu": 4.2,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871099.837006,
+        "load_avg": [
+          6.544921875,
+          5.7236328125,
+          4.39208984375
+        ],
+        "cpu_total": 57.0,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 36.1,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.8,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 10.3,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 4.6,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871104.847182,
+        "load_avg": [
+          6.2607421875,
+          5.67822265625,
+          4.3837890625
+        ],
+        "cpu_total": 53.0,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 98.5,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 34.9,
+            "system": true
+          },
+          {
+            "pid": 34844,
+            "name": "Codex (Aperitif Renderer)",
+            "cpu": 17.0,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 8.8,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 8.4,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 98.5,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871109.855608,
+        "load_avg": [
+          6.31982421875,
+          5.69970703125,
+          4.39892578125
+        ],
+        "cpu_total": 45.8,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 37.2,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 11.0,
+            "system": true
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.9,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 6.7,
+            "system": false
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871114.8628612,
+        "load_avg": [
+          6.2138671875,
+          5.68798828125,
+          4.40234375
+        ],
+        "cpu_total": 44.7,
+        "top": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 69.7,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 9.8,
+            "system": true
+          },
+          {
+            "pid": 34414,
+            "name": "Codex (Aperitif)",
+            "cpu": 9.4,
+            "system": false
+          },
+          {
+            "pid": 36586,
+            "name": "Storage",
+            "cpu": 9.1,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 76565,
+            "name": "python3.13",
+            "cpu": 99.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871640.993391,
+        "load_avg": [
+          36.39599609375,
+          12.70654296875,
+          7.46337890625
+        ],
+        "cpu_total": 100.0,
+        "top": [
+          {
+            "pid": 1610,
+            "name": "node",
+            "cpu": 120.6,
+            "system": false
+          },
+          {
+            "pid": 16820,
+            "name": "OpenBot Helper",
+            "cpu": 30.1,
+            "system": false
+          },
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 28.2,
+            "system": false
+          },
+          {
+            "pid": 87605,
+            "name": "biomesyncd",
+            "cpu": 21.9,
+            "system": true
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 10.4,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 1610,
+            "name": "node",
+            "cpu": 120.6,
+            "system": false
+          }
+        ]
+      },
+      {
+        "t": 1796871666.077268,
+        "load_avg": [
+          48.53955078125,
+          17.42822265625,
+          9.31494140625
+        ],
+        "cpu_total": 99.8,
+        "top": [
+          {
+            "pid": 17807,
+            "name": "node",
+            "cpu": 136.6,
+            "system": false
+          },
+          {
+            "pid": 36605,
+            "name": "ApplicationsStorageExtension",
+            "cpu": 42.4,
+            "system": true
+          },
+          {
+            "pid": 16820,
+            "name": "OpenBot Helper",
+            "cpu": 31.5,
+            "system": false
+          },
+          {
+            "pid": 16833,
+            "name": "OpenBot Helper (Renderer)",
+            "cpu": 28.5,
+            "system": false
+          },
+          {
+            "pid": 6556,
+            "name": "com.apple.Virtualization.VirtualMachine",
+            "cpu": 11.1,
+            "system": true
+          }
+        ],
+        "heavy": [
+          {
+            "pid": 17807,
+            "name": "node",
+            "cpu": 136.6,
+            "system": false
+          }
+        ]
+      }
+    ]
+  },
+  "quiet_during_run": false,
+  "cells": {
+    "fp32/128": {
+      "ttft_s": {
+        "n": 40,
+        "median": 0.15501108350144932,
+        "q1": 0.1517890522536618,
+        "q3": 0.17122438574915577,
+        "iqr": 0.019435333495493978,
+        "min": 0.14809400000376627,
+        "max": 0.7561294169936446,
+        "stdev": 0.0947633385306296
+      },
+      "decode_tok_s": {
+        "n": 40,
+        "median": 22.922160954316777,
+        "q1": 22.311982827109254,
+        "q3": 23.662175328266294,
+        "iqr": 1.3501925011570393,
+        "min": 7.371167981153127,
+        "max": 24.20363124673028,
+        "stdev": 2.647874527807968
+      },
+      "e2e_s": {
+        "n": 40,
+        "median": 5.699028208000527,
+        "q1": 5.519219604002501,
+        "q3": 5.852871146251346,
+        "iqr": 0.33365154224884463,
+        "min": 5.408487916996819,
+        "max": 17.985480374998588,
+        "stdev": 1.9537964984267955
+      }
+    },
+    "fp32/512": {
+      "ttft_s": {
+        "n": 40,
+        "median": 0.49686402050065226,
+        "q1": 0.4826024687517929,
+        "q3": 0.5006392602481355,
+        "iqr": 0.01803679149634263,
+        "min": 0.43789387500146404,
+        "max": 0.9098335410017171,
+        "stdev": 0.07626131070379562
+      },
+      "decode_tok_s": {
+        "n": 40,
+        "median": 21.02124345776776,
+        "q1": 20.436540972234994,
+        "q3": 21.551297523551018,
+        "iqr": 1.1147565513160238,
+        "min": 9.494828579935325,
+        "max": 23.00921452331644,
+        "stdev": 2.052418492301302
+      },
+      "e2e_s": {
+        "n": 40,
+        "median": 6.542043979501614,
+        "q1": 6.386426812752688,
+        "q3": 6.718906697751663,
+        "iqr": 0.33247988499897474,
+        "min": 5.959057665997534,
+        "max": 14.285596375004388,
+        "stdev": 1.2562147746511596
+      }
+    },
+    "bf16/128": {
+      "ttft_s": {
+        "n": 40,
+        "median": 0.9892642500017246,
+        "q1": 0.9669408957470296,
+        "q3": 1.0732830107481277,
+        "iqr": 0.10634211500109814,
+        "min": 0.954235624994908,
+        "max": 2.665874624995922,
+        "stdev": 0.3269980102290686
+      },
+      "decode_tok_s": {
+        "n": 40,
+        "median": 38.50462720878576,
+        "q1": 37.04849467097011,
+        "q3": 39.299145061824206,
+        "iqr": 2.250650390854098,
+        "min": 13.93446435853734,
+        "max": 39.8065994797199,
+        "stdev": 5.559258477004727
+      },
+      "e2e_s": {
+        "n": 40,
+        "median": 4.2971527080007945,
+        "q1": 4.215275040998677,
+        "q3": 4.61377326074944,
+        "iqr": 0.3984982197507634,
+        "min": 4.153608832995815,
+        "max": 11.780022582999663,
+        "stdev": 1.568534875842239
+      }
+    },
+    "bf16/512": {
+      "ttft_s": {
+        "n": 40,
+        "median": 5.471464104502957,
+        "q1": 5.430232552002053,
+        "q3": 5.884919250253006,
+        "iqr": 0.45468669825095276,
+        "min": 5.308277292002458,
+        "max": 11.860844792005082,
+        "stdev": 1.050416515660016
+      },
+      "decode_tok_s": {
+        "n": 40,
+        "median": 33.61823950743096,
+        "q1": 32.01912152379551,
+        "q3": 34.25144121921775,
+        "iqr": 2.232319695422241,
+        "min": 8.801654101095078,
+        "max": 34.86548374756789,
+        "stdev": 5.279907830273711
+      },
+      "e2e_s": {
+        "n": 40,
+        "median": 9.311575333500514,
+        "q1": 9.159804051751053,
+        "q3": 9.745083270498071,
+        "iqr": 0.5852792187470186,
+        "min": 8.950891250002314,
+        "max": 22.195179542002734,
+        "stdev": 2.6889960291899504
+      }
+    }
+  },
+  "per_length": {
+    "128": {
+      "verdict": "rejected",
+      "ratio_bf16_over_fp32": 0.7540149918837525,
+      "stable": true
+    },
+    "512": {
+      "verdict": "confirmed",
+      "ratio_bf16_over_fp32": 1.4233434325230399,
+      "stable": true
+    }
+  },
+  "verdict_per_length": {
+    "128": "inconclusive",
+    "512": "inconclusive"
+  },
+  "verdict": "inconclusive",
+  "runs": [
+    {
+      "seq": 0,
+      "round": 0,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870595.036049,
+      "ttft_s": 0.17114341699925717,
+      "decode_tok_s": 22.024303923082407,
+      "e2e_s": 5.937543166997784
+    },
+    {
+      "seq": 1,
+      "round": 0,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870602.273525,
+      "ttft_s": 0.5116445419989759,
+      "decode_tok_s": 18.88278725401994,
+      "e2e_s": 7.237406332998944
+    },
+    {
+      "seq": 2,
+      "round": 0,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870606.765845,
+      "ttft_s": 1.039285375001782,
+      "decode_tok_s": 36.78029364002473,
+      "e2e_s": 4.492269458001829
+    },
+    {
+      "seq": 3,
+      "round": 0,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870617.660037,
+      "ttft_s": 6.466636999997718,
+      "decode_tok_s": 28.684963806574626,
+      "e2e_s": 10.894096124997304
+    },
+    {
+      "seq": 4,
+      "round": 1,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870622.3303459,
+      "ttft_s": 1.1062960419949377,
+      "decode_tok_s": 35.63506258670732,
+      "e2e_s": 4.670257416997629
+    },
+    {
+      "seq": 5,
+      "round": 1,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870631.977066,
+      "ttft_s": 5.490642875003687,
+      "decode_tok_s": 30.558693836540296,
+      "e2e_s": 9.646632000003592
+    },
+    {
+      "seq": 6,
+      "round": 1,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870638.454263,
+      "ttft_s": 0.15320308299851604,
+      "decode_tok_s": 20.082710589798417,
+      "e2e_s": 6.4771257909960696
+    },
+    {
+      "seq": 7,
+      "round": 1,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870644.7605839,
+      "ttft_s": 0.6423069170050439,
+      "decode_tok_s": 22.42273750332299,
+      "e2e_s": 6.306253958005982
+    },
+    {
+      "seq": 8,
+      "round": 2,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870651.150363,
+      "ttft_s": 0.49075604200334055,
+      "decode_tok_s": 21.529395570257744,
+      "e2e_s": 6.389717375001055
+    },
+    {
+      "seq": 9,
+      "round": 2,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870656.8470469,
+      "ttft_s": 0.17587404100049753,
+      "decode_tok_s": 23.00427967904171,
+      "e2e_s": 5.696628124998824
+    },
+    {
+      "seq": 10,
+      "round": 2,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870667.0754712,
+      "ttft_s": 5.681282792000275,
+      "decode_tok_s": 27.930458842960636,
+      "e2e_s": 10.228334792001988
+    },
+    {
+      "seq": 11,
+      "round": 2,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870671.678831,
+      "ttft_s": 0.9601638340027421,
+      "decode_tok_s": 34.860449776658605,
+      "e2e_s": 4.603311708997353
+    },
+    {
+      "seq": 12,
+      "round": 3,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870681.325249,
+      "ttft_s": 5.792379792001157,
+      "decode_tok_s": 32.953630317523206,
+      "e2e_s": 9.64633012500417
+    },
+    {
+      "seq": 13,
+      "round": 3,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870685.728417,
+      "ttft_s": 1.0510578329995042,
+      "decode_tok_s": 37.887729724271786,
+      "e2e_s": 4.403119208000135
+    },
+    {
+      "seq": 14,
+      "round": 3,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870691.904022,
+      "ttft_s": 0.44381474999681814,
+      "decode_tok_s": 22.15757286830164,
+      "e2e_s": 6.175542375000077
+    },
+    {
+      "seq": 15,
+      "round": 3,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870697.6432462,
+      "ttft_s": 0.16321500000049127,
+      "decode_tok_s": 22.7765728883076,
+      "e2e_s": 5.739166790997842
+    },
+    {
+      "seq": 16,
+      "round": 4,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870703.797867,
+      "ttft_s": 0.1530393329958315,
+      "decode_tok_s": 21.161717469979507,
+      "e2e_s": 6.154505291997339
+    },
+    {
+      "seq": 17,
+      "round": 4,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870710.876859,
+      "ttft_s": 0.5004050409988849,
+      "decode_tok_s": 19.30541534982084,
+      "e2e_s": 7.078924499997811
+    },
+    {
+      "seq": 18,
+      "round": 4,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870716.1353018,
+      "ttft_s": 1.2417360000035842,
+      "decode_tok_s": 31.61874236375638,
+      "e2e_s": 5.258389833004912
+    },
+    {
+      "seq": 19,
+      "round": 4,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870726.243257,
+      "ttft_s": 6.34407470899896,
+      "decode_tok_s": 33.7431155024037,
+      "e2e_s": 10.107865375000983
+    },
+    {
+      "seq": 20,
+      "round": 5,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870730.675691,
+      "ttft_s": 1.062278666999191,
+      "decode_tok_s": 37.684758713441276,
+      "e2e_s": 4.432387457993173
+    },
+    {
+      "seq": 21,
+      "round": 5,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870739.906649,
+      "ttft_s": 5.462117291004688,
+      "decode_tok_s": 33.698488366613354,
+      "e2e_s": 9.230875875000493
+    },
+    {
+      "seq": 22,
+      "round": 5,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870745.5933251,
+      "ttft_s": 0.15182704200560693,
+      "decode_tok_s": 22.94597052184039,
+      "e2e_s": 5.686618958003237
+    },
+    {
+      "seq": 23,
+      "round": 5,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870752.135962,
+      "ttft_s": 0.5009514170014882,
+      "decode_tok_s": 21.02106267147469,
+      "e2e_s": 6.542572167003527
+    },
+    {
+      "seq": 24,
+      "round": 6,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870758.715241,
+      "ttft_s": 0.49954895900009433,
+      "decode_tok_s": 20.889481095621246,
+      "e2e_s": 6.57921570900362
+    },
+    {
+      "seq": 25,
+      "round": 6,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870764.558859,
+      "ttft_s": 0.17806820799887646,
+      "decode_tok_s": 22.41660784697105,
+      "e2e_s": 5.843559417000506
+    },
+    {
+      "seq": 26,
+      "round": 6,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870773.726986,
+      "ttft_s": 5.376534957998956,
+      "decode_tok_s": 33.496293310200784,
+      "e2e_s": 9.168044083002314
+    },
+    {
+      "seq": 27,
+      "round": 6,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870778.060601,
+      "ttft_s": 1.0253355000022566,
+      "decode_tok_s": 38.38958560064677,
+      "e2e_s": 4.333569125003123
+    },
+    {
+      "seq": 28,
+      "round": 7,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870787.206677,
+      "ttft_s": 5.462562041997444,
+      "decode_tok_s": 34.4791173150821,
+      "e2e_s": 9.145992874997319
+    },
+    {
+      "seq": 29,
+      "round": 7,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870791.436512,
+      "ttft_s": 0.9669954579949263,
+      "decode_tok_s": 38.92525779246196,
+      "e2e_s": 4.229788416996598
+    },
+    {
+      "seq": 30,
+      "round": 7,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870798.0465548,
+      "ttft_s": 0.5168114170010085,
+      "decode_tok_s": 20.843215852123333,
+      "e2e_s": 6.609976584004471
+    },
+    {
+      "seq": 31,
+      "round": 7,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870803.885846,
+      "ttft_s": 0.1520850419983617,
+      "decode_tok_s": 22.331264438390185,
+      "e2e_s": 5.839233625003544
+    },
+    {
+      "seq": 32,
+      "round": 8,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870809.632823,
+      "ttft_s": 0.1552232090034522,
+      "decode_tok_s": 22.71272467436173,
+      "e2e_s": 5.74684574999992
+    },
+    {
+      "seq": 33,
+      "round": 8,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870816.27857,
+      "ttft_s": 0.5030999590017018,
+      "decode_tok_s": 20.67553147715424,
+      "e2e_s": 6.645682374997705
+    },
+    {
+      "seq": 34,
+      "round": 8,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870820.5708952,
+      "ttft_s": 0.9870241250027902,
+      "decode_tok_s": 38.42421100463414,
+      "e2e_s": 4.292277499996999
+    },
+    {
+      "seq": 35,
+      "round": 8,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870829.8843021,
+      "ttft_s": 5.5105324589967495,
+      "decode_tok_s": 33.39702179576529,
+      "e2e_s": 9.313322333997348
+    },
+    {
+      "seq": 36,
+      "round": 9,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870834.090276,
+      "ttft_s": 0.9786184999975376,
+      "decode_tok_s": 39.35219013330472,
+      "e2e_s": 4.205929083000228
+    },
+    {
+      "seq": 37,
+      "round": 9,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870843.292392,
+      "ttft_s": 5.426689708001504,
+      "decode_tok_s": 33.63975530389497,
+      "e2e_s": 9.20203366700298
+    },
+    {
+      "seq": 38,
+      "round": 9,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870848.787092,
+      "ttft_s": 0.15351204200123902,
+      "decode_tok_s": 23.77792800727167,
+      "e2e_s": 5.494644625003275
+    },
+    {
+      "seq": 39,
+      "round": 9,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870855.2799518,
+      "ttft_s": 0.497925582996686,
+      "decode_tok_s": 21.184964738593365,
+      "e2e_s": 6.492795749996731
+    },
+    {
+      "seq": 40,
+      "round": 10,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870861.8180192,
+      "ttft_s": 0.49846733400045196,
+      "decode_tok_s": 21.028279851358835,
+      "e2e_s": 6.5380035000052885
+    },
+    {
+      "seq": 41,
+      "round": 10,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870867.6030972,
+      "ttft_s": 0.1735975409974344,
+      "decode_tok_s": 22.632600305026564,
+      "e2e_s": 5.785020082999836
+    },
+    {
+      "seq": 42,
+      "round": 10,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870876.7761111,
+      "ttft_s": 5.380361499999708,
+      "decode_tok_s": 33.4847875497382,
+      "e2e_s": 9.173173041002883
+    },
+    {
+      "seq": 43,
+      "round": 10,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870881.011528,
+      "ttft_s": 0.9628214589974959,
+      "decode_tok_s": 38.80637054217764,
+      "e2e_s": 4.235524833995441
+    },
+    {
+      "seq": 44,
+      "round": 11,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870890.11407,
+      "ttft_s": 5.4009919590025675,
+      "decode_tok_s": 34.309243325533664,
+      "e2e_s": 9.1026761250032
+    },
+    {
+      "seq": 45,
+      "round": 11,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870894.380841,
+      "ttft_s": 0.9753112910038908,
+      "decode_tok_s": 38.585043412937395,
+      "e2e_s": 4.266789499997685
+    },
+    {
+      "seq": 46,
+      "round": 11,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870900.61097,
+      "ttft_s": 0.43789387500146404,
+      "decode_tok_s": 21.92606606899297,
+      "e2e_s": 6.2301373750015046
+    },
+    {
+      "seq": 47,
+      "round": 11,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870906.244003,
+      "ttft_s": 0.15177595800196286,
+      "decode_tok_s": 23.170117540578698,
+      "e2e_s": 5.633020332999877
+    },
+    {
+      "seq": 48,
+      "round": 12,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870911.764742,
+      "ttft_s": 0.15146445800201036,
+      "decode_tok_s": 23.653672792692547,
+      "e2e_s": 5.520660583002609
+    },
+    {
+      "seq": 49,
+      "round": 12,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870918.2242508,
+      "ttft_s": 0.499281541997334,
+      "decode_tok_s": 21.3082231129348,
+      "e2e_s": 6.459470499998133
+    },
+    {
+      "seq": 50,
+      "round": 12,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870922.440982,
+      "ttft_s": 0.988101374998223,
+      "decode_tok_s": 39.33651533215978,
+      "e2e_s": 4.216698374999396
+    },
+    {
+      "seq": 51,
+      "round": 12,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870931.613687,
+      "ttft_s": 5.4639075840023,
+      "decode_tok_s": 34.24391937023536,
+      "e2e_s": 9.172640042001149
+    },
+    {
+      "seq": 52,
+      "round": 13,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870935.844764,
+      "ttft_s": 0.969113125000149,
+      "decode_tok_s": 38.93455488764933,
+      "e2e_s": 4.231037750003452
+    },
+    {
+      "seq": 53,
+      "round": 13,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870945.025434,
+      "ttft_s": 5.447678165997786,
+      "decode_tok_s": 34.02243421736587,
+      "e2e_s": 9.180591916003323
+    },
+    {
+      "seq": 54,
+      "round": 13,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870950.802243,
+      "ttft_s": 0.1517934170042281,
+      "decode_tok_s": 22.578112435585084,
+      "e2e_s": 5.776755792001495
+    },
+    {
+      "seq": 55,
+      "round": 13,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870957.619621,
+      "ttft_s": 0.500535207997018,
+      "decode_tok_s": 20.105387985801304,
+      "e2e_s": 6.817314583000552
+    },
+    {
+      "seq": 56,
+      "round": 14,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796870964.398358,
+      "ttft_s": 0.5651166669995291,
+      "decode_tok_s": 20.439352738810946,
+      "e2e_s": 6.778674291999778
+    },
+    {
+      "seq": 57,
+      "round": 14,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796870970.294668,
+      "ttft_s": 0.17146729199885158,
+      "decode_tok_s": 22.184417006082242,
+      "e2e_s": 5.896253208004055
+    },
+    {
+      "seq": 58,
+      "round": 14,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870979.386003,
+      "ttft_s": 5.380580124998232,
+      "decode_tok_s": 34.225957460985725,
+      "e2e_s": 9.091257083004166
+    },
+    {
+      "seq": 59,
+      "round": 14,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870983.741515,
+      "ttft_s": 0.9576986249958281,
+      "decode_tok_s": 37.377972512004234,
+      "e2e_s": 4.355467125002178
+    },
+    {
+      "seq": 60,
+      "round": 15,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796870992.902507,
+      "ttft_s": 5.4790206250036135,
+      "decode_tok_s": 34.49354625015259,
+      "e2e_s": 9.160912708000978
+    },
+    {
+      "seq": 61,
+      "round": 15,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796870997.106113,
+      "ttft_s": 0.9708728330006124,
+      "decode_tok_s": 39.286688305045686,
+      "e2e_s": 4.203562250004325
+    },
+    {
+      "seq": 62,
+      "round": 15,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871003.345885,
+      "ttft_s": 0.4423511669956497,
+      "decode_tok_s": 21.906698839044566,
+      "e2e_s": 6.239713749993825
+    },
+    {
+      "seq": 63,
+      "round": 15,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871008.860835,
+      "ttft_s": 0.15341516700573266,
+      "decode_tok_s": 23.687682934987528,
+      "e2e_s": 5.514896667002176
+    },
+    {
+      "seq": 64,
+      "round": 16,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871014.366726,
+      "ttft_s": 0.15111516600154573,
+      "decode_tok_s": 23.717830095902595,
+      "e2e_s": 5.505784124994534
+    },
+    {
+      "seq": 65,
+      "round": 16,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871021.033786,
+      "ttft_s": 0.4866580000016256,
+      "decode_tok_s": 20.54920445545627,
+      "e2e_s": 6.666996959000244
+    },
+    {
+      "seq": 66,
+      "round": 16,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871025.6984022,
+      "ttft_s": 1.254208791993733,
+      "decode_tok_s": 37.2399475960389,
+      "e2e_s": 4.664569374996063
+    },
+    {
+      "seq": 67,
+      "round": 16,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871036.305883,
+      "ttft_s": 6.401825916000234,
+      "decode_tok_s": 30.19845227743096,
+      "e2e_s": 10.607384333001391
+    },
+    {
+      "seq": 68,
+      "round": 17,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871041.118772,
+      "ttft_s": 1.2430745840028976,
+      "decode_tok_s": 35.57697603507862,
+      "e2e_s": 4.812841834005667
+    },
+    {
+      "seq": 69,
+      "round": 17,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871051.85071,
+      "ttft_s": 6.481028792004508,
+      "decode_tok_s": 29.876921787795837,
+      "e2e_s": 10.731847458999255
+    },
+    {
+      "seq": 70,
+      "round": 17,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871057.6402152,
+      "ttft_s": 0.16650008300348418,
+      "decode_tok_s": 22.586204270981202,
+      "e2e_s": 5.789450791002309
+    },
+    {
+      "seq": 71,
+      "round": 17,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871064.0458088,
+      "ttft_s": 0.4754453330024262,
+      "decode_tok_s": 21.416401840095038,
+      "e2e_s": 6.40553437500057
+    },
+    {
+      "seq": 72,
+      "round": 18,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871070.652778,
+      "ttft_s": 0.574605709000025,
+      "decode_tok_s": 21.05350975373696,
+      "e2e_s": 6.606906708999304
+    },
+    {
+      "seq": 73,
+      "round": 18,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871076.53364,
+      "ttft_s": 0.173949417003314,
+      "decode_tok_s": 22.25413799326645,
+      "e2e_s": 5.880806334003864
+    },
+    {
+      "seq": 74,
+      "round": 18,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871087.346834,
+      "ttft_s": 6.521371250004449,
+      "decode_tok_s": 29.592096833201683,
+      "e2e_s": 10.813102750005783
+    },
+    {
+      "seq": 75,
+      "round": 18,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871092.008132,
+      "ttft_s": 1.2415204160060966,
+      "decode_tok_s": 37.13789501461857,
+      "e2e_s": 4.66125175000343
+    },
+    {
+      "seq": 76,
+      "round": 19,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871102.6441212,
+      "ttft_s": 6.408969166994211,
+      "decode_tok_s": 30.045791740757902,
+      "e2e_s": 10.635900124994805
+    },
+    {
+      "seq": 77,
+      "round": 19,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871107.4364748,
+      "ttft_s": 1.24081699999806,
+      "decode_tok_s": 35.7601293553719,
+      "e2e_s": 4.792304791997594
+    },
+    {
+      "seq": 78,
+      "round": 19,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871113.9267468,
+      "ttft_s": 0.47330745899671456,
+      "decode_tok_s": 21.107388181660284,
+      "e2e_s": 6.490212333999807
+    },
+    {
+      "seq": 79,
+      "round": 19,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871119.616723,
+      "ttft_s": 0.16452595799637493,
+      "decode_tok_s": 22.984982277689877,
+      "e2e_s": 5.689920416996756
+    },
+    {
+      "seq": 80,
+      "round": 20,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871125.2210948,
+      "ttft_s": 0.15479895799944643,
+      "decode_tok_s": 23.305273821591122,
+      "e2e_s": 5.60425574999681
+    },
+    {
+      "seq": 81,
+      "round": 20,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871131.7626739,
+      "ttft_s": 0.49795170899596997,
+      "decode_tok_s": 21.014337530485385,
+      "e2e_s": 6.5415157919997
+    },
+    {
+      "seq": 82,
+      "round": 20,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871136.308701,
+      "ttft_s": 1.2040377500015893,
+      "decode_tok_s": 38.00236905988925,
+      "e2e_s": 4.5459779590019025
+    },
+    {
+      "seq": 83,
+      "round": 20,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871145.8759391,
+      "ttft_s": 5.861679917004949,
+      "decode_tok_s": 34.274006766164945,
+      "e2e_s": 9.567156417004298
+    },
+    {
+      "seq": 84,
+      "round": 21,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871150.088494,
+      "ttft_s": 0.9549868749963935,
+      "decode_tok_s": 38.98723045805455,
+      "e2e_s": 4.212510541001393
+    },
+    {
+      "seq": 85,
+      "round": 21,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871159.245051,
+      "ttft_s": 5.451617332997557,
+      "decode_tok_s": 34.27969817937266,
+      "e2e_s": 9.156478083001275
+    },
+    {
+      "seq": 86,
+      "round": 21,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871165.008658,
+      "ttft_s": 0.1565368750016205,
+      "decode_tok_s": 22.650392249484913,
+      "e2e_s": 5.763552917000197
+    },
+    {
+      "seq": 87,
+      "round": 21,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871171.570899,
+      "ttft_s": 0.4965711659970111,
+      "decode_tok_s": 20.93793873256547,
+      "e2e_s": 6.562177790998248
+    },
+    {
+      "seq": 88,
+      "round": 22,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871178.062986,
+      "ttft_s": 0.4878814589974354,
+      "decode_tok_s": 21.152248765101184,
+      "e2e_s": 6.492023624996364
+    },
+    {
+      "seq": 89,
+      "round": 22,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871184.01771,
+      "ttft_s": 0.1708734589992673,
+      "decode_tok_s": 21.958082150859543,
+      "e2e_s": 5.954666916994029
+    },
+    {
+      "seq": 90,
+      "round": 22,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871193.120895,
+      "ttft_s": 5.410969083000964,
+      "decode_tok_s": 34.39786137387197,
+      "e2e_s": 9.103105041001982
+    },
+    {
+      "seq": 91,
+      "round": 22,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871197.312255,
+      "ttft_s": 0.9569292500018491,
+      "decode_tok_s": 39.26614714746827,
+      "e2e_s": 4.191315541000222
+    },
+    {
+      "seq": 92,
+      "round": 23,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871206.96397,
+      "ttft_s": 5.954637249997177,
+      "decode_tok_s": 34.35266450188131,
+      "e2e_s": 9.651631082997483
+    },
+    {
+      "seq": 93,
+      "round": 23,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871211.153814,
+      "ttft_s": 0.9637146660024882,
+      "decode_tok_s": 39.36713710291892,
+      "e2e_s": 4.1897985830000835
+    },
+    {
+      "seq": 94,
+      "round": 23,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871217.330761,
+      "ttft_s": 0.44067145900044125,
+      "decode_tok_s": 22.14022043986852,
+      "e2e_s": 6.176888916997996
+    },
+    {
+      "seq": 95,
+      "round": 23,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871222.920825,
+      "ttft_s": 0.15298112500022398,
+      "decode_tok_s": 23.358547252449647,
+      "e2e_s": 5.590009500003362
+    },
+    {
+      "seq": 96,
+      "round": 24,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871228.421982,
+      "ttft_s": 0.15132595899922308,
+      "decode_tok_s": 23.739788736446272,
+      "e2e_s": 5.501042625000991
+    },
+    {
+      "seq": 97,
+      "round": 24,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871235.103453,
+      "ttft_s": 0.4978733329990064,
+      "decode_tok_s": 20.53858061184847,
+      "e2e_s": 6.681408500000543
+    },
+    {
+      "seq": 98,
+      "round": 24,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871239.319695,
+      "ttft_s": 0.989303624999593,
+      "decode_tok_s": 39.357296391160695,
+      "e2e_s": 4.216196540997771
+    },
+    {
+      "seq": 99,
+      "round": 24,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871248.654895,
+      "ttft_s": 5.435624874997302,
+      "decode_tok_s": 32.56873874072277,
+      "e2e_s": 9.335118832997978
+    },
+    {
+      "seq": 100,
+      "round": 25,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871253.300101,
+      "ttft_s": 1.0200658750036382,
+      "decode_tok_s": 35.03408128251555,
+      "e2e_s": 4.645157916005701
+    },
+    {
+      "seq": 101,
+      "round": 25,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871262.6100101,
+      "ttft_s": 5.504042458000185,
+      "decode_tok_s": 33.3706293120816,
+      "e2e_s": 9.30982833300368
+    },
+    {
+      "seq": 102,
+      "round": 25,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871268.1159658,
+      "ttft_s": 0.15108654099458363,
+      "decode_tok_s": 23.71718083253906,
+      "e2e_s": 5.505901457996515
+    },
+    {
+      "seq": 103,
+      "round": 25,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871274.503586,
+      "ttft_s": 0.4921335840044776,
+      "decode_tok_s": 21.542315127486475,
+      "e2e_s": 6.387558667003759
+    },
+    {
+      "seq": 104,
+      "round": 26,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871280.886677,
+      "ttft_s": 0.49742083300225204,
+      "decode_tok_s": 21.57824471174465,
+      "e2e_s": 6.383031249999476
+    },
+    {
+      "seq": 105,
+      "round": 26,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871286.58816,
+      "ttft_s": 0.173532000000705,
+      "decode_tok_s": 22.974563291667874,
+      "e2e_s": 5.70142829100223
+    },
+    {
+      "seq": 106,
+      "round": 26,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871295.539129,
+      "ttft_s": 5.308277292002458,
+      "decode_tok_s": 34.86548374756789,
+      "e2e_s": 8.950891250002314
+    },
+    {
+      "seq": 107,
+      "round": 26,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871299.692781,
+      "ttft_s": 0.9631404999963706,
+      "decode_tok_s": 39.8065994797199,
+      "e2e_s": 4.153608832995815
+    },
+    {
+      "seq": 108,
+      "round": 27,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871308.755187,
+      "ttft_s": 5.333762583002681,
+      "decode_tok_s": 34.06183873181128,
+      "e2e_s": 9.062324833001185
+    },
+    {
+      "seq": 109,
+      "round": 27,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871312.960714,
+      "ttft_s": 0.981727583995962,
+      "decode_tok_s": 39.39558181646515,
+      "e2e_s": 4.205481708995649
+    },
+    {
+      "seq": 110,
+      "round": 27,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871318.919828,
+      "ttft_s": 0.4394767909980146,
+      "decode_tok_s": 23.00921452331644,
+      "e2e_s": 5.959057665997534
+    },
+    {
+      "seq": 111,
+      "round": 27,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871324.335706,
+      "ttft_s": 0.14809400000376627,
+      "decode_tok_s": 24.10927462434005,
+      "e2e_s": 5.4158252909983275
+    },
+    {
+      "seq": 112,
+      "round": 28,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871329.744303,
+      "ttft_s": 0.16130154200072866,
+      "decode_tok_s": 24.20363124673028,
+      "e2e_s": 5.408487916996819
+    },
+    {
+      "seq": 113,
+      "round": 28,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871336.9990249,
+      "ttft_s": 0.48503579100361094,
+      "decode_tok_s": 18.760430987967403,
+      "e2e_s": 7.254655708005885
+    },
+    {
+      "seq": 114,
+      "round": 28,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871341.9894102,
+      "ttft_s": 1.151693540996348,
+      "decode_tok_s": 33.08506616640097,
+      "e2e_s": 4.990333249996183
+    },
+    {
+      "seq": 115,
+      "round": 28,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871351.4815822,
+      "ttft_s": 5.450909792001767,
+      "decode_tok_s": 31.426825842711192,
+      "e2e_s": 9.492090250001638
+    },
+    {
+      "seq": 116,
+      "round": 29,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871355.8755789,
+      "ttft_s": 1.0177611670005717,
+      "decode_tok_s": 37.61687146917449,
+      "e2e_s": 4.3939522090004175
+    },
+    {
+      "seq": 117,
+      "round": 29,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871365.3558679,
+      "ttft_s": 5.53807775000314,
+      "decode_tok_s": 32.21655341749029,
+      "e2e_s": 9.480205332998594
+    },
+    {
+      "seq": 118,
+      "round": 29,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871370.83584,
+      "ttft_s": 0.16319870800361969,
+      "decode_tok_s": 23.88713011274238,
+      "e2e_s": 5.479917333002959
+    },
+    {
+      "seq": 119,
+      "round": 29,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871377.20284,
+      "ttft_s": 0.4823121250010445,
+      "decode_tok_s": 21.581903387092176,
+      "e2e_s": 6.366938291001134
+    },
+    {
+      "seq": 120,
+      "round": 30,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871383.776021,
+      "ttft_s": 0.48806554100156063,
+      "decode_tok_s": 20.871003821030698,
+      "e2e_s": 6.5731175410037395
+    },
+    {
+      "seq": 121,
+      "round": 30,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871390.213098,
+      "ttft_s": 0.17225424999924144,
+      "decode_tok_s": 20.272287682136366,
+      "e2e_s": 6.437015709001571
+    },
+    {
+      "seq": 122,
+      "round": 30,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871399.565275,
+      "ttft_s": 5.633161958998244,
+      "decode_tok_s": 34.149989403727695,
+      "e2e_s": 9.352094041998498
+    },
+    {
+      "seq": 123,
+      "round": 30,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871403.7442508,
+      "ttft_s": 0.9666657499983557,
+      "decode_tok_s": 39.53646402321835,
+      "e2e_s": 4.178932208000333
+    },
+    {
+      "seq": 124,
+      "round": 31,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871412.849181,
+      "ttft_s": 5.43706787499832,
+      "decode_tok_s": 34.626220911086136,
+      "e2e_s": 9.104851791998954
+    },
+    {
+      "seq": 125,
+      "round": 31,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871417.014387,
+      "ttft_s": 0.954235624994908,
+      "decode_tok_s": 39.553005369616535,
+      "e2e_s": 4.165163040997868
+    },
+    {
+      "seq": 126,
+      "round": 31,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871423.077612,
+      "ttft_s": 0.4390410409978358,
+      "decode_tok_s": 22.581483983396744,
+      "e2e_s": 6.06316704100027
+    },
+    {
+      "seq": 127,
+      "round": 31,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871428.498932,
+      "ttft_s": 0.1487935830009519,
+      "decode_tok_s": 24.087564557651568,
+      "e2e_s": 5.4212673750007525
+    },
+    {
+      "seq": 128,
+      "round": 32,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871433.978122,
+      "ttft_s": 0.14930133299640147,
+      "decode_tok_s": 23.829958606599735,
+      "e2e_s": 5.478775666997535
+    },
+    {
+      "seq": 129,
+      "round": 32,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871440.2607412,
+      "ttft_s": 0.48643900000024587,
+      "decode_tok_s": 21.91139086603641,
+      "e2e_s": 6.28255879200151
+    },
+    {
+      "seq": 130,
+      "round": 32,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871444.512197,
+      "ttft_s": 1.0348259170059464,
+      "decode_tok_s": 39.483309596750196,
+      "e2e_s": 4.251412625002558
+    },
+    {
+      "seq": 131,
+      "round": 32,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871453.522727,
+      "ttft_s": 5.346698790999653,
+      "decode_tok_s": 34.664325926818044,
+      "e2e_s": 9.010452082999109
+    },
+    {
+      "seq": 132,
+      "round": 33,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871457.696894,
+      "ttft_s": 0.9667772090033395,
+      "decode_tok_s": 39.597068647737075,
+      "e2e_s": 4.17412441700435
+    },
+    {
+      "seq": 133,
+      "round": 33,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871466.8499641,
+      "ttft_s": 5.372811583001749,
+      "decode_tok_s": 33.59672371096694,
+      "e2e_s": 9.152990667003905
+    },
+    {
+      "seq": 134,
+      "round": 33,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871472.5393999,
+      "ttft_s": 0.15118420899671037,
+      "decode_tok_s": 22.93183909102014,
+      "e2e_s": 5.689381500000309
+    },
+    {
+      "seq": 135,
+      "round": 33,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871479.553765,
+      "ttft_s": 0.485388334003801,
+      "decode_tok_s": 19.452096847014854,
+      "e2e_s": 7.014302000003227
+    },
+    {
+      "seq": 136,
+      "round": 34,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871486.469298,
+      "ttft_s": 0.5051344170060474,
+      "decode_tok_s": 19.81193224423896,
+      "e2e_s": 6.915469459003361
+    },
+    {
+      "seq": 137,
+      "round": 34,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871492.783755,
+      "ttft_s": 0.17867091700463789,
+      "decode_tok_s": 20.698611129325343,
+      "e2e_s": 6.314398334005091
+    },
+    {
+      "seq": 138,
+      "round": 34,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871502.39821,
+      "ttft_s": 5.799158958005137,
+      "decode_tok_s": 33.28825621158639,
+      "e2e_s": 9.61437187500269
+    },
+    {
+      "seq": 139,
+      "round": 34,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871506.7173288,
+      "ttft_s": 1.0382534579985077,
+      "decode_tok_s": 38.7104787626119,
+      "e2e_s": 4.319073167003808
+    },
+    {
+      "seq": 140,
+      "round": 35,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871515.929739,
+      "ttft_s": 5.450358250003774,
+      "decode_tok_s": 33.75936814163532,
+      "e2e_s": 9.212330333000864
+    },
+    {
+      "seq": 141,
+      "round": 35,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871520.231812,
+      "ttft_s": 0.9734790000002249,
+      "decode_tok_s": 38.15527889870546,
+      "e2e_s": 4.30202791600459
+    },
+    {
+      "seq": 142,
+      "round": 35,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871526.71504,
+      "ttft_s": 0.4416582499979995,
+      "decode_tok_s": 21.021424244060828,
+      "e2e_s": 6.483167042002606
+    },
+    {
+      "seq": 143,
+      "round": 35,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871532.360847,
+      "ttft_s": 0.15309633300057612,
+      "decode_tok_s": 23.12199099965525,
+      "e2e_s": 5.645751957999892
+    },
+    {
+      "seq": 144,
+      "round": 36,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871538.0553532,
+      "ttft_s": 0.15132774999801768,
+      "decode_tok_s": 22.912482817613412,
+      "e2e_s": 5.694208790999255
+    },
+    {
+      "seq": 145,
+      "round": 36,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871544.832003,
+      "ttft_s": 0.5319914580031764,
+      "decode_tok_s": 20.33775282442776,
+      "e2e_s": 6.776586917003442
+    },
+    {
+      "seq": 146,
+      "round": 36,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871549.115572,
+      "ttft_s": 0.9990619589952985,
+      "decode_tok_s": 38.667462419057934,
+      "e2e_s": 4.2835237919935025
+    },
+    {
+      "seq": 147,
+      "round": 36,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871558.3060548,
+      "ttft_s": 5.431413500002236,
+      "decode_tok_s": 33.78610931999376,
+      "e2e_s": 9.190404125001805
+    },
+    {
+      "seq": 148,
+      "round": 37,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871562.5435882,
+      "ttft_s": 0.9892248750038561,
+      "decode_tok_s": 39.09839211227438,
+      "e2e_s": 4.237488958002359
+    },
+    {
+      "seq": 149,
+      "round": 37,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871572.5691168,
+      "ttft_s": 6.1608217079992755,
+      "decode_tok_s": 32.862686402356545,
+      "e2e_s": 10.025439832999837
+    },
+    {
+      "seq": 150,
+      "round": 37,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871578.2847528,
+      "ttft_s": 0.16100966700469144,
+      "decode_tok_s": 22.86428179680755,
+      "e2e_s": 5.715579499999876
+    },
+    {
+      "seq": 151,
+      "round": 37,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871584.9844952,
+      "ttft_s": 0.4826992500020424,
+      "decode_tok_s": 20.428105672507133,
+      "e2e_s": 6.69967995800107
+    },
+    {
+      "seq": 152,
+      "round": 38,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871591.9477649,
+      "ttft_s": 0.4971568750042934,
+      "decode_tok_s": 19.641215691505646,
+      "e2e_s": 6.963205625004775
+    },
+    {
+      "seq": 153,
+      "round": 38,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871598.33203,
+      "ttft_s": 0.1732010830019135,
+      "decode_tok_s": 20.447767189508646,
+      "e2e_s": 6.384203542002069
+    },
+    {
+      "seq": 154,
+      "round": 38,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871618.9951308,
+      "ttft_s": 6.233689625005354,
+      "decode_tok_s": 8.801654101095078,
+      "e2e_s": 20.66291691600054
+    },
+    {
+      "seq": 155,
+      "round": 38,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871630.012424,
+      "ttft_s": 2.196050999998988,
+      "decode_tok_s": 14.3974712145557,
+      "e2e_s": 11.017109874999733
+    },
+    {
+      "seq": 156,
+      "round": 39,
+      "dtype": "bf16",
+      "prompt_tokens": 512,
+      "t": 1796871652.207783,
+      "ttft_s": 11.860844792005082,
+      "decode_tok_s": 12.289239541859704,
+      "e2e_s": 22.195179542002734
+    },
+    {
+      "seq": 157,
+      "round": 39,
+      "dtype": "bf16",
+      "prompt_tokens": 128,
+      "t": 1796871663.9879098,
+      "ttft_s": 2.665874624995922,
+      "decode_tok_s": 13.93446435853734,
+      "e2e_s": 11.780022582999663
+    },
+    {
+      "seq": 158,
+      "round": 39,
+      "dtype": "fp32",
+      "prompt_tokens": 512,
+      "t": 1796871678.273628,
+      "ttft_s": 0.9098335410017171,
+      "decode_tok_s": 9.494828579935325,
+      "e2e_s": 14.285596375004388
+    },
+    {
+      "seq": 159,
+      "round": 39,
+      "dtype": "fp32",
+      "prompt_tokens": 128,
+      "t": 1796871696.259255,
+      "ttft_s": 0.7561294169936446,
+      "decode_tok_s": 7.371167981153127,
+      "e2e_s": 17.985480374998588
+    }
+  ]
+}

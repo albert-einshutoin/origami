@@ -1,0 +1,168 @@
+{
+  "build": {
+    "variant": "gguf:artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+    "name": "gguf-qwen3-0.6b-tied-q4_k_m",
+    "kind": "gguf",
+    "gguf": {
+      "file": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+      "bytes": 396704640,
+      "tensor_types": {
+        "F32": 113,
+        "Q6_K": 29,
+        "Q4_K": 168
+      }
+    },
+    "params": {
+      "total": 596049920,
+      "ffn_layers": 37748736
+    },
+    "build_s": 7.688382541993633
+  },
+  "serve": {
+    "device": "mps",
+    "dtype": "fp32",
+    "rss_after_build_bytes": 1712357376,
+    "footprint_after_build_bytes": 3863021776,
+    "perf": [
+      {
+        "prompt_tokens": 128,
+        "output_tokens": 128,
+        "warmup": 2,
+        "repeats": 5,
+        "ttft_s": {
+          "median": 0.0769105419749394,
+          "min": 0.07620970899006352,
+          "max": 0.08593320898944512,
+          "stdev": 0.004978160897930929,
+          "n": 5
+        },
+        "decode_tok_s": {
+          "median": 37.28231267507167,
+          "min": 36.90021265201054,
+          "max": 37.446911822782084,
+          "stdev": 0.20391572384947743,
+          "n": 5
+        },
+        "e2e_s": {
+          "median": 3.4918993749888614,
+          "min": 3.4678662499936763,
+          "max": 3.5182984579878394,
+          "stdev": 0.01919925194844446,
+          "n": 5
+        },
+        "rss_end_bytes": 1869266944,
+        "peak_rss_sampled_bytes": 1869266944,
+        "peak_footprint_sampled_bytes": 4073654768
+      },
+      {
+        "prompt_tokens": 512,
+        "output_tokens": 128,
+        "warmup": 2,
+        "repeats": 5,
+        "ttft_s": {
+          "median": 0.24481062500854023,
+          "min": 0.24418908401275985,
+          "max": 0.25617962499381974,
+          "stdev": 0.005092368206407818,
+          "n": 5
+        },
+        "decode_tok_s": {
+          "median": 34.27978684862311,
+          "min": 34.0472293380611,
+          "max": 34.43673350106624,
+          "stdev": 0.1450400772517931,
+          "n": 5
+        },
+        "e2e_s": {
+          "median": 3.960934916016413,
+          "min": 3.9329287500004284,
+          "max": 3.9744128749880474,
+          "stdev": 0.015444827831092332,
+          "n": 5
+        },
+        "rss_end_bytes": 1871151104,
+        "peak_rss_sampled_bytes": 1871167488,
+        "peak_footprint_sampled_bytes": 4077423088
+      }
+    ],
+    "peak_footprint_bytes": 6313629288,
+    "peak_rss_bytes": 6983909376,
+    "load_avg_start": [
+      2.5234375,
+      2.5048828125,
+      3.5224609375
+    ],
+    "eval": {
+      "conversation": {
+        "n": 25,
+        "pass_rate": 0.36,
+        "rubric_mean": 0.8,
+        "check_rates": {
+          "non_empty": 1.0,
+          "japanese": 0.96,
+          "finished": 0.76,
+          "no_loop": 0.44,
+          "no_think_tag": 1.0,
+          "on_topic": 0.64
+        },
+        "seconds": 240.3719873749942
+      },
+      "extraction": {
+        "n": 25,
+        "exact_rate": 0.64,
+        "field_accuracy": 0.8552631578947368,
+        "json_rate": 1.0,
+        "seconds": 28.652329999982612
+      },
+      "tool_calling": {
+        "n": 28,
+        "exact_rate": 0.39285714285714285,
+        "name_accuracy": 0.39285714285714285,
+        "decision_accuracy": 0.39285714285714285,
+        "parse_rate": 1.0,
+        "seconds": 29.917222917021718
+      }
+    }
+  },
+  "profile": {
+    "device": "mps",
+    "dtype": "fp32",
+    "seed": 0,
+    "prompt_tokens": [
+      128,
+      512
+    ],
+    "output_tokens": 128,
+    "warmup": 2,
+    "repeats": 5,
+    "eval_limit": 0
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "d6156ca521575d3fdd9279e80917e84f64589588",
+      "dirty": true,
+      "dirty_ignores": "results"
+    }
+  }
+}

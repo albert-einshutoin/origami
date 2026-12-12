@@ -1,0 +1,34 @@
+[project]
+name = "origami"
+version = "0.0.1"
+description = "ORIGAMI research foundation (Phase 0): reproducible Qwen3-0.6B baseline, eval set, FFN activation capture."
+requires-python = "==3.12.*"
+dependencies = [
+    "gguf==0.19.0",
+    "huggingface-hub>=2.6.0",
+    "lm-eval[hf]==0.4.13",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "psutil>=7.2.2",
+    "safetensors>=0.8.0",
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
+]
+
+[project.scripts]
+origami-baseline = "origami.cli:main"
+origami-h2 = "origami.dtype_bench:main"
+origami-rescore = "origami.evals.rescore:main"
+origami-public-bench = "origami.public.bench:main"
+origami-ffn = "origami.ffn.sweep:main"
+origami-e01 = "origami.ffn.llamacpp:main"
+origami-e01-tiers = "origami.tiers.run:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

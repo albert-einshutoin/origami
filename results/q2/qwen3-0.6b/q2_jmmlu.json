@@ -1,0 +1,306 @@
+{
+  "job": "Q2 arm T: tied Q4_K_M GGUF, JMMLU stratified screen sample (compared with JB)",
+  "summary": {
+    "k": 63,
+    "n": 200,
+    "acc": 0.315,
+    "wilson95": [
+      0.2546232099022851,
+      0.3823495608573036
+    ],
+    "per_subject": {
+      "abstract_algebra": {
+        "k": 1,
+        "n": 3
+      },
+      "anatomy": {
+        "k": 0,
+        "n": 4
+      },
+      "astronomy": {
+        "k": 2,
+        "n": 3
+      },
+      "business_ethics": {
+        "k": 2,
+        "n": 3
+      },
+      "clinical_knowledge": {
+        "k": 1,
+        "n": 4
+      },
+      "college_biology": {
+        "k": 3,
+        "n": 3
+      },
+      "college_chemistry": {
+        "k": 2,
+        "n": 4
+      },
+      "college_computer_science": {
+        "k": 1,
+        "n": 3
+      },
+      "college_mathematics": {
+        "k": 1,
+        "n": 4
+      },
+      "college_medicine": {
+        "k": 2,
+        "n": 4
+      },
+      "college_physics": {
+        "k": 0,
+        "n": 3
+      },
+      "computer_security": {
+        "k": 2,
+        "n": 4
+      },
+      "conceptual_physics": {
+        "k": 0,
+        "n": 3
+      },
+      "econometrics": {
+        "k": 1,
+        "n": 4
+      },
+      "electrical_engineering": {
+        "k": 1,
+        "n": 3
+      },
+      "elementary_mathematics": {
+        "k": 0,
+        "n": 3
+      },
+      "formal_logic": {
+        "k": 0,
+        "n": 4
+      },
+      "global_facts": {
+        "k": 0,
+        "n": 3
+      },
+      "high_school_biology": {
+        "k": 2,
+        "n": 4
+      },
+      "high_school_chemistry": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_computer_science": {
+        "k": 1,
+        "n": 3
+      },
+      "high_school_european_history": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_geography": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_macroeconomics": {
+        "k": 1,
+        "n": 3
+      },
+      "high_school_mathematics": {
+        "k": 1,
+        "n": 3
+      },
+      "high_school_microeconomics": {
+        "k": 1,
+        "n": 4
+      },
+      "high_school_physics": {
+        "k": 0,
+        "n": 4
+      },
+      "high_school_psychology": {
+        "k": 0,
+        "n": 4
+      },
+      "high_school_statistics": {
+        "k": 1,
+        "n": 4
+      },
+      "human_aging": {
+        "k": 0,
+        "n": 4
+      },
+      "human_sexuality": {
+        "k": 2,
+        "n": 4
+      },
+      "international_law": {
+        "k": 2,
+        "n": 4
+      },
+      "japanese_civics": {
+        "k": 1,
+        "n": 3
+      },
+      "japanese_geography": {
+        "k": 1,
+        "n": 3
+      },
+      "japanese_history": {
+        "k": 2,
+        "n": 4
+      },
+      "japanese_idiom": {
+        "k": 1,
+        "n": 3
+      },
+      "jurisprudence": {
+        "k": 0,
+        "n": 3
+      },
+      "logical_fallacies": {
+        "k": 2,
+        "n": 4
+      },
+      "machine_learning": {
+        "k": 2,
+        "n": 4
+      },
+      "management": {
+        "k": 0,
+        "n": 3
+      },
+      "marketing": {
+        "k": 2,
+        "n": 4
+      },
+      "medical_genetics": {
+        "k": 3,
+        "n": 4
+      },
+      "miscellaneous": {
+        "k": 1,
+        "n": 3
+      },
+      "moral_disputes": {
+        "k": 1,
+        "n": 3
+      },
+      "nutrition": {
+        "k": 1,
+        "n": 4
+      },
+      "philosophy": {
+        "k": 1,
+        "n": 4
+      },
+      "prehistory": {
+        "k": 1,
+        "n": 4
+      },
+      "professional_accounting": {
+        "k": 1,
+        "n": 3
+      },
+      "professional_medicine": {
+        "k": 2,
+        "n": 4
+      },
+      "professional_psychology": {
+        "k": 2,
+        "n": 4
+      },
+      "public_relations": {
+        "k": 2,
+        "n": 3
+      },
+      "security_studies": {
+        "k": 1,
+        "n": 3
+      },
+      "sociology": {
+        "k": 1,
+        "n": 4
+      },
+      "virology": {
+        "k": 0,
+        "n": 3
+      },
+      "world_history": {
+        "k": 1,
+        "n": 4
+      },
+      "world_religions": {
+        "k": 1,
+        "n": 4
+      }
+    }
+  },
+  "paired_vs_jb": {
+    "jb_k": 71,
+    "both_correct": 53,
+    "t_only": 10,
+    "jb_only": 18,
+    "neither": 119,
+    "jb_records_sha256": "4f70fcdab33525a391257dc4c345431f84807013538713483634ddf4a83d8acf"
+  },
+  "lm_eval": {
+    "metrics": {
+      "acc": {
+        "value": 0.315,
+        "stderr": 0.032928657464464904
+      }
+    },
+    "n_shot": 0,
+    "n_samples": 200,
+    "n_samples_total": 7536,
+    "dataset": "nlp-waseda/JMMLU",
+    "dataset_name": null,
+    "revision": "3637b25e444ccfdcde4d23a783cbe8e674faa01b",
+    "task_version": 1.0
+  },
+  "items": {
+    "path": "evals/jmmlu_screen/items.tsv",
+    "sha256_at_run": "d9c59f2e033fab6836ce130d434ffc399304fa9c1f36c69c143a8b4ba43d2467",
+    "n": 200,
+    "seed": 20261211
+  },
+  "model": {
+    "path": "artifacts/q2/qwen3-0.6b-tied-q4_k_m.gguf",
+    "bytes": 396704640,
+    "sha256": "d3cc1186378e47edc7f3667a7c49ccb12a5b0ec444bdb62fca07a23b62f75f41"
+  },
+  "runtime": {
+    "scorer": "llama-score (native/llama_score.cpp)",
+    "llama_cpp": {
+      "tag": "b13151",
+      "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+    },
+    "tokenizer": {
+      "add_bos": false,
+      "bos": 151643,
+      "eos": 151645,
+      "n_ctx": 2304,
+      "n_vocab": 151936
+    }
+  },
+  "settings": {
+    "score_ctx": 2048,
+    "n_ctx": 2049,
+    "threads": 4,
+    "n_gpu_layers": 99,
+    "num_fewshot": 0,
+    "seed": 0,
+    "bootstrap_iters": 100000,
+    "task": "jmmlu"
+  },
+  "wall_s": 46.912840667006094,
+  "peak_rss_bytes": {
+    "llama_score": 817823744,
+    "driver": 567394304
+  },
+  "git": {
+    "commit": "d6156ca521575d3fdd9279e80917e84f64589588",
+    "dirty": true
+  },
+  "records_file": "q2_jmmlu_records.jsonl"
+}

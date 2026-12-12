@@ -1,0 +1,29 @@
+{
+  "summary": {
+    "conversation": {
+      "n": 200,
+      "pass_rate": 0.745,
+      "rubric_mean": 0.9541666666666667,
+      "check_rates": {
+        "non_empty": 1.0,
+        "japanese": 0.975,
+        "finished": 0.815,
+        "no_loop": 0.98,
+        "no_think_tag": 1.0,
+        "on_topic": 0.955
+      },
+      "seconds": 949.2996755409986,
+      "errors": 0
+    }
+  },
+  "records_file": "results/e01_tiers/lfm3-1.7b/e19_q4_repeat_records.jsonl",
+  "arm": {
+    "samplers": [
+      "penalties",
+      "top_k"
+    ],
+    "repeat_penalty": 1.1,
+    "repeat_last_n": 64
+  },
+  "wall_s": 951.3796035420091
+}

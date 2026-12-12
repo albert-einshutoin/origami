@@ -1,0 +1,128 @@
+# E01 per RAM tier + E19 (decode penalties against loops). `make e01-tiers` uses [full];
+# `make e01-tiers-quick` uses [quick] (Qwen3-0.6B only, small subsets, results/quick/e01_tiers/).
+# Pre-registration: docs/experiment-log.md, "E01 per RAM tier and E19". Do not edit after the runs start.
+
+[settings]
+quant_type = "Q4_K_M"             # plain llama-quantize, no imatrix (D18 recipe)
+threads = 4                        # CPU threads, same as Phase 1 E01
+headroom_fraction = 0.6            # model-process budget = 0.6 x tier RAM (GiB); the rest is OS + other apps
+fit_ctx_prompt = 1536              # fit run: CPU, llama-bench -pg 1536,512 -lm none (one 2048-token context), f16 KV
+fit_ctx_gen = 512
+bench_prompts = [128, 512]         # speed runs: llama-bench Metal and CPU, 5 repetitions
+bench_gen = 128
+bench_reps = 5
+ttft_prompt = 512                  # TTFT(p) = p / pp_p t/s + 1 / tg t/s, reported for p = 512
+server_ctx = 4096                  # own eval: llama-server context (prompt <= ~1k tokens + 512 generated)
+eval_set = "eval_v2"
+eval_limit = 0                     # 0 = all 200 items per category
+public_tasks = ["arc_easy", "arc_challenge", "hellaswag", "piqa", "winogrande", "jmmlu"]
+public_limit = 200                 # first 200 items per task, 0-shot (Phase 1 profile, D23)
+ppl_context = 2048
+ppl_stride = 2048
+ppl_windows = 40
+score_ctx = 2048
+
+[quick]
+models = ["qwen3-0.6b"]
+eval_limit = 5
+public_limit = 10
+ppl_windows = 2
+bench_reps = 2
+bench_prompts = [128]
+bench_gen = 16
+ttft_prompt = 128
+fit_ctx_prompt = 128
+fit_ctx_gen = 16
+
+# E19 arms (applied to the conversation category only; arm "none" is the plain greedy own eval).
+# Greedy = samplers [..., "top_k"] with top_k = 1, so each penalty acts on the logits before the argmax.
+[e19.repeat]
+samplers = ["penalties", "top_k"]
+repeat_penalty = 1.1
+repeat_last_n = 64
+
+[e19.dry]
+samplers = ["dry", "top_k"]
+dry_multiplier = 0.8
+dry_base = 1.75
+dry_allowed_length = 2
+dry_penalty_last_n = 4096           # = server_ctx (whole context); the server rejects -1
+
+# Tiers: RAM in GiB. The 4-8 GB tier is measured at both ends.
+[tiers]
+T1 = 1
+T2 = 2
+T4 = 4
+T8 = 8
+
+# Hypotheses (pre-registered; docs/experiment-log.md). E01-T*: predicted pick per tier.
+[predicted_picks]
+T1 = "lfm2.5-230m"
+T2 = "lfm3-1.7b"
+T4 = "qwen3.5-2b"
+T8 = "gemma-4-e4b-it"
+
+# E01-Q: Q4_K_M / BF16 WikiText-2 PPL ratio predicted <= 1.05 (the Gate 2 PPL check only) for these;
+# every other candidate is predicted > 1.05.
+[predicted_ppl_within]
+models = ["lfm3-1.7b", "qwen3.5-2b", "qwen3.5-4b", "gemma-4-e4b-it"]
+
+# E19: the R22 kill test runs on this model's original weights (BF16 GGUF); arms also run on every tier pick.
+[e19_original]
+model = "qwen3-0.6b"
+min_baseline_loops = 5            # fewer loops than this at baseline: "not testable"
+kill_removal = 0.8                # R22 killed if the best no-harm arm removes >= 80 % of loops
+
+# Candidates. Open weights, post-trained chat models, pinned HF commits.
+# predicted_fit = the smallest tier whose budget the model is predicted to fit (a hypothesis, E01-F*);
+# fit and the tier picks are decided by measurement, never by this field.
+[models.qwen3-0-6b]
+key = "qwen3-0.6b"
+repo = "Qwen/Qwen3-0.6B"
+revision = "c1899de289a04d12100db370d81485cdf75e47ca"
+family = "Qwen3"
+predicted_fit = "T2"
+original_gguf = "artifacts/e01/qwen3-0.6b-bf16.gguf"   # Phase 1 E01 files, same recipe
+q4_gguf = "artifacts/e01/qwen3-0.6b-q4_k_m.gguf"
+
+[models.lfm2-5-230m]
+key = "lfm2.5-230m"
+repo = "LiquidAI/LFM2.5-230M"
+revision = "40cb2ad3b3044d5a41eee083a6103c8b523afa45"
+family = "LFM"
+predicted_fit = "T1"
+
+[models.qwen3-5-0-8b]
+key = "qwen3.5-0.8b"
+repo = "Qwen/Qwen3.5-0.8B"
+revision = "2fc06364715b967f1860aea9cf38778875588b17"
+family = "Qwen3.5"
+predicted_fit = "T2"
+
+[models.lfm3-1-7b]
+key = "lfm3-1.7b"
+repo = "LiquidAI/LFM3-1.7B"
+revision = "f382538cba9c99c6706a608e91c567c7b530b751"
+family = "LFM"
+predicted_fit = "T2"
+
+[models.qwen3-5-2b]
+key = "qwen3.5-2b"
+repo = "Qwen/Qwen3.5-2B"
+revision = "15852e8c16360a2fea060d615a32b45270f8a8fc"
+family = "Qwen3.5"
+predicted_fit = "T4"
+
+[models.qwen3-5-4b]
+key = "qwen3.5-4b"
+repo = "Qwen/Qwen3.5-4B"
+revision = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+family = "Qwen3.5"
+predicted_fit = "T8"
+
+[models.gemma-4-e4b-it]
+key = "gemma-4-e4b-it"
+repo = "google/gemma-4-E4B-it"
+revision = "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+family = "Gemma4"
+predicted_fit = "T8"
