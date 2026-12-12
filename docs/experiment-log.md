@@ -1062,6 +1062,19 @@ What this changes and what it does not:
 - **Owner questions, not applied.** Any change to a QR verdict, the 5 pp margin or n goes to the owner as a question with options. If a verdict-changing rule seems needed, the results list it as an owner question. R01 stays open with the owner and is not touched.
 - **Scope.** This stays within the stage-B own-eval procedure (same items, same reference, same statistic). It adds no candidate, no item past 200 and no public task, and it is one timing-sensitive job: nothing else runs alongside it.
 
+**QR noise check results (2026-12-12; run as registered in "QR noise check pre-registration", d111905, committed 12:55:31, before the first raw file at 12:55:36; no deviation).** The record is `results/qr/noise_bf16_conversation.json` (aggregates only, from `scripts/qr_noise_stats.py`). The re-run's per-item records stay local and ignored.
+- Inputs were checked before the run, and all matched: the BF16 GGUF sha256 `b3314af7…51cf6bac`, the config sha256 `5bd04877…`, `llama-server` at commit `f7c9e79` (b13151), and the 200 conversation item ids equal to the reference's. The run took one job, exit 0, 0 request errors, 946.75 s wall time and 4.30 GB peak RSS.
+- BF16 vs BF16 (reference = the E19 plain arm, re-run = this run):
+
+  | n | reference k | re-run k | both | reference only | re-run only | neither | d (pp) | paired 95 % (pp) | McNemar p | outputs byte-identical |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 200 | 78 | 78 | 78 | 0 | 0 | 122 | 0.0 | [−1.06, 1.06] | 1.0 | 200 / 200 |
+
+- **Reading (a), registered: zero flips.** Same-model generation and scoring are deterministic on this runtime: every one of the 200 outputs is byte-identical to the reference's. Run-to-run noise therefore does not explain the INCONCLUSIVE. Every candidate flip is an effect of the quantized file, and the width of the candidates' intervals comes from those flips at n = 200. The [−1.06, 1.06] pp interval is Newcombe's interval for 0 discordant pairs in 200, not measured noise.
+  - Tied Q6_K: 64 discordant items (31 + 33) against 0. Its interval [−8.82, 6.84] pp lies outside the BF16 vs BF16 interval at both ends. Reading (a).
+  - Tied Q8_0: 51 discordant items (31 + 20) against 0. Its interval [−1.52, 12.44] pp lies outside the BF16 vs BF16 interval at both ends. Reading (a).
+- **No verdict changes.** The tied Q6_K and the tied Q8_0 stay INCONCLUSIVE at stage B, and "no PASS confirmed among the searched candidates" stands. The 5 pp margin, n = 200 and the floors are unchanged. No verdict-changing rule follows from reading (a). The open questions stay with the owner, among them the item source past 200, which the own-eval procedure needs to enlarge an INCONCLUSIVE category.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
