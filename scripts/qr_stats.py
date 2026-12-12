@@ -9,7 +9,7 @@ FAIL (ddof1 and ddof0): exit 0 with a skip note; otherwise exit non-zero with no
 import json, math, os, sys
 from fractions import Fraction
 sys.path.insert(0, "src")
-from origami import paired
+from origami import paired, qr_own
 OUT = "results/qr/qwen3-0.6b"
 CAND = sys.argv[1] if len(sys.argv) > 1 else "T"
 STAGE_A_MARGIN = Fraction(1, 100)  # 1.0 pt
@@ -60,15 +60,7 @@ cfg = {"conversation": ("results/e01_tiers/qwen3-0.6b/e19_bf16_none_records.json
 out = {}
 for cat, (bp, key, floor) in cfg.items():
     b = recs(bp, cat, key); c = recs(f"{OUT}/{CAND}/own/own_records.jsonl", cat, key)
-    assert sorted(b) == sorted(c) and len(b) == 200
-    ids = sorted(b); t = paired.table([b[i] for i in ids], [c[i] for i in ids])
-    lo, hi = paired.newcombe_paired(t)
-    floor_ok = t.cand_k * 100 >= floor * t.n
-    lo_above, hi_within = paired.newcombe_vs_margin(t, OWN_MARGIN)
-    verdict = "FAIL" if (not floor_ok or lo_above) else ("PASS" if hi_within else "INCONCLUSIVE")
-    out[cat] = {"orig_k": t.orig_k, "cand_k": t.cand_k, "n": t.n, "both": t.both, "orig_only": t.orig_only,
-                "cand_only": t.cand_only, "neither": t.neither, "drop": str(t.drop), "drop_pp": 100*float(t.drop),
-                "newcombe95_pp": [100*lo, 100*hi], "mcnemar_p": paired.mcnemar_exact(t),
-                "floor_pct": floor, "floor_met": floor_ok, "verdict": verdict}
+    assert sorted(b) == sorted(c) and len(b) == 200  # the base run is always 200 per category (option C: qr_optionc_stats.py)
+    out[cat] = qr_own.endpoint(b, c, cat, floor, OWN_MARGIN)
 json.dump(out, open(f"{OUT}/{CAND}/own/own_stats.json", "w"), indent=2)
 print(json.dumps(out, indent=1))

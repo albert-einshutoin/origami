@@ -1169,6 +1169,159 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
 - **Status.** Q6_K conversation: pending option C (owner-authorized 2026-12-12). Everything else keeps its recorded verdict, and "no PASS confirmed among the searched candidates" still stands until option C ends.
 - **Not started.** Option C's pre-registration (look rule and item freeze) comes first. No item has been generated and no model has run under option C.
 
+**QR option C: pre-registration of the conversation batches (2026-12-12, before any model ran on them).** Owner picks for the item questions, verbatim: "1 (a), 2 (a), 3 (c)". They refine pick (2) "local generation" above.
+- **Generation (1a).** The coding agent wrote the new conversation items directly, the same way as the original 200 (91e231e). No model generated, rewrote or filtered any item. The author fixed each item's `must_include_any` keyword groups before any model ran. Two lenient groups were tightened during authoring, before the overlap check and the freeze.
+- **Topics (2a).** The same topic families as the original 200 eval_v2 conversation items (Japanese everyday-advice requests), with new wording: food and cooking; housework, laundry and tidying; money and household budget; health, sleep and the body; family, children and school; friends, work and manners; hobbies, games and sport; outings, travel and seasons; shopping and daily tools; letters, phrases and wording.
+- **Items stay private.** The items live in `evals/eval_v2/optionc/` (gitignored with the rest of `eval_v2/`). No item text appears in a commit, report or shared log. Only ids, counts and hashes are recorded. Batch records and server logs under `results/qr/**/optionc/` are gitignored too.
+- **Overlap (3c).** Every authored item was checked with two tests, and an item was replaced if either matched:
+  - A, the eval_v2 test: exact match or character-bigram Jaccard ≥ 0.5 on normalized text (the same normalization as `tests/test_eval_v2.py`).
+  - B, `ls1.EvalIndex`, built on each reference set.
+  - Reference sets: eval v1 (all categories), eval_v2 (all categories), calibration (all categories), the LS-1 v3 mix fit and hold-out. The LS-1 files were split into paragraphs, and test A also compared each line, which is stricter than whole units.
+  - Internal: test A on every pair of new items, and test B with one index set per item. For a matching pair the later item was dropped.
+  - Authored pool: 325 items in a fixed order. Checked: 325. Matched and replaced: 17 (16 external, 1 internal). The first 300 clean items in pool order were frozen.
+
+    | reference set | A exact | A near (≥ 0.5) | B EvalIndex |
+    |---|---|---|---|
+    | eval v1 | 0 | 3 | 3 (the same 3) |
+    | eval_v2 | 0 | 4 | 4 (the same 4) |
+    | calibration | 0 | 0 | 0 |
+    | LS-1 v3 fit | 0 | 1 | 9 (includes the A item) |
+    | LS-1 v3 hold-out | 0 | 0 | 1 |
+    | internal (pairs) | 0 | 1 | 1 (the same pair) |
+
+  - One item matched both eval v1 and eval_v2, so the external rows sum to 17 hits on 16 items.
+  - Re-check of the 300 frozen items: 0 matches under A and B against all five reference sets, and 0 internal pairs.
+- **Frozen batches.** Ids `convc-001`..`convc-100` (batch 1), `convc-101`..`convc-200` (batch 2), `convc-201`..`convc-300` (batch 3); schema `{"id", "user", "must_include_any"}`. The sha256 values are also held in `origami.qr_own.BATCH_SHA256` and checked by the runner before a server starts.
+  - batch1.jsonl `cc37f3d70d2e3e76548b904ce12c581e14c5fb6c38c7fb4b4bf1f0ef029b4cf7`
+  - batch2.jsonl `5fb5888e7b39488ba0723374ec708ca1cd10cae5c6d361cfa0723ce3980cc699`
+  - batch3.jsonl `49453837d43a77e2f05826d52b10eded7019f5e586a972ec738ee88c25734496`
+  - all 300 (batch1 ‖ batch2 ‖ batch3 bytes) `9fe63ade0adc659adcc422ff5bcfacf01b4a68d2a945f71f19a56acb05ac091d`
+  - manifest.json (ids, counts and hashes only) `7c003329d38d9992d0a92965103fdf4411f8da051aadeae47239091ed6fb28d7`
+- **Models.** Only these two, checked at run time:
+  - BF16 reference `artifacts/e01/qwen3-0.6b-bf16.gguf`, 1,509,347,264 bytes, sha256 `b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac`.
+  - Tied Q6_K `artifacts/q2/qwen3-0.6b-tied-q6_k.gguf`, 495,106,944 bytes, sha256 `3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22`.
+  - BF16 is scored on the same new items under the same runtime and settings as the candidate.
+- **Runtime (pinned to the original 200's own-eval path).** llama.cpp b13151 (`f7c9e791ea1695e3c3ae5912e387d707d37284d3`), `llama-server` sha256 `21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9`; `experiments/e01_tiers.toml` sha256 `5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c` (server_ctx 4,096, 4 threads). Server flags: `-c 4096 -ngl 99 -t 4 -np 1 --jinja --reasoning-format deepseek`, one fresh server per batch and model. Request: the user turn only, greedy (`top_k` 1, seed 0, no prompt cache), 512 new tokens, thinking off, plain arm, eval set `eval_v2`. Scoring: `runner.score("conversation", …)`, the same `pass` key as the original 200. `scripts/qr_optionc_run.py` repeats `serve.run_category`'s loop on the batch file; `serve.py`, `runner.py` and `scoring.py` are unchanged.
+- **Looks and stop rule.** Endpoint: tied Q6_K conversation only, floor 30 %, Newcombe paired 95 % vs the 5 pp margin (`qr_own.endpoint`), joined to the original 200 pairs (`qr_own.join`). Batches run in order; one heavy job at a time. For K = 1, 2, 3:
+  1. `uv run python scripts/qr_optionc_run.py bf16 K`
+  2. `uv run python scripts/qr_optionc_run.py tied-q6_k K`
+  3. `uv run python scripts/qr_optionc_stats.py tied-q6_k K` → look at n = 200 + 100·K.
+  - Stop at the first PASS or FAIL. INCONCLUSIVE at n = 300 or 400 → next batch. INCONCLUSIVE at n = 500 stays INCONCLUSIVE. Nothing runs past 500, and no batch is re-scored after its records exist (a run that crashes writes no records and may be restarted).
+  - No other candidate, category, margin, floor or n changes.
+- **Not run.** At this commit no model has run on any option C item.
+
+**QR option C: amendment 1, rubric-leniency rule (2026-12-12, declared before it is computed or applied).** Codex verified 5547f9a: FAIL. Two findings: the look CLI accepted unregistered candidates and ids, and some frozen keyword groups are generic. This is a pre-scoring amendment: no option C item has been scored and no model has run on any of them. The rule below is declared here first; its threshold, the lenient items and the new hashes are recorded in a later commit.
+- **Control count.** For an item with keyword groups G and a set of stand-in responses R, the control count is the number of r in R for which the scorer's `on_topic` check holds, i.e. `scoring.score_conversation(r, G, True)["checks"]["on_topic"]` (every group has a keyword that occurs in the normalized r). R is the `user` text of the original 200 eval_v2 conversation items.
+- **Reference distribution.** For each of the original 200 items: its own groups against the other 199 original questions.
+- **Threshold.** T = max(P95, 3), where P95 is the nearest-rank 95th percentile of the 200 original control counts (the 190th smallest value).
+- **Lenient.** A frozen option C item is lenient if its control count against all 200 original questions is above T. The rule is applied once to all 300 frozen items.
+- **Replacement.** Each lenient item is replaced in place (same id, same batch, same position) by a new item written directly by the coding agent, in the same topic family. Lenient ids are handled in ascending order; replacement candidates are appended to the private pool in authoring order. A candidate is accepted only if:
+  - it passes the overlap checks A and B against the five reference sets (eval v1, eval_v2, calibration, LS-1 v3 fit and hold-out);
+  - it passes A and B against every other item of the new 300-item set (internal);
+  - its own control count is ≤ T.
+  Otherwise another candidate is written for the same id, until one is accepted.
+- **Re-freeze.** The batches are rewritten with the accepted replacements. `BATCH_IDS` is unchanged; `BATCH_SHA256`, the manifest and all hashes are updated, and the whole new set is re-checked (A + B external and internal, leniency) before the amendment commit.
+
+**QR option C: amendment 1 applied (2026-12-12, still before any scoring).** No option C item had been scored, no model had run on any of them and no `llama-server` was started for option C, before or during this amendment. It changes two things against 5547f9a:
+- **Gates in code** (committed in 65d71e7, which also declared the rule above).
+  - `scripts/qr_optionc_stats.py` exits non-zero and writes nothing unless:
+    - the candidate is `tied-q6_k`;
+    - for every batch 1..K, the record ids equal `qr_own.BATCH_IDS[k]` in order, and every record carries `BATCH_SHA256[k]` and its model's pinned GGUF sha256 (`qr_own.MODEL_SHA256`);
+    - for K ≥ 2, the look at K − 1 exists, was written by the same look code (`code_sha256` over `qr_own.py` and the stats script), equals its recomputation from the records, and is INCONCLUSIVE.
+  - The stop rule is therefore enforced in code. `scripts/qr_optionc_run.py` checks the `llama-server` sha256 (`21666bf2…b9deb9`) before the batch, config and model, and writes the batch and model sha256 into every record.
+- **Rubric-leniency rule, applied as declared.**
+  - The original 200 control counts give a nearest-rank P95 of 14, so T = max(14, 3) = 14.
+  - 14 items were excluded by the control-threshold check and replaced in place; of the 16 replacement candidates written, 2 were rejected as near-duplicates; ids withheld.
+- **Re-check of the re-frozen 300.** 0 matches under A or B against eval v1, eval_v2, calibration, LS-1 v3 fit and hold-out; 0 internal pairs; 0 lenient items (largest control count 14). Ids and order are unchanged.
+- **New hashes** (they supersede the ones in the pre-registration above):
+  - batch1.jsonl `af6a8a2522d23dcc20e8ef8b2d7c11efa322a9305852ee9318f1b99fca6788d6`
+  - batch2.jsonl `8c757a85f0e80b24da1963e83a14b5b993c1bd521bfd2beadeb774c9bbad0700`
+  - batch3.jsonl `68bf7907b0c2a4f4a4e25ec9d8c6bb4d150e74ff064938532b84fca934833aed`
+  - all 300 `6b6205b78d74a61e830e8a680490648bb51990175db30e7193c46b52887b1b76`
+  - manifest.json `eefe0a0fecec77544d6a34080d0e81d7967ddc7bb946ba517723b528380f30d1`
+- Models, runtime, per-look commands and the stop rule are unchanged from the pre-registration (the look CLI's only accepted candidate is `tied-q6_k`).
+
+**QR option C: amendment 2 (2026-12-12, still before any scoring).** A codex re-check of 1f0126a found two gaps in the look CLI, both shown with synthetic records only. No option C item had been scored, no model had run on any of them, and no `llama-server` was started for option C, before or during this amendment. Only the gate code changes. The items, hashes, leniency rule, endpoint, margin, floor, n and stop rule are unchanged.
+- **Strict record types.** Records are no longer coerced with `bool(...)`. Every record the endpoint reads must be an object with a string id and a `score` object whose `pass` is a real JSON boolean. That covers both models' original 200 conversation records and every batch record. A string, number, null, list, object or missing `pass` is refused, and so is a malformed record. Before this fix, a candidate batch with `pass` set to the JSON string `"false"` was counted as passing and produced a PASS at n = 300.
+- **Every earlier look is re-checked.** For look K, the CLI recomputes every look 1..K−1 from the records itself, and refuses unless each one is INCONCLUSIVE. The stored files do not decide this. It then requires each look file 1..K−1 to exist, to carry the same `code_sha256`, and to equal its recomputation in full. Before this fix, only look K−1 was checked: with K = 1 recomputing to FAIL and no K = 1 file, a forged but self-consistent K = 2 INCONCLUSIVE file let K = 3 write the look at n = 500.
+- In both cases the CLI exits non-zero and writes no look file. The tests for these cases were written first; they fail on 1f0126a and pass after the fix.
+
+**QR option C: look K = 1 (2026-12-12): INCONCLUSIVE at n = 300.** The codex re-check passed the amended pre-registration at fee5de2, and the owner authorized look K = 1 only. Batch 1 (convc-001..100) was scored as registered, from a clean tree at fee5de2, one heavy job at a time. Commands, in order:
+1. `qr_optionc_run.py bf16 1`
+2. `qr_optionc_run.py tied-q6_k 1`
+3. `qr_optionc_stats.py tied-q6_k 1`
+
+Each exited 0 and nothing was refused. The runners recorded:
+- llama-server `21666bf2…b9deb9` (b13151, f7c9e79);
+- batch1 `af6a8a25…6788d6`;
+- config `5bd04877…1cec6c`;
+- BF16 GGUF `b3314af7…cf6bac` and tied Q6_K GGUF `3ef4b833…fe2f22`, all equal to the pins;
+- 0 request errors on either model.
+
+| | BF16 | tied Q6_K |
+|---|---:|---|
+| batch 1 passes (of 100) | 34 | 33 |
+| n = 300 passes (original 200 + batch 1) | **112** | **113** |
+
+- Paired cells: both 68, BF16 only 44, Q6_K only 45, neither 143. Drop −1/300 (−0.33 pp). Newcombe paired 95 %: [−6.50, 5.84] pp. McNemar exact p = 1.0.
+- Floor: 30 % (113/300 = 37.7 %), met.
+- Verdict: **INCONCLUSIVE**. The upper bound 5.84 pp is above the 5 pp margin, and the lower bound is not above it.
+- The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look300.json`, with `code_sha256` `fce8d6cb…396548`.
+- The per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
+- **K = 2 is not started.** Under the stop rule it would be next, but the owner reserved it until codex verifies K = 1.
+
+**QR option C: look K = 2 (2026-12-12): INCONCLUSIVE at n = 400.** The codex check passed look K = 1 at e2cfd95. Because K = 1 was INCONCLUSIVE, the registered rule continues to K = 2, and the owner authorized K = 2 only. Batch 2 (convc-101..200) was scored as registered, from a clean tree at e2cfd95, one heavy job at a time. Commands, in order:
+1. `qr_optionc_run.py bf16 2`
+2. `qr_optionc_run.py tied-q6_k 2`
+3. `qr_optionc_stats.py tied-q6_k 2`
+
+Each exited 0 and nothing was refused. The runners recorded:
+- llama-server `21666bf2…b9deb9` (b13151, f7c9e79);
+- batch2 `8c757a85…0700`;
+- config `5bd04877…1cec6c`;
+- BF16 GGUF `b3314af7…cf6bac` and tied Q6_K GGUF `3ef4b833…fe2f22`, all equal to the pins;
+- 0 request errors on either model.
+
+The stats CLI recomputed look K = 1 from the records as INCONCLUSIVE, and the stored look K = 1 file matched that recomputation.
+
+| | BF16 | tied Q6_K |
+|---|---:|---|
+| batch 2 passes (of 100) | 42 | 38 |
+| n = 400 passes (original 200 + batches 1–2) | **154** | **151** |
+
+- Paired cells: both 96, BF16 only 58, Q6_K only 55, neither 191. Drop 3/400 (0.75 pp). Newcombe paired 95 %: [−4.46, 5.96] pp. McNemar exact p = 0.851.
+- Floor: 30 % (151/400 = 37.75 %), met.
+- Verdict: **INCONCLUSIVE**. The upper bound 5.96 pp is above the 5 pp margin, and the lower bound is not above it.
+- The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look400.json`, with `code_sha256` `fce8d6cb…396548`.
+- Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
+- **K = 3 is not started.** Under the stop rule it would be next (n = 500, the last look), but the owner reserved it until codex verifies K = 2.
+
+**QR option C: look K = 3, final (2026-12-12): INCONCLUSIVE at n = 500. The tied Q6_K conversation endpoint is INCONCLUSIVE.** The codex check passed look K = 2 at 382d4dd. Because K = 2 was INCONCLUSIVE, the registered rule continues to the last look, K = 3. Batch 3 (convc-201..300) was scored as registered, from a clean tree at 382d4dd, one heavy job at a time. Commands, in order:
+1. `qr_optionc_run.py bf16 3`
+2. `qr_optionc_run.py tied-q6_k 3`
+3. `qr_optionc_stats.py tied-q6_k 3`
+
+Each exited 0 and nothing was refused. The runners recorded:
+- llama-server `21666bf2…b9deb9` (b13151, f7c9e79);
+- batch3 `68bf7907…833aed`;
+- config `5bd04877…1cec6c`;
+- BF16 GGUF `b3314af7…cf6bac` and tied Q6_K GGUF `3ef4b833…fe2f22`, all equal to the pins;
+- 0 request errors on either model.
+
+The stats CLI recomputed looks K = 1 and K = 2 from the records as INCONCLUSIVE, and the stored look files matched those recomputations.
+
+| | BF16 | tied Q6_K |
+|---|---:|---|
+| batch 3 passes (of 100) | 40 | 39 |
+| n = 500 passes (original 200 + batches 1–3) | **194** | **190** |
+
+- Paired cells: both 122, BF16 only 72, Q6_K only 68, neither 238. Drop 4/500 (0.8 pp). Newcombe paired 95 %: [−3.84, 5.44] pp. McNemar exact p = 0.800.
+- Floor: 30 % (190/500 = 38.0 %), met.
+- Verdict: **INCONCLUSIVE**. The upper bound 5.44 pp is above the 5 pp margin, and the lower bound is not above it.
+- Under the registration ("INCONCLUSIVE at n = 500 stays INCONCLUSIVE. Nothing runs past 500"), this is the final verdict for the tied Q6_K conversation endpoint under option C. No further look, batch or re-score is registered.
+- The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look500.json`, with `code_sha256` `fce8d6cb…396548`.
+- Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
