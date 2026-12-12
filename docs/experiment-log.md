@@ -1210,6 +1210,18 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
   - No other candidate, category, margin, floor or n changes.
 - **Not run.** At this commit no model has run on any option C item.
 
+**QR option C: amendment 1, rubric-leniency rule (2026-12-12, declared before it is computed or applied).** Codex verified 5547f9a: FAIL. Two findings: the look CLI accepted unregistered candidates and ids, and some frozen keyword groups are generic. This is a pre-scoring amendment: no option C item has been scored and no model has run on any of them. The rule below is declared here first; its threshold, the lenient items and the new hashes are recorded in a later commit.
+- **Control count.** For an item with keyword groups G and a set of stand-in responses R, the control count is the number of r in R for which the scorer's `on_topic` check holds, i.e. `scoring.score_conversation(r, G, True)["checks"]["on_topic"]` (every group has a keyword that occurs in the normalized r). R is the `user` text of the original 200 eval_v2 conversation items.
+- **Reference distribution.** For each of the original 200 items: its own groups against the other 199 original questions.
+- **Threshold.** T = max(P95, 3), where P95 is the nearest-rank 95th percentile of the 200 original control counts (the 190th smallest value).
+- **Lenient.** A frozen option C item is lenient if its control count against all 200 original questions is above T. The rule is applied once to all 300 frozen items.
+- **Replacement.** Each lenient item is replaced in place (same id, same batch, same position) by a new item written directly by the coding agent, in the same topic family. Lenient ids are handled in ascending order; replacement candidates are appended to the private pool in authoring order. A candidate is accepted only if:
+  - it passes the overlap checks A and B against the five reference sets (eval v1, eval_v2, calibration, LS-1 v3 fit and hold-out);
+  - it passes A and B against every other item of the new 300-item set (internal);
+  - its own control count is ≤ T.
+  Otherwise another candidate is written for the same id, until one is accepted.
+- **Re-freeze.** The batches are rewritten with the accepted replacements. `BATCH_IDS` is unchanged; `BATCH_SHA256`, the manifest and all hashes are updated, and the whole new set is re-checked (A + B external and internal, leniency) before the amendment commit.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").

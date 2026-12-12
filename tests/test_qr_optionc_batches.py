@@ -89,8 +89,44 @@ def test_score_batch_mirrors_run_category():
                     "usage": {"completion_tokens": 5, "prompt_tokens": 3}, "timings": {}}
 
     items = [{"id": "convc-x", "user": "q", "must_include_any": [["テスト"]]}]
-    summary, records = run.score_batch(Fake(), items)
+    summary, records = run.score_batch(Fake(), items, batch_sha="b" * 64, model_sha="m" * 64)
     assert records[0]["id"] == "convc-x" and records[0]["category"] == "conversation"
     assert records[0]["score"] == runner.score("conversation", items[0], "これはテスト用の出力です。", True)
     assert summary["n"] == 1 and summary["errors"] == 0
     assert json.dumps(records, ensure_ascii=False)
+
+
+def test_pinned_model_hashes_match_qr_run():
+    qr_run = importlib.import_module("qr_run")
+    assert qr_own.MODEL_SHA256 == {k: qr_run.MODELS[k][1] for k in run.ALLOWED_MODELS}
+
+
+def test_llama_server_binary_hash_mismatch_is_refused_before_any_server(tmp_path, monkeypatch):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    (fake_bin / "llama-server").write_bytes(b"not the pinned binary")
+    monkeypatch.setattr(serve, "BIN", fake_bin)
+
+    def no_server(*a, **k):
+        raise AssertionError("a server was started")
+
+    monkeypatch.setattr(serve, "Server", no_server)
+    monkeypatch.setattr(run.qr_run, "model_info", no_server)  # the binary is checked before the model is hashed
+    monkeypatch.setattr(sys, "argv", ["qr_optionc_run.py", "bf16", "1"])
+    with pytest.raises(SystemExit, match="llama-server sha256"):
+        run.main()
+
+
+def test_records_carry_the_batch_and_model_hashes():
+    class Fake:
+        def chat(self, body):
+            return {"choices": [{"message": {"content": "x"}, "finish_reason": "stop"}], "usage": {}, "timings": {}}
+
+    _, records = run.score_batch(Fake(), [{"id": "convc-x", "user": "q", "must_include_any": [["x"]]}],
+                                 batch_sha="b" * 64, model_sha="m" * 64)
+    assert records[0]["batch_sha256"] == "b" * 64 and records[0]["model_sha256"] == "m" * 64
+
+
+@pytest.mark.skipif(not (serve.BIN / "llama-server").is_file(), reason="local llama.cpp build absent")
+def test_the_local_llama_server_is_the_pinned_build():
+    assert run.check_server_binary() == run.LLAMA_SERVER_SHA256

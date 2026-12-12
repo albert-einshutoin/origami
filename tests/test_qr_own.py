@@ -97,43 +97,170 @@ def _write(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
-def _rows(d: dict) -> list[dict]:
-    return [{"id": i, "category": "conversation", "score": {"pass": ok}} for i, ok in d.items()]
+def _rows(d: dict, k: int | None = None, model: str | None = None) -> list[dict]:
+    extra = {} if k is None else {"batch_sha256": qr_own.BATCH_SHA256[k], "model_sha256": qr_own.MODEL_SHA256[model]}
+    return [{"id": i, "category": "conversation", "score": {"pass": ok}, **extra} for i, ok in d.items()]
 
 
-def _look_fixture(root: Path, k: int, dup: bool = False) -> None:
+def _flip(j: int) -> tuple[bool, bool]:
+    # 50 reference-only and 50 candidate-only passes: drop 0, wide interval, INCONCLUSIVE at 300 / 400 / 500
+    return j < 50, j >= 50
+
+
+def _all_pass(j: int) -> tuple[bool, bool]:
+    return True, True
+
+
+def _batch(k: int, cell=_flip) -> tuple[dict, dict]:
+    ids = qr_own.BATCH_IDS[k]
+    return {i: cell(j)[0] for j, i in enumerate(ids)}, {i: cell(j)[1] for j, i in enumerate(ids)}
+
+
+def _base_fixture(root: Path, cand: str = "tied-q6_k") -> None:
     o, c = _base()
     _write(root / "results/e01_tiers/qwen3-0.6b/e19_bf16_none_records.jsonl", _rows(o))
-    _write(root / OUT / "probe/own/own_records.jsonl", _rows(c))
+    _write(root / OUT / f"{cand}/own/own_records.jsonl", _rows(c))
     frozen = {"conversation": qr_own.endpoint(o, c, "conversation", 30), "extraction": {"verdict": "PASS"},
               "tool_calling": {"verdict": "PASS"}}
-    (root / OUT / "probe/own/own_stats.json").write_text(json.dumps(frozen))
-    for b in range(1, k + 1):
-        bo, bc = _pairs("c1" if dup else f"c{b}", 100, lambda j: True, lambda j: True)
-        _write(root / OUT / f"optionc/batch{b}/bf16_records.jsonl", _rows(bo))
-        _write(root / OUT / f"optionc/batch{b}/probe_records.jsonl", _rows(bc))
+    (root / OUT / f"{cand}/own/own_stats.json").write_text(json.dumps(frozen))
 
 
-def _run(root: Path, k: int) -> subprocess.CompletedProcess:
+def _write_batch(root: Path, k: int, bo: dict, bc: dict, cand: str = "tied-q6_k",
+                 orig_model: str = "bf16", cand_model: str = "tied-q6_k") -> None:
+    _write(root / OUT / f"optionc/batch{k}/bf16_records.jsonl", _rows(bo, k, orig_model))
+    _write(root / OUT / f"optionc/batch{k}/{cand}_records.jsonl", _rows(bc, k, cand_model))
+
+
+def _run(root: Path, k: int, cand: str = "tied-q6_k") -> subprocess.CompletedProcess:
     env = {**os.environ, "PYTHONPATH": str(REPO / "src")}
-    return subprocess.run([sys.executable, str(REPO / "scripts/qr_optionc_stats.py"), "probe", str(k)],
+    return subprocess.run([sys.executable, str(REPO / "scripts/qr_optionc_stats.py"), cand, str(k)],
                           cwd=root, env=env, capture_output=True, text=True)
 
 
-@pytest.mark.parametrize("k", [1, 2, 3])
-def test_look_script_writes_the_look_and_carries_frozen_endpoints(tmp_path, k):
-    _look_fixture(tmp_path, k)
-    r = _run(tmp_path, k)
-    assert r.returncode == 0, r.stderr
-    n = 200 + 100 * k
-    look = json.loads((tmp_path / OUT / f"probe/own/optionc_look{n}.json").read_text())
-    assert look["look_n"] == look["conversation"]["n"] == n
-    assert look["conversation"]["orig_k"] == 78 + 100 * k and look["conversation"]["cand_k"] == 80 + 100 * k
-    assert look["extraction"] == {"verdict": "PASS"} and look["tool_calling"] == {"verdict": "PASS"}
+def _looks(root: Path, cand: str = "tied-q6_k") -> list[str]:
+    d = root / OUT / f"{cand}/own"
+    return sorted(p.name for p in d.glob("optionc_look*.json")) if d.exists() else []
 
 
-def test_look_script_rejects_duplicate_ids_and_a_fourth_batch(tmp_path):
-    _look_fixture(tmp_path, 2, dup=True)
+def test_look_script_runs_the_registered_sequence_and_carries_frozen_endpoints(tmp_path):
+    _base_fixture(tmp_path)
+    for k in (1, 2, 3):
+        _write_batch(tmp_path, k, *_batch(k))
+        r = _run(tmp_path, k)
+        assert r.returncode == 0, r.stderr
+        n = 200 + 100 * k
+        look = json.loads((tmp_path / OUT / f"tied-q6_k/own/optionc_look{n}.json").read_text())
+        assert look["look_n"] == look["conversation"]["n"] == n and look["batches"] == k
+        assert look["conversation"]["orig_k"] == 78 + 50 * k and look["conversation"]["cand_k"] == 80 + 50 * k
+        assert look["conversation"]["verdict"] == "INCONCLUSIVE"
+        assert look["code_sha256"] == qr_own.look_code_sha256()
+        assert look["extraction"] == {"verdict": "PASS"} and look["tool_calling"] == {"verdict": "PASS"}
+
+
+def test_codex_counterexample_unregistered_candidate_and_ids_is_refused(tmp_path):
+    # codex's reproduction on 5547f9a: an unregistered candidate with 100 ids outside BATCH_IDS wrote optionc_look300
+    _base_fixture(tmp_path, cand="probe")
+    bo, bc = _pairs("c1", 100, lambda j: True, lambda j: True)
+    _write(tmp_path / OUT / "optionc/batch1/bf16_records.jsonl", _rows(bo))
+    _write(tmp_path / OUT / "optionc/batch1/probe_records.jsonl", _rows(bc))
+    r = _run(tmp_path, 1, cand="probe")
+    assert r.returncode != 0
+    assert _looks(tmp_path, "probe") == []
+
+
+@pytest.mark.parametrize("cand", ["probe", "tied-q8_0", "bf16"])
+def test_wrong_candidate_is_refused(tmp_path, cand):
+    _base_fixture(tmp_path, cand=cand)
+    _write_batch(tmp_path, 1, *_batch(1), cand=cand)
+    r = _run(tmp_path, 1, cand=cand)
+    assert r.returncode != 0 and "tied-q6_k" in r.stderr
+    assert _looks(tmp_path, cand) == []
+
+
+def test_wrong_id_is_refused(tmp_path):
+    _base_fixture(tmp_path)
+    bo, bc = _batch(1)
+    bo = {("convc-999" if i == "convc-050" else i): v for i, v in bo.items()}
+    bc = {("convc-999" if i == "convc-050" else i): v for i, v in bc.items()}
+    _write_batch(tmp_path, 1, bo, bc)
+    r = _run(tmp_path, 1)
+    assert r.returncode != 0 and "BATCH_IDS" in r.stderr
+    assert _looks(tmp_path) == []
+
+
+def test_ids_out_of_registered_order_are_refused(tmp_path):
+    _base_fixture(tmp_path)
+    bo, bc = _batch(1)
+    _write_batch(tmp_path, 1, dict(reversed(bo.items())), dict(reversed(bc.items())))
+    assert _run(tmp_path, 1).returncode != 0
+    assert _looks(tmp_path) == []
+
+
+@pytest.mark.parametrize("field,bad", [("batch_sha256", "0" * 64), ("model_sha256", "0" * 64)])
+def test_wrong_batch_or_model_hash_in_records_is_refused(tmp_path, field, bad):
+    _base_fixture(tmp_path)
+    bo, bc = _batch(1)
+    _write_batch(tmp_path, 1, bo, bc)
+    path = tmp_path / OUT / "optionc/batch1/tied-q6_k_records.jsonl"
+    rows = [json.loads(x) for x in path.read_text().splitlines()]
+    rows[7][field] = bad
+    _write(path, rows)
+    r = _run(tmp_path, 1)
+    assert r.returncode != 0 and field in r.stderr
+    assert _looks(tmp_path) == []
+
+
+def test_swapped_model_records_are_refused(tmp_path):
+    _base_fixture(tmp_path)
+    _write_batch(tmp_path, 1, *_batch(1), orig_model="tied-q6_k", cand_model="bf16")
+    assert _run(tmp_path, 1).returncode != 0
+    assert _looks(tmp_path) == []
+
+
+def test_k2_without_a_k1_inconclusive_look_is_refused(tmp_path):
+    _base_fixture(tmp_path)
+    for k in (1, 2):
+        _write_batch(tmp_path, k, *_batch(k))
     r = _run(tmp_path, 2)
-    assert r.returncode != 0 and "already used" in r.stderr
+    assert r.returncode != 0 and "look" in r.stderr
+    assert _looks(tmp_path) == []
+
+
+def test_k2_after_a_k1_pass_is_refused(tmp_path):
+    _base_fixture(tmp_path)
+    _write_batch(tmp_path, 1, *_batch(1, _all_pass))
+    assert _run(tmp_path, 1).returncode == 0
+    look1 = json.loads((tmp_path / OUT / "tied-q6_k/own/optionc_look300.json").read_text())
+    assert look1["conversation"]["verdict"] == "PASS"
+    _write_batch(tmp_path, 2, *_batch(2))
+    r = _run(tmp_path, 2)
+    assert r.returncode != 0 and "INCONCLUSIVE" in r.stderr
+    assert _looks(tmp_path) == ["optionc_look300.json"]
+
+
+@pytest.mark.parametrize("edit", ["verdict", "code", "cells"])
+def test_k2_after_an_edited_k1_look_is_refused(tmp_path, edit):
+    _base_fixture(tmp_path)
+    _write_batch(tmp_path, 1, *_batch(1, _all_pass))
+    assert _run(tmp_path, 1).returncode == 0
+    p = tmp_path / OUT / "tied-q6_k/own/optionc_look300.json"
+    look1 = json.loads(p.read_text())
+    if edit == "verdict":
+        look1["conversation"]["verdict"] = "INCONCLUSIVE"  # hand-edited PASS -> INCONCLUSIVE
+    elif edit == "code":
+        _write_batch(tmp_path, 1, *_batch(1))  # records now give INCONCLUSIVE, but the look was not rewritten ...
+        look1["conversation"] = qr_own.endpoint(*qr_own.join(_base(), [_batch(1)]), "conversation", 30)
+        look1["code_sha256"] = "0" * 64  # ... and claims another writer
+    else:
+        look1["conversation"]["verdict"] = "INCONCLUSIVE"
+        look1["conversation"]["cand_k"] -= 1
+    p.write_text(json.dumps(look1))
+    _write_batch(tmp_path, 2, *_batch(2))
+    assert _run(tmp_path, 2).returncode != 0
+    assert _looks(tmp_path) == ["optionc_look300.json"]
+
+
+def test_a_fourth_batch_is_refused(tmp_path):
+    _base_fixture(tmp_path)
     assert _run(tmp_path, 4).returncode != 0
+    assert _looks(tmp_path) == []

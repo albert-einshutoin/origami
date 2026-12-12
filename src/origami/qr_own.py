@@ -7,8 +7,10 @@ Only the conversation endpoint may have more than 200 matched items: 200 + 100 p
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
+from pathlib import Path
 
 from origami import paired
 
@@ -22,6 +24,12 @@ BATCH_SHA256 = {
     1: "cc37f3d70d2e3e76548b904ce12c581e14c5fb6c38c7fb4b4bf1f0ef029b4cf7",
     2: "5fb5888e7b39488ba0723374ec708ca1cd10cae5c6d361cfa0723ce3980cc699",
     3: "49453837d43a77e2f05826d52b10eded7019f5e586a972ec738ee88c25734496",
+}
+# Only this candidate is scored under option C; BF16 is the paired reference. GGUF sha256 as in scripts/qr_run.py.
+CANDIDATE, REFERENCE = "tied-q6_k", "bf16"
+MODEL_SHA256 = {
+    "bf16": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac",
+    "tied-q6_k": "3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22",
 }
 BATCH_IDS = {k: [f"convc-{i:03d}" for i in range((k - 1) * BATCH_N + 1, k * BATCH_N + 1)] for k in BATCH_SHA256}
 
@@ -75,3 +83,51 @@ def join(base: tuple[Mapping[str, bool], Mapping[str, bool]],
         orig.update(bo)
         cand.update(bc)
     return orig, cand
+
+
+def look_code_sha256() -> str:
+    """sha256 over the look code (this module, then scripts/qr_optionc_stats.py); stored in every look file."""
+    h = hashlib.sha256()
+    for p in (Path(__file__), Path(__file__).resolve().parents[2] / "scripts" / "qr_optionc_stats.py"):
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def check_batch_records(k: int, rows: Sequence[Mapping], model: str) -> dict[str, bool]:
+    """Batch K's records for MODEL as written by scripts/qr_optionc_run.py, or JoinError.
+
+    The ids must equal BATCH_IDS[k] in order, and every record must carry the registered batch sha256 and MODEL's
+    pinned GGUF sha256.
+    """
+    if k not in BATCH_SHA256:
+        raise JoinError(f"batch {k}: not registered (only {sorted(BATCH_SHA256)})")
+    if model not in MODEL_SHA256:
+        raise JoinError(f"model {model!r}: not pinned for option C")
+    if [r.get("id") for r in rows] != BATCH_IDS[k]:
+        raise JoinError(f"batch {k} / {model}: record ids differ from BATCH_IDS[{k}] (registered ids, in order)")
+    for r in rows:
+        if r.get("category") != EXTENDABLE:
+            raise JoinError(f"batch {k} / {model}: {r['id']} category is {r.get('category')!r}")
+        if r.get("batch_sha256") != BATCH_SHA256[k]:
+            raise JoinError(f"batch {k} / {model}: {r['id']} batch_sha256 differs from BATCH_SHA256[{k}]")
+        if r.get("model_sha256") != MODEL_SHA256[model]:
+            raise JoinError(f"batch {k} / {model}: {r['id']} model_sha256 differs from the pinned {model} GGUF")
+    return {r["id"]: bool(r["score"]["pass"]) for r in rows}
+
+
+def check_previous_look(k: int, prev: Mapping | None, recomputed: Mapping, code_sha: str) -> None:
+    """Stop rule in code: look K needs look K-1 written by this code, recomputable, and INCONCLUSIVE."""
+    if k == 1:
+        return
+    n_prev = BASE_N + BATCH_N * (k - 1)
+    if prev is None:
+        raise JoinError(f"look {k}: the look at n = {n_prev} does not exist (looks run in order)")
+    if prev.get("code_sha256") != code_sha:
+        raise JoinError(f"look {k}: the look at n = {n_prev} was not written by this look code")
+    if prev.get("look_n") != n_prev or prev.get("batches") != k - 1:
+        raise JoinError(f"look {k}: the look at n = {n_prev} has look_n / batches that do not match")
+    if dict(prev.get(EXTENDABLE, {})) != dict(recomputed):
+        raise JoinError(f"look {k}: the stored look at n = {n_prev} differs from its recomputation from the records")
+    if recomputed["verdict"] != "INCONCLUSIVE":
+        raise JoinError(f"look {k}: the look at n = {n_prev} is {recomputed['verdict']}, not INCONCLUSIVE; "
+                        "option C stopped there")
