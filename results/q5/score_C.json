@@ -1,0 +1,229 @@
+{
+  "build": {
+    "variant": "maps:.cache/q5/armC_maps.safetensors",
+    "name": "maps-armC_maps",
+    "kind": "maps",
+    "layers": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "maps_sha256": "db8f3deee683fd8be7b01b983e62ea1fa50c3be37e3af4c3ccee1528a7fe62e0",
+    "per_layer": {
+      "12": {
+        "k": 1536,
+        "index_sha": "392e6e259a58bf3e"
+      },
+      "13": {
+        "k": 1536,
+        "index_sha": "015b75f83436cce2"
+      },
+      "14": {
+        "k": 1536,
+        "index_sha": "9fb61f1160d7000a"
+      },
+      "15": {
+        "k": 1536,
+        "index_sha": "240835f6c7b6f053"
+      }
+    },
+    "params": {
+      "total": 577175552,
+      "ffn_layers": 18874368
+    },
+    "build_s": 2.9549097910057753
+  },
+  "score": {
+    "device": "cpu",
+    "dtype": "fp32",
+    "wikitext2": {
+      "dataset": "Salesforce/wikitext",
+      "config": "wikitext-2-raw-v1",
+      "split": "test",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "files": {
+        "test": {
+          "path": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+          "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+        }
+      },
+      "joiner": "\n\n",
+      "context": 2048,
+      "stride": 2048,
+      "n_tokens": 299078,
+      "n_windows": 40,
+      "n_scored": 81880,
+      "total_nll": 246594.6005859375,
+      "ppl": 20.32107514167966
+    },
+    "tasks": {
+      "arc_easy": {
+        "metrics": {
+          "acc": {
+            "value": 0.54,
+            "stderr": 0.03533045720097818
+          },
+          "acc_norm": {
+            "value": 0.5,
+            "stderr": 0.0354440602504168
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 2376,
+        "dataset": "allenai/ai2_arc",
+        "dataset_name": "ARC-Easy",
+        "revision": "210d026faf9955653af8916fad021475a3f00453",
+        "task_version": 1.0
+      },
+      "arc_challenge": {
+        "metrics": {
+          "acc": {
+            "value": 0.29,
+            "stderr": 0.03216633903375034
+          },
+          "acc_norm": {
+            "value": 0.315,
+            "stderr": 0.032928657464464904
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 1172,
+        "dataset": "allenai/ai2_arc",
+        "dataset_name": "ARC-Challenge",
+        "revision": "210d026faf9955653af8916fad021475a3f00453",
+        "task_version": 1.0
+      },
+      "hellaswag": {
+        "metrics": {
+          "acc": {
+            "value": 0.415,
+            "stderr": 0.034928138718973545
+          },
+          "acc_norm": {
+            "value": 0.51,
+            "stderr": 0.035436970729343695
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 10042,
+        "dataset": "Rowan/hellaswag",
+        "dataset_name": null,
+        "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+        "task_version": 1.0
+      },
+      "piqa": {
+        "metrics": {
+          "acc": {
+            "value": 0.65,
+            "stderr": 0.0338114785302567
+          },
+          "acc_norm": {
+            "value": 0.66,
+            "stderr": 0.03358032446172571
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 1838,
+        "dataset": "baber/piqa",
+        "dataset_name": null,
+        "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+        "task_version": 1.0
+      },
+      "winogrande": {
+        "metrics": {
+          "acc": {
+            "value": 0.56,
+            "stderr": 0.03518793763172075
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 1267,
+        "dataset": "allenai/winogrande",
+        "dataset_name": "winogrande_xl",
+        "revision": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+        "task_version": 1.0
+      },
+      "jmmlu": {
+        "metrics": {
+          "acc": {
+            "value": 0.21,
+            "stderr": 0.028873315391699354
+          }
+        },
+        "n_shot": 0,
+        "n_samples": 200,
+        "n_samples_total": 7536,
+        "dataset": "nlp-waseda/JMMLU",
+        "dataset_name": null,
+        "revision": "3637b25e444ccfdcde4d23a783cbe8e674faa01b",
+        "task_version": 1.0,
+        "macro": {
+          "macro_acc": 0.21032103210321032,
+          "n_subjects": 2,
+          "per_subject": {
+            "abstract_algebra": 0.24242424242424243,
+            "anatomy": 0.1782178217821782
+          }
+        }
+      }
+    },
+    "seconds": {
+      "wikitext2": 121.55497250001645,
+      "lm_eval": 178.74949858299806
+    }
+  },
+  "profile": {
+    "device": "cpu",
+    "dtype": "fp32",
+    "seed": 0,
+    "batch_size": 4,
+    "tasks": [
+      "arc_easy",
+      "arc_challenge",
+      "hellaswag",
+      "piqa",
+      "winogrande",
+      "jmmlu"
+    ],
+    "limit": 200,
+    "wikitext": {
+      "context": 2048,
+      "stride": 2048,
+      "max_windows": 40
+    }
+  },
+  "env": {
+    "machine": "Apple M4",
+    "macos": "27.0",
+    "arch": "arm64",
+    "ram_bytes": 34359738368,
+    "cpu_count_logical": 10,
+    "perf_cores": "4",
+    "efficiency_cores": "6",
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.27.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2"
+    },
+    "torch_num_threads": 4,
+    "mps_available": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "git": {
+      "commit": "ad2a6a5db7c784770a92761c405e3ff61a533e74",
+      "dirty": false,
+      "dirty_ignores": "results"
+    }
+  }
+}
