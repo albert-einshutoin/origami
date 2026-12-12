@@ -1102,6 +1102,17 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
   - the dedup counts;
   - a check that no exact string, raw or normalized, sits in both the fit and hold-out parts.
 - **Use.** The v2 files are written to a new ignored folder (`.cache/ls1/mix_v2/`) and become the LS-1 text mix for arm I and Q5. The first build is kept only as a record.
+- **Correction (v3, 2026-12-12; registered before any v3 build).**
+  - **Why.** The codex verification FAILed the v2 build (f7c9ea5) on one point only. Step 5's stop rule gives hold-out = ⌊drawn / 5⌋, which was 19.12–19.98 % per source. Owner pick 1b A asks for exactly 20 % of items per source.
+  - That stop rule came from the task brief, not from the owner, so this correction returns to the owner's pick. It is not a new decision.
+  - **Steps 4–5 now read:**
+    - Draw in seed order as before, with every 5th drawn unit (positions 5, 10, …) going to the hold-out.
+    - Once the source's fit quota is reached, keep drawing until the drawn count is a multiple of 5. That is at most 4 more units, and they go to fit or hold-out by the same every-5th rule. The last drawn unit is therefore always a hold-out unit.
+    - Then hold-out = drawn / 5 exactly, per source (20.00 %).
+  - **If a source runs out** before its fit quota or before a multiple of 5, the build stops and the owner decides.
+  - **Quotas:** the fit quotas stay as minimums, and the fit part may end a few units above them.
+  - **Nothing else changes:** the picks, filter scope (1a), dedup (1c), seed, tokenizer and input pins stay as registered.
+  - **Output:** the v3 files go to a new ignored folder, `.cache/ls1/mix_v3/`, with the record `results/ls1/ls1_mix_v3.json`. They become the LS-1 text mix for arm I and Q5. v1 and v2 stay untouched, as records only.
 
 **LS-1 v2 build results (2026-12-12).** The mix was rebuilt by the corrected recipe after it was committed (2687566). Record: `results/ls1/ls1_mix_v2.json`.
 - Filter drops are unchanged from the first build: WikiText-2 0 of 629, Wikinews 0 of 4,107, oasst2 388 of 32,702 and MASSIVE 188 of 11,514.
