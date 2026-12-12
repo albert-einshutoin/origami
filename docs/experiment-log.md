@@ -948,6 +948,62 @@ What this changes and what it does not:
 - **Verdict: Untested.** No claim either way on reduction + quant against plain quant at equal bytes. The R03 equal-bytes question stays open on this runtime.
 - **Failed hypothesis (precondition):** "stock llama.cpp b13151 runs a qwen3 GGUF with uneven per-layer FFN widths" is **rejected**. Its converter and quantizer accept such a file, but its loader does not. Any further FFN-slice test on this runtime needs a loader change, which is outside Q6 and needs its own owner decision.
 
+**LS-1 text mix recipe (2026-12-12; written and committed before any download, build or use of the mix; it builds the mix only, and runs neither Q4 arm I nor Q5).** Owner decision, verbatim: "LS-1: owner picks JA general = G1 Japanese Wikinews (CC BY 4.0); JA task-style = T1 oasst2-33k-ja + T2 MASSIVE ja-JP train, 50/50. eval_v2 excluded too, with your disjointness method and proposed defaults (Qwen3-0.6B tokenizer, fixed seed, 20 % hold-out first, imatrix on 80 %, mix kept local). Owner approves a one-time free download from Hugging Face / Wikimedia, stored on Satechi only; nothing published." This replaces item 3 of "Owner decisions after Q4" (do not build the mix). It changes no threshold, arm, queue order or other pre-registered item. Q4 arm I and Q5 each still need their own run.
+- **Sources and pinned revisions.** Each file's sha256 is recorded in the results block before its text is used. If a source's license at its pinned revision differs from the one below, the build stops and the owner decides.
+  - WikiText-2 train: `Salesforce/wikitext`, config `wikitext-2-raw-v1`, commit `b08601e04326c79dfdd32d625aee71d232d685c3`, file `wikitext-2-raw-v1/train-00000-of-00001.parquet`. It is already in the local HF cache from E01, so nothing is downloaded. Only the train split is read; the test split, and with it every test window, never is.
+  - JA general: Japanese Wikinews, dump `jawikinews-20261201-pages-articles.xml.bz2` from dumps.wikimedia.org. That is the newest finished dump: 10,082,450 B, md5 `0644d46eaa6734f73d2bc9a6574f2565`, sha1 `22e0f2bb5bd49ad52853fb498cfaafa9491bef3f`. The site's rights info says CC BY 4.0.
+  - JA task-style 1: `llm-jp/oasst2-33k-ja`, commit `df6f564ceaa48d3435a200f9f926aa9ab71768a9`, file `oasst2-33k-ja.jsonl` (73,789,956 B, LFS sha256 `71f82d3d6bb167a03b0a09794097ba020bfcffda531a404508d26ee80a62497d`), Apache-2.0.
+  - JA task-style 2: MASSIVE ja-JP train, `AmazonScience/massive`, CC BY 4.0. The repo's loader script (main `ff6bd8e4b27c3543e4f8fe2108f32bb95a6f8740`) fetches its data from an S3 bucket outside Hugging Face. So the file used is Hugging Face's own parquet conversion of that repo: branch `refs/convert/parquet`, commit `ed58ac423a2f4121720918bf5301577edce4ffd3`, file `ja-JP/train/0000.parquet` (821,838 B). Only the train split is read.
+  - Every download is made once, with `curl` from the URL pinned to that revision. Each lands in an ignored cache on the project volume and is checked against the size and hash above.
+- **Tokenizer.** Qwen3-0.6B, the same as the runs: `llama-tok` from the pinned llama.cpp build on the vocabulary of the E01 BF16 GGUF (sha256 `b3314af7…c1e3f75`), with `add_special` false and `parse_special` false, as in Q6.
+- **Unit.** A source is turned into units in its canonical order:
+  - WikiText-2 train: one article. The parquet rows are joined in order, and an article runs from one level-1 heading line (` = Title = `, a single `=` on each side) up to the next.
+  - Wikinews: one page in namespace 0 that is not a redirect. Its text is the stored wikitext with the markup removed by the build script's fixed rules, which are:
+    - comments, `<ref>` and other tags, templates `{{…}}` and tables `{|…|}` removed;
+    - `[[link|text]]` kept as its text, `[[File:…]]` and `[[Category:…]]` and interwiki links removed, external links kept as their label;
+    - bold and italic quote runs and heading `=` marks removed;
+    - blank lines collapsed.
+
+    Pages left empty are not units.
+  - oasst2-33k-ja: one row (one conversation). Its text is every turn's text in order, joined with a newline, with no role labels.
+  - MASSIVE: one train row. Its text is the `utt` field.
+- **Disjointness filter.** It runs on every unit of every source, before sampling. Drops are counted per source and per eval set. The eval sets are `eval/` (78 items), `eval_v2/` (600 items, private) and `calibration/` (45 items).
+  - **Normalization.** `norm` is the same as in `tests/test_eval_v2.py`: NFKC, then casefold, then strip every run of whitespace, punctuation and `_`.
+  - **Item texts.** Every string value of every item, at any depth, is read except `id`. Two kinds are checked differently:
+    - The item's own texts get all three checks below: `user` (conversation, tool_calling), `text` (extraction), and calibration's `reference` when it is a string, and its `reference_text`.
+    - Every other string gets the shared-span check only. These are keywords in `must_include_any`, `expected` or `reference` values, schema descriptions and tool names, and strings in `tools` or arguments. They are answer keys and labels of 1–10 characters, such as `寝`. Containment of those would drop nearly every Japanese unit. A string shorter than 20 normalized characters cannot share a 20-character span, so it never drops anything.
+  - **A unit is dropped if any check trips:**
+    1. **Exact containment:** the normalized text of an item contains, or is contained in, the normalized unit.
+    2. **Near duplicate:** char-bigram Jaccard ≥ 0.5 (`NEAR_DUP_JACCARD`) between an item text and either the whole normalized unit or any of its non-empty normalized lines.
+    3. **Shared span:** the normalized unit and any normalized eval string share a 20-character substring.
+  - **Counting.** A dropped unit is counted under each eval set it matched, and once in the source's total.
+  - **What is committed.** Only counts, the script and hashes. No eval_v2 text and no per-item match is committed.
+- **Shares and quotas, in tokens counted per unit.** The fit part (80 %) is at least 200,000 tokens, so the whole mix is at least 250,000 tokens:
+
+  | source | share | fit quota | hold-out quota |
+  |---|---|---|---|
+  | WikiText-2 train | 50 % | 100,000 | 25,000 |
+  | Japanese Wikinews | 25 % | 50,000 | 12,500 |
+  | oasst2-33k-ja | 12.5 % | 25,000 | 6,250 |
+  | MASSIVE ja-JP train | 12.5 % | 25,000 | 6,250 |
+
+- **Seed and sampling order.** The seed is 20261212. For each source, in the order above:
+  1. Take the list of all its units in canonical order and shuffle the indices with a fresh `random.Random(20261212)`. The shuffle is done before filtering, so it does not depend on the filter.
+  2. Walk the shuffled list and skip dropped units.
+  3. **The hold-out is drawn first.** Units go to the hold-out until its tokens reach the hold-out quota.
+  4. Then units go to the fit part until it reaches the fit quota.
+
+  Units are whole and never split: a quota is met by the unit that crosses it. Each part's file is its units joined by a blank line, sources in the order above, units in draw order. Totals are counted again on each whole file with the same tokenizer. If a source runs out before both its quotas are met, the build stops and the owner decides; no other source is substituted.
+- **Use.**
+  - Q4 arm I's importance matrix uses the fit part only.
+  - Q5 arm C's LS refit uses the fit part. Its held-out / in-sample error and ridge choice use the hold-out.
+  - The hold-out is seen by neither arm I's imatrix nor the refit.
+- **Storage.** The mix, the downloads and per-unit manifests stay local in ignored paths (`.cache/`), like eval_v2, and are never committed or published. The repo keeps the build script, the filter test, and a results record of:
+  - revisions and file hashes;
+  - per-source token and unit counts;
+  - drop counts;
+  - the fit and hold-out sha256s and total tokens.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
