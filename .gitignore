@@ -18,3 +18,6 @@ results/quick/
 evals/eval_v2/
 results/**/*own_records.jsonl
 results/**/e19_*_records.jsonl
+# QR option C batch records (contain generated text for private items)
+results/qr/**/optionc/**/*_records.jsonl
+results/qr/**/optionc/**/*.log

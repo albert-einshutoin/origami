@@ -17,6 +17,13 @@ BATCH_N = 100
 LOOKS = (300, 400, 500)
 EXTENDABLE = "conversation"
 OWN_MARGIN = Fraction(5, 100)  # 5 pp
+# Option C batches (private, evals/eval_v2/optionc/batch{k}.jsonl), frozen before any model ran on them.
+BATCH_SHA256 = {
+    1: "cc37f3d70d2e3e76548b904ce12c581e14c5fb6c38c7fb4b4bf1f0ef029b4cf7",
+    2: "5fb5888e7b39488ba0723374ec708ca1cd10cae5c6d361cfa0723ce3980cc699",
+    3: "49453837d43a77e2f05826d52b10eded7019f5e586a972ec738ee88c25734496",
+}
+BATCH_IDS = {k: [f"convc-{i:03d}" for i in range((k - 1) * BATCH_N + 1, k * BATCH_N + 1)] for k in BATCH_SHA256}
 
 
 class JoinError(ValueError):

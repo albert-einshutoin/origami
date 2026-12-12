@@ -1169,6 +1169,47 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
 - **Status.** Q6_K conversation: pending option C (owner-authorized 2026-12-12). Everything else keeps its recorded verdict, and "no PASS confirmed among the searched candidates" still stands until option C ends.
 - **Not started.** Option C's pre-registration (look rule and item freeze) comes first. No item has been generated and no model has run under option C.
 
+**QR option C: pre-registration of the conversation batches (2026-12-12, before any model ran on them).** Owner picks for the item questions, verbatim: "1 (a), 2 (a), 3 (c)". They refine pick (2) "local generation" above.
+- **Generation (1a).** The coding agent wrote the new conversation items directly, the same way as the original 200 (91e231e). No model generated, rewrote or filtered any item. The author fixed each item's `must_include_any` keyword groups before any model ran. Two lenient groups were tightened during authoring, before the overlap check and the freeze.
+- **Topics (2a).** The same topic families as the original 200 eval_v2 conversation items (Japanese everyday-advice requests), with new wording: food and cooking; housework, laundry and tidying; money and household budget; health, sleep and the body; family, children and school; friends, work and manners; hobbies, games and sport; outings, travel and seasons; shopping and daily tools; letters, phrases and wording.
+- **Items stay private.** The items live in `evals/eval_v2/optionc/` (gitignored with the rest of `eval_v2/`). No item text appears in a commit, report or shared log. Only ids, counts and hashes are recorded. Batch records and server logs under `results/qr/**/optionc/` are gitignored too.
+- **Overlap (3c).** Every authored item was checked with two tests, and an item was replaced if either matched:
+  - A, the eval_v2 test: exact match or character-bigram Jaccard ≥ 0.5 on normalized text (the same normalization as `tests/test_eval_v2.py`).
+  - B, `ls1.EvalIndex`, built on each reference set.
+  - Reference sets: eval v1 (all categories), eval_v2 (all categories), calibration (all categories), the LS-1 v3 mix fit and hold-out. The LS-1 files were split into paragraphs, and test A also compared each line, which is stricter than whole units.
+  - Internal: test A on every pair of new items, and test B with one index set per item. For a matching pair the later item was dropped.
+  - Authored pool: 325 items in a fixed order. Checked: 325. Matched and replaced: 17 (16 external, 1 internal). The first 300 clean items in pool order were frozen.
+
+    | reference set | A exact | A near (≥ 0.5) | B EvalIndex |
+    |---|---|---|---|
+    | eval v1 | 0 | 3 | 3 (the same 3) |
+    | eval_v2 | 0 | 4 | 4 (the same 4) |
+    | calibration | 0 | 0 | 0 |
+    | LS-1 v3 fit | 0 | 1 | 9 (includes the A item) |
+    | LS-1 v3 hold-out | 0 | 0 | 1 |
+    | internal (pairs) | 0 | 1 | 1 (the same pair) |
+
+  - One item matched both eval v1 and eval_v2, so the external rows sum to 17 hits on 16 items.
+  - Re-check of the 300 frozen items: 0 matches under A and B against all five reference sets, and 0 internal pairs.
+- **Frozen batches.** Ids `convc-001`..`convc-100` (batch 1), `convc-101`..`convc-200` (batch 2), `convc-201`..`convc-300` (batch 3); schema `{"id", "user", "must_include_any"}`. The sha256 values are also held in `origami.qr_own.BATCH_SHA256` and checked by the runner before a server starts.
+  - batch1.jsonl `cc37f3d70d2e3e76548b904ce12c581e14c5fb6c38c7fb4b4bf1f0ef029b4cf7`
+  - batch2.jsonl `5fb5888e7b39488ba0723374ec708ca1cd10cae5c6d361cfa0723ce3980cc699`
+  - batch3.jsonl `49453837d43a77e2f05826d52b10eded7019f5e586a972ec738ee88c25734496`
+  - all 300 (batch1 ‖ batch2 ‖ batch3 bytes) `9fe63ade0adc659adcc422ff5bcfacf01b4a68d2a945f71f19a56acb05ac091d`
+  - manifest.json (ids, counts and hashes only) `7c003329d38d9992d0a92965103fdf4411f8da051aadeae47239091ed6fb28d7`
+- **Models.** Only these two, checked at run time:
+  - BF16 reference `artifacts/e01/qwen3-0.6b-bf16.gguf`, 1,509,347,264 bytes, sha256 `b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac`.
+  - Tied Q6_K `artifacts/q2/qwen3-0.6b-tied-q6_k.gguf`, 495,106,944 bytes, sha256 `3ef4b8335928452984f74a86855a8648e2d414c67f9b19361027627fc9fe2f22`.
+  - BF16 is scored on the same new items under the same runtime and settings as the candidate.
+- **Runtime (pinned to the original 200's own-eval path).** llama.cpp b13151 (`f7c9e791ea1695e3c3ae5912e387d707d37284d3`), `llama-server` sha256 `21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9`; `experiments/e01_tiers.toml` sha256 `5bd04877a1933f91f32598520f231984b7de0048873b4b574d67b82f4c1cec6c` (server_ctx 4,096, 4 threads). Server flags: `-c 4096 -ngl 99 -t 4 -np 1 --jinja --reasoning-format deepseek`, one fresh server per batch and model. Request: the user turn only, greedy (`top_k` 1, seed 0, no prompt cache), 512 new tokens, thinking off, plain arm, eval set `eval_v2`. Scoring: `runner.score("conversation", …)`, the same `pass` key as the original 200. `scripts/qr_optionc_run.py` repeats `serve.run_category`'s loop on the batch file; `serve.py`, `runner.py` and `scoring.py` are unchanged.
+- **Looks and stop rule.** Endpoint: tied Q6_K conversation only, floor 30 %, Newcombe paired 95 % vs the 5 pp margin (`qr_own.endpoint`), joined to the original 200 pairs (`qr_own.join`). Batches run in order; one heavy job at a time. For K = 1, 2, 3:
+  1. `uv run python scripts/qr_optionc_run.py bf16 K`
+  2. `uv run python scripts/qr_optionc_run.py tied-q6_k K`
+  3. `uv run python scripts/qr_optionc_stats.py tied-q6_k K` → look at n = 200 + 100·K.
+  - Stop at the first PASS or FAIL. INCONCLUSIVE at n = 300 or 400 → next batch. INCONCLUSIVE at n = 500 stays INCONCLUSIVE. Nothing runs past 500, and no batch is re-scored after its records exist (a run that crashes writes no records and may be restarted).
+  - No other candidate, category, margin, floor or n changes.
+- **Not run.** At this commit no model has run on any option C item.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
