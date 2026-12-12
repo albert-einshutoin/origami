@@ -1272,6 +1272,32 @@ Each exited 0 and nothing was refused. The runners recorded:
 - The per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
 - **K = 2 is not started.** Under the stop rule it would be next, but the owner reserved it until codex verifies K = 1.
 
+**QR option C: look K = 2 (2026-12-12): INCONCLUSIVE at n = 400.** The codex check passed look K = 1 at e2cfd95. Because K = 1 was INCONCLUSIVE, the registered rule continues to K = 2, and the owner authorized K = 2 only. Batch 2 (convc-101..200) was scored as registered, from a clean tree at e2cfd95, one heavy job at a time. Commands, in order:
+1. `qr_optionc_run.py bf16 2`
+2. `qr_optionc_run.py tied-q6_k 2`
+3. `qr_optionc_stats.py tied-q6_k 2`
+
+Each exited 0 and nothing was refused. The runners recorded:
+- llama-server `21666bf2…b9deb9` (b13151, f7c9e79);
+- batch2 `8c757a85…0700`;
+- config `5bd04877…1cec6c`;
+- BF16 GGUF `b3314af7…cf6bac` and tied Q6_K GGUF `3ef4b833…fe2f22`, all equal to the pins;
+- 0 request errors on either model.
+
+The stats CLI recomputed look K = 1 from the records as INCONCLUSIVE, and the stored look K = 1 file matched that recomputation.
+
+| | BF16 | tied Q6_K |
+|---|---:|---|
+| batch 2 passes (of 100) | 42 | 38 |
+| n = 400 passes (original 200 + batches 1–2) | **154** | **151** |
+
+- Paired cells: both 96, BF16 only 58, Q6_K only 55, neither 191. Drop 3/400 (0.75 pp). Newcombe paired 95 %: [−4.46, 5.96] pp. McNemar exact p = 0.851.
+- Floor: 30 % (151/400 = 37.75 %), met.
+- Verdict: **INCONCLUSIVE**. The upper bound 5.96 pp is above the 5 pp margin, and the lower bound is not above it.
+- The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look400.json`, with `code_sha256` `fce8d6cb…396548`.
+- Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
+- **K = 3 is not started.** Under the stop rule it would be next (n = 500, the last look), but the owner reserved it until codex verifies K = 2.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
