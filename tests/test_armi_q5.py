@@ -62,16 +62,16 @@ def test_parse_ppl():
 
 
 @pytest.mark.parametrize(("ppl", "own", "ratios", "want"), [
-    (20.762, 45, [1.2, 1.0], "PASS"),
-    (20.7621, 45, [1.0], "INCONCLUSIVE"),
-    (20.0, 44, [1.0], "INCONCLUSIVE"),
-    (20.0, 50, [1.2001], "INCONCLUSIVE"),
-    (20.97, 42, [9.0], "INCONCLUSIVE"),
-    (20.9701, 60, [1.0], "FAIL"),
-    (20.0, 41, [1.0], "FAIL"),
+    (20.762, 45, [1.2, 1.0, 1.0, 1.0], "PASS"),
+    (20.7621, 45, [1.0] * 4, "INCONCLUSIVE"),
+    (20.0, 44, [1.0] * 4, "INCONCLUSIVE"),
+    (20.0, 50, [1.0, 1.0, 1.0, 1.2001], "INCONCLUSIVE"),
+    (20.97, 42, [9.0] * 4, "INCONCLUSIVE"),
+    (20.9701, 60, [1.0] * 4, "FAIL"),
+    (20.0, 41, [1.0] * 4, "FAIL"),
 ])
 def test_q5_verdict_boundaries(ppl, own, ratios, want):
-    assert q5.verdict(ppl, own, ratios) == want
+    assert q5.verdict(ppl, own, dict(zip(q5.LAYERS, ratios))) == want
 
 
 # --- ridge pick (owner pick F) ---
@@ -199,3 +199,91 @@ def test_runner_scripts_print_usage_on_bad_args():
         proc = subprocess.run([sys.executable, str(Path(PROJECT_ROOT, "scripts", script)), "nope"],
                               capture_output=True, text=True, cwd=PROJECT_ROOT)
         assert proc.returncode != 0 and "Usage" in proc.stderr
+
+
+# --- codex FAIL 7413d54, finding 3: the Q5 verdict needs exactly the four registered layers' ratios, all finite ---
+
+_RATIOS_OK = {12: 1.0, 13: 1.1, 14: 1.2, 15: 0.9}
+
+
+@pytest.mark.parametrize("ratios", [
+    {},  # empty
+    {12: 1.0, 13: 1.0, 14: 1.0},  # 3 layers
+    {**_RATIOS_OK, 16: 1.0},  # an extra layer
+    {**_RATIOS_OK, 14: float("nan")},  # NaN
+    {**_RATIOS_OK, 15: float("inf")},  # not finite
+    [1.0, 1.0, 1.0, 1.0],  # a bare list names no layer
+])
+def test_q5_verdict_refuses_malformed_ratios(ratios):
+    with pytest.raises(ValueError):
+        q5.verdict(20.0, 50, ratios)
+
+
+def test_q5_verdict_passes_with_the_four_registered_layers():
+    assert q5.verdict(20.762, 45, _RATIOS_OK) == "PASS"
+
+
+# --- codex FAIL 7413d54, finding 2: imatrix() is bound to a successful tool guard record ---
+
+def _armi_run(monkeypatch, tmp_path):
+    import importlib
+    import sys
+
+    monkeypatch.syspath_prepend(str(PROJECT_ROOT / "scripts"))
+    sys.modules.pop("armI_run", None)
+    mod = importlib.import_module("armI_run")
+    calls = []
+    monkeypatch.setattr(mod, "OUT", tmp_path / "out")
+    monkeypatch.setattr(mod, "WORK", tmp_path / "work")
+    monkeypatch.setattr(mod, "_check_disk", lambda: None)
+    monkeypatch.setattr(mod, "check", lambda path, sha: {"path": str(path), "bytes": mod.TIED_BF16_BYTES, "sha256": sha})
+    monkeypatch.setattr(mod, "timed", lambda cmd, **kw: calls.append(cmd) or {"exit": 1, "_out": ""})
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **kw: calls.append(a) or None)
+    monkeypatch.setattr(mod, "PROCESS_OUTPUT", False, raising=False)
+    return mod, calls
+
+
+def _guard_record(mod, status="ok"):
+    hashes = {"llama-server": mod.LLAMA_SERVER_SHA256, "llama-imatrix": "a" * 64, "llama-quantize": "b" * 64}
+    mod.write("tool.json", {"status": status, "after": hashes, "changed_existing": [], "added": ["llama-imatrix"]})
+    return hashes
+
+
+@pytest.mark.parametrize("case", ["missing", "failed", "tampered", "no_status"])
+def test_imatrix_refuses_without_a_good_tool_guard_record(monkeypatch, tmp_path, case):
+    mod, calls = _armi_run(monkeypatch, tmp_path)
+    hashes = {}
+    if case == "failed":
+        hashes = _guard_record(mod, status="failed")
+    elif case in ("tampered", "no_status"):
+        hashes = _guard_record(mod)
+        if case == "no_status":
+            rec = mod.read("tool.json")
+            del rec["status"]
+            mod.write("tool.json", rec)
+    current = {**hashes, "llama-imatrix": "c" * 64} if case == "tampered" else hashes
+    monkeypatch.setattr(mod, "bin_hashes", lambda: current)
+    with pytest.raises(SystemExit):
+        mod.imatrix()
+    assert calls == []
+
+
+def test_imatrix_refuses_while_b1_is_pending_owner(monkeypatch, tmp_path):
+    mod, calls = _armi_run(monkeypatch, tmp_path)
+    hashes = _guard_record(mod)
+    monkeypatch.setattr(mod, "bin_hashes", lambda: hashes)
+    monkeypatch.setattr(mod, "PROCESS_OUTPUT", None, raising=False)
+    with pytest.raises(SystemExit):
+        mod.imatrix()
+    assert calls == []
+
+
+@pytest.mark.parametrize(("process_output", "flag"), [(False, False), (True, True)])
+def test_imatrix_runs_the_command_after_a_good_guard(monkeypatch, tmp_path, process_output, flag):
+    mod, calls = _armi_run(monkeypatch, tmp_path)
+    hashes = _guard_record(mod)
+    monkeypatch.setattr(mod, "bin_hashes", lambda: hashes)
+    monkeypatch.setattr(mod, "PROCESS_OUTPUT", process_output)
+    with pytest.raises(SystemExit):  # the stubbed command exits 1
+        mod.imatrix()
+    assert len(calls) == 1 and ("--process-output" in calls[0]) == flag

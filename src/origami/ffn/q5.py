@@ -6,6 +6,8 @@ Registered in ``docs/experiment-log.md`` ("Q5. LS-1" and "Q5 pre-registration ad
 
 from __future__ import annotations
 
+import math
+
 import torch
 
 from origami.ffn import reduce
@@ -59,10 +61,24 @@ def fit(weights: dict[int, tuple[torch.Tensor, torch.Tensor, torch.Tensor]], g_s
             "at_ridge": [row for row in table if row["ridge"] == chosen]}
 
 
-def verdict(ppl: float, own: int, ratios: list[float]) -> str:
-    """PASS: PPL <= 20.762, own >= 45 and every ratio <= 1.2. FAIL: PPL > 20.97 or own < 42. Else INCONCLUSIVE."""
+def check_ratios(ratios: dict[int, float]) -> None:
+    """The ratio rule needs exactly the registered layers, each a finite number; anything else is a malformed record."""
+    if not isinstance(ratios, dict) or sorted(ratios) != list(LAYERS):
+        raise ValueError(f"error ratios must be given for exactly layers {list(LAYERS)}, got {ratios!r}")
+    if not all(isinstance(r, (int, float)) and math.isfinite(r) for r in ratios.values()):
+        raise ValueError(f"error ratios must be finite, got {ratios!r}")
+
+
+def verdict(ppl: float, own: int, ratios: dict[int, float]) -> str:
+    """PASS: PPL <= 20.762, own >= 45 and every ratio <= 1.2. FAIL: PPL > 20.97 or own < 42. Else INCONCLUSIVE.
+
+    ``ratios`` maps each of the four registered layers to its held-out / in-sample error at the chosen ridge; a
+    missing, extra or non-finite layer raises before any verdict, so it can never read as PASS."""
+    check_ratios(ratios)
+    if not math.isfinite(ppl):
+        raise ValueError(f"PPL must be finite, got {ppl!r}")
     if ppl > PPL_FAIL or own < OWN_FAIL:
         return "FAIL"
-    if ppl <= PPL_PASS and own >= OWN_PASS and all(r <= RATIO_PASS for r in ratios):
+    if ppl <= PPL_PASS and own >= OWN_PASS and all(r <= RATIO_PASS for r in ratios.values()):
         return "PASS"
     return "INCONCLUSIVE"

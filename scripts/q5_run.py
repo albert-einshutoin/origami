@@ -139,7 +139,7 @@ def ridge() -> None:
     save_file(tensors, str(MAPS))
     write("ridge.json", {"grid": list(q5.RIDGE_GRID), "rule": "lowest mean held-out error over layers 12-15; "
                          "an exact tie goes to the larger ridge (owner pick F)", "table": out["table"],
-                         "ridge": out["ridge"], "ratios": [r["ratio"] for r in out["at_ridge"]],
+                         "ridge": out["ridge"], "ratios": {str(r["layer"]): r["ratio"] for r in out["at_ridge"]},
                          "index_digests": {str(i): d for i, d in digests.items()},
                          "maps": {"path": rel(MAPS), "sha256": envinfo.sha256_file(MAPS)},
                          "gram_select_sha256": GRAM_SHA256, "seconds": time.perf_counter() - start})
@@ -172,7 +172,8 @@ def stats() -> None:
         records = [json.loads(x) for x in (OUT / f"{arm}.eval_outputs.jsonl").read_text(encoding="utf-8").splitlines()]
         res[arm] = {"ppl": read(f"score_{arm}.json")["score"]["wikitext2"]["ppl"], "own": armi.own_count(records),
                     "tool_calls": armi.tool_calls(records, armi.expected_calls())}
-    v = q5.verdict(res["C"]["ppl"], res["C"]["own"], r["ratios"])
+    ratios = {int(layer): ratio for layer, ratio in r["ratios"].items()}
+    v = q5.verdict(res["C"]["ppl"], res["C"]["own"], ratios)  # raises unless exactly layers 12-15, all finite
     rec = {"arm_C": res["C"], "ridge": r["ridge"], "ratios": r["ratios"], "verdict": v,
            "rule": {"pass": f"ppl <= {q5.PPL_PASS} and own >= {q5.OWN_PASS} and every ratio <= {q5.RATIO_PASS}",
                     "fail": f"ppl > {q5.PPL_FAIL} or own < {q5.OWN_FAIL}"},

@@ -44,6 +44,10 @@ IMATRIX_CTX, NGL, THREADS = 512, 99, 4  # owner pick B: tool defaults with -c 51
 PPL_CTX, PPL_CHUNKS = 2048, 40
 TOOL_TARGET = "llama-imatrix"
 LLAMA_SERVER_SHA256 = "21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9"  # read 2026-12-12; checked before the build
+# Owner pick B1, output tensors: PENDING OWNER. (a) False = the b13151 default, no --process-output (output-side
+# tensors, which in the tied file means token_embd.weight, get no imatrix statistics); (b) True = --process-output.
+# None refuses to run the imatrix stage.
+PROCESS_OUTPUT: bool | None = None
 
 
 def write(name: str, data: dict) -> None:
@@ -91,22 +95,44 @@ def tool() -> None:
     after = bin_hashes()
     changed = sorted(n for n in before if after.get(n) != before[n])
     added = sorted(set(after) - set(before))
-    rec = {"llama_cpp": {"tag": llamacpp.TAG, "commit": llamacpp.SHA}, "build": public(build),
-           "changed_existing": changed, "added": added, "before": before, "after": after}
+    ok = build["exit"] == 0 and not changed and TOOL_TARGET in after
+    rec = {"status": "ok" if ok else "failed", "llama_cpp": {"tag": llamacpp.TAG, "commit": llamacpp.SHA},
+           "build": public(build), "changed_existing": changed, "added": added, "before": before, "after": after}
     write("tool.json", rec)
-    if build["exit"] != 0 or changed or not (llamacpp.BIN / TOOL_TARGET).exists():
+    if not ok:
         raise SystemExit(f"tool build failed or changed existing binaries: exit {build['exit']}, changed {changed}")
+
+
+def require_tool() -> None:
+    """Every later llama.cpp stage runs only on the binaries the tool guard passed: ``tool.json`` must exist with
+    status ok, and every file it hashed after the build must hash the same now (no file missing or added)."""
+    path = OUT / "tool.json"
+    if not path.exists():
+        raise SystemExit("no tool guard record (results/armI/tool.json): run the tool stage first")
+    rec = read("tool.json")
+    if rec.get("status") != "ok" or not rec.get("after") or TOOL_TARGET not in rec["after"]:
+        raise SystemExit(f"tool guard did not pass (status {rec.get('status')!r})")
+    if rec["after"].get("llama-server") != LLAMA_SERVER_SHA256:
+        raise SystemExit("tool guard record does not hold the registered llama-server hash")
+    now = bin_hashes()
+    if now != rec["after"]:
+        diff = sorted(n for n in set(now) | set(rec["after"]) if now.get(n) != rec["after"].get(n))
+        raise SystemExit(f"binaries differ from the guarded build: {diff}")
 
 
 def imatrix() -> None:
     _check_disk()
+    if PROCESS_OUTPUT is None:
+        raise SystemExit("owner pick B1 (--process-output or not) is PENDING OWNER: imatrix does not run")
+    require_tool()
     base, fit = check(TIED_BF16, TIED_BF16_SHA256), check(FIT, FIT_SHA256)
     if base["bytes"] != TIED_BF16_BYTES:
         raise SystemExit("tied BF16 size differs from the registered one")
     WORK.mkdir(parents=True, exist_ok=True)
     run = timed([str(llamacpp.BIN / TOOL_TARGET), "-m", str(TIED_BF16), "-f", str(FIT), "-o", str(IMATRIX),
-                 "-c", str(IMATRIX_CTX), "-ngl", str(NGL), "-t", str(THREADS)])
-    rec = {"base": base, "text": fit, "command": public(run)}
+                 "-c", str(IMATRIX_CTX), "-ngl", str(NGL), "-t", str(THREADS)]
+                + (["--process-output"] if PROCESS_OUTPUT else []))
+    rec = {"base": base, "text": fit, "process_output": PROCESS_OUTPUT, "command": public(run)}
     if run["exit"] == 0:
         rec["imatrix"] = {"path": rel(IMATRIX), "bytes": IMATRIX.stat().st_size, "sha256": envinfo.sha256_file(IMATRIX)}
     write("imatrix.json", rec)
@@ -116,6 +142,7 @@ def imatrix() -> None:
 
 def quantize() -> None:
     _check_disk()
+    require_tool()
     im = read("imatrix.json")["imatrix"]
     check(IMATRIX, im["sha256"])
     base = check(TIED_BF16, TIED_BF16_SHA256)
@@ -137,6 +164,7 @@ def arm_file() -> dict:
 
 def ppl() -> None:
     _check_disk()
+    require_tool()
     model, text = arm_file(), check(PPL_TEXT, PPL_TEXT_SHA256)
     run = timed([str(llamacpp.BIN / "llama-perplexity"), "-m", str(ARM_I), "-f", str(PPL_TEXT), "-c", str(PPL_CTX),
                  "--chunks", str(PPL_CHUNKS), "-ngl", str(NGL)])
@@ -186,6 +214,7 @@ def evalv2() -> None:
     from origami.tiers import run as tiers_run
 
     _check_disk()
+    require_tool()
     if read("armI.json")["verdict"] != "INCONCLUSIVE":
         raise SystemExit("eval v2 runs only after an INCONCLUSIVE verdict")
     model, s = arm_file(), plan.load_config()["settings"]
