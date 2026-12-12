@@ -1,0 +1,23 @@
+{
+  "source_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+  "chunks": [
+    41,
+    80
+  ],
+  "context": 2048,
+  "add_special": false,
+  "parse_special": false,
+  "tokenizer_bos_info": {
+    "add_bos": false,
+    "bos": 151643,
+    "n_vocab": 151936
+  },
+  "n_tokens_full_text": 299078,
+  "token_begin": 81920,
+  "token_end": 163840,
+  "byte_begin": 345383,
+  "byte_end": 702345,
+  "n_tokens_cut": 81920,
+  "cut_bytes": 356962,
+  "cut_sha256": "e4459bce2bc682846579277560d3fcadd557d5d37a21bafbced77321944570f2"
+}
