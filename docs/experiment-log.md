@@ -1151,6 +1151,24 @@ These picks change no threshold, QR verdict or other queue item. The queue stays
   - manifest: sha256 `9a862388c445da2593851bbb1a263af6320e73c7673c4e21eea03c33ab649519`.
 - **Not run.** Arm I and Q5 were not run. No threshold, verdict, backlog row or queue item changed.
 
+**LS-1 v3 verification (2026-12-12).** Codex re-verified b9e70cb22d93ccd8ed7d0d1cebb321937f98a28e: **PASS**. An independent rebuild was byte-identical to the recorded fit, hold-out and manifest files, and `make test` reported 212 passed. The v3 mix stands as the LS-1 text mix.
+
+**Owner decision on QR: option C (2026-12-12).** Owner decision, verbatim: "Owner picks: (1) authorize option C, (2) local generation, (3) push main now."
+- **Option C.** It extends only the tied Q6_K conversation endpoint.
+  - The looks are registered at n = 300, 400 and 500 (the cap), with 100 new private items per batch.
+  - There are no other looks, and nothing runs past 500.
+  - The other candidates' verdicts, and every margin, n and floor, are unchanged.
+- **Items (pick 2, local generation).**
+  - The new items are generated locally by the same recipe as eval_v2.
+  - They are frozen and registered before either model runs, and they are never published.
+  - The BF16 reference is also scored on the new items, under the same runtime and settings.
+- **Prospect assessment that led to the decision.** An independent assessment ("qr-prospect-astra.md", dev notes, not in the repo) gave the verdict "prospect exists via option C".
+  - Assessor: Astra 6.2. Gemini Neon was skipped because of its quota, following the owner's priority order Gemini Neon → Astra 6.2 → Fable 5.2.
+  - Planning chance of a PASS by n = 300 / 400 / 500: 41 / 65 / 77 % at fixed rates, and 43 / 61 / 70 % allowing for rate uncertainty.
+  - These are planning figures only. They are not a result, and they change no verdict.
+- **Status.** Q6_K conversation: pending option C (owner-authorized 2026-12-12). Everything else keeps its recorded verdict, and "no PASS confirmed among the searched candidates" still stands until option C ends.
+- **Not started.** Option C's pre-registration (look rule and item freeze) comes first. No item has been generated and no model has run under option C.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
