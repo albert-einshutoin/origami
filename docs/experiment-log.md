@@ -872,6 +872,26 @@ What this changes and what it does not:
     - Q2 registered no "better" rule, so the layout is not picked here.
   - Because the mix cannot be built, the clause "built and hashed before whichever of Q4 / Q5 runs first" cannot be met in Q4. The mix stays unbuilt and unhashed until the owner fixes its sources.
 
+**Q4 results (2026-12-12; run as registered above and in the addendum, 8f4c9f8; verdict: slope part in between on both files, arm I not run).**
+- Files and PPL (`llama-perplexity -m M -f TEXT -c 2048 --chunks 40 -ngl 99`, TEXT sha256 `696cca6b…c4dfae83`; small files from `artifacts/e01/qwen3-0.6b-bf16.gguf` with stock `llama-quantize` b13151 `f7c9e791`, no imatrix):
+
+  | file | bytes | sha256 | PPL | % bytes saved vs Q4_K_M | slope_q |
+  |---|---:|---|---:|---:|---:|
+  | E01 Q4_K_M (reference) | 484,219,840 | `5a66c1be…c4e3f75` | 18.4397 ± 0.30105 | — | — |
+  | Q4_K_S | 470,784,960 | `794efe1b…daf2585c` | 19.1206 ± 0.31209 | 2.774541 | **0.013069** |
+  | Q3_K_M | 413,978,560 | `6187236e…2ec858a9b` | 24.2614 ± 0.40173 | 14.506072 | **0.018915** |
+
+- The reference re-scored in this run gives 18.4397 ± 0.30105, equal to the recorded E01 value, so no difference goes to the owner.
+- slope_q = ln(PPL_small / PPL_Q4_K_M) / % saved: Q4_K_S ln 1.036926 = 0.036260 / 2.774541; Q3_K_M ln 1.315716 = 0.274381 / 14.506072.
+- **Band: in between (0.010 < slope_q < 0.020) for both files**, so the addendum's "if both fall in the same band" applies and no combination rule is needed. Per the text, "In between: owner's call." Reported only; Q6 is neither started nor ended here.
+- Descriptive: both slopes lie below the smallest FFN slope listed for comparison (0.020, activation slice keep 0.75). The Q3_K_M slope is within 0.0011 of it.
+- **Arm I: not run.** No registered line fixes the LS-1 text mix (JA general and JA task-style sources, tokenizer, sampling, hold-out unit, eval sets excluded) or the measure for "the better of the two layouts"; see the addendum. The mix is not built or hashed. Tool calls on the 24 call-expected items: not measured, as arm I did not run.
+- Runs (`/usr/bin/time -l`), one heavy job at a time, all exit 0:
+  - quantize Q4_K_S: 6.25 s, 1,198,981,120 B;
+  - quantize Q3_K_M: 2.30 s, 1,205,305,344 B;
+  - llama-perplexity Q4_K_M / Q4_K_S / Q3_K_M: 43.15 / 43.45 / 45.60 s; 1,556,250,624 / 1,541,685,248 / 1,493,352,448 B.
+- Run from 8f4c9f8 with a clean tree. Results are in `results/q4/q4.json`. The two small GGUFs were deleted after hashing; they rebuild in seconds with the commands above. Raw logs, commands and disk readings stay outside the repo with a SHA256 list.
+
 **Q5. LS-1** (Fable 5.1); also decides **H11′**: with ≥ 200k mixed calibration tokens, LS lowers WikiText-2 PPL against the slice (same neurons, keep 0.5, activation selection).
 - Fixed: Qwen3-0.6B, layers 12–15, activation selection, keep 0.5; index sets recomputed from the committed Gram (sha `69c014b7…`) so they equal the existing rows'; ridge chosen on the new hold-out by the D21 procedure.
 - Arms: A = slice (`activation:none:0.5`, PPL 20.762, own 35/78; reuse). B = LS on 9,553 JA tokens (`activation:ls:0.5`, PPL 21.351, own 49/78; reuse). C = same neurons, LS refit on ≥ 200k tokens: ≈ 50 % WikiText-2 train (never the test windows), 25 % JA general, 25 % JA task-style disjoint from the eval items; 20 % held out. D (optional, descriptive): as C, Gram collected from the model already reduced below each layer.

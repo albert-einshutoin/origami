@@ -1,0 +1,56 @@
+{
+  "item": "Q4 frontier-slope check",
+  "addendum_commit": "8f4c9f8",
+  "base_bf16": {
+    "file": "artifacts/e01/qwen3-0.6b-bf16.gguf",
+    "bytes": 1509347264,
+    "sha256": "b3314af73afc08afe683ff7772c536df84aa2970ab4ed0202976652151cf6bac"
+  },
+  "quantizer": "llama-quantize b13151 f7c9e791, no imatrix: llama-quantize BF16 OUT TYPE",
+  "perplexity": "llama-perplexity -m M -f TEXT -c 2048 --chunks 40 -ngl 99",
+  "text_sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83",
+  "formula": "slope_q = ln(PPL_small / PPL_Q4_K_M) / (100 * (bytes_Q4_K_M - bytes_small) / bytes_Q4_K_M)",
+  "reference_Q4_K_M": {
+    "file": "artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+    "bytes": 484219840,
+    "sha256": "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75",
+    "ppl": 18.4397,
+    "stderr": 0.30105,
+    "recorded_ppl": 18.4397
+  },
+  "small": {
+    "Q4_K_S": {
+      "file": "qwen3-0.6b-q4_k_s.gguf",
+      "bytes": 470784960,
+      "sha256": "794efe1bd1a5ff10e1caf90314b03dd03d73de280d232b26f4cb9adfdaf2585c",
+      "ppl": 19.1206,
+      "stderr": 0.31209,
+      "pct_bytes_saved": 2.774541414907741,
+      "ln_ppl_ratio": 0.036260338868398516,
+      "slope_q": 0.01306894850210922,
+      "band": "in between"
+    },
+    "Q3_K_M": {
+      "file": "qwen3-0.6b-q3_k_m.gguf",
+      "bytes": 413978560,
+      "sha256": "6187236ea71b120afb482df5ed1d2a5da674764e04fc12e54b8969d2ec858a9b",
+      "ppl": 24.2614,
+      "stderr": 0.40173,
+      "pct_bytes_saved": 14.506072283200952,
+      "ln_ppl_ratio": 0.2743806609968058,
+      "slope_q": 0.018914883066904184,
+      "band": "in between"
+    }
+  },
+  "band": "in between",
+  "band_action": "reported only (in between: owner's call)",
+  "ffn_slopes_for_comparison": {
+    "activation keep 0.75": 0.02,
+    "activation keep 0.5": 0.026,
+    "activation + LS keep 0.5": 0.039
+  },
+  "arm_I": {
+    "verdict": "not run",
+    "reason": "LS-1 text mix sources (JA general, JA task-style) and the 'better of the two layouts' measure are not fixed by any registered line; see the addendum"
+  }
+}
