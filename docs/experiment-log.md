@@ -1298,6 +1298,32 @@ The stats CLI recomputed look K = 1 from the records as INCONCLUSIVE, and the st
 - Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
 - **K = 3 is not started.** Under the stop rule it would be next (n = 500, the last look), but the owner reserved it until codex verifies K = 2.
 
+**QR option C: look K = 3, final (2026-12-12): INCONCLUSIVE at n = 500. The tied Q6_K conversation endpoint is INCONCLUSIVE.** The codex check passed look K = 2 at 382d4dd. Because K = 2 was INCONCLUSIVE, the registered rule continues to the last look, K = 3. Batch 3 (convc-201..300) was scored as registered, from a clean tree at 382d4dd, one heavy job at a time. Commands, in order:
+1. `qr_optionc_run.py bf16 3`
+2. `qr_optionc_run.py tied-q6_k 3`
+3. `qr_optionc_stats.py tied-q6_k 3`
+
+Each exited 0 and nothing was refused. The runners recorded:
+- llama-server `21666bf2…b9deb9` (b13151, f7c9e79);
+- batch3 `68bf7907…833aed`;
+- config `5bd04877…1cec6c`;
+- BF16 GGUF `b3314af7…cf6bac` and tied Q6_K GGUF `3ef4b833…fe2f22`, all equal to the pins;
+- 0 request errors on either model.
+
+The stats CLI recomputed looks K = 1 and K = 2 from the records as INCONCLUSIVE, and the stored look files matched those recomputations.
+
+| | BF16 | tied Q6_K |
+|---|---:|---|
+| batch 3 passes (of 100) | 40 | 39 |
+| n = 500 passes (original 200 + batches 1–3) | **194** | **190** |
+
+- Paired cells: both 122, BF16 only 72, Q6_K only 68, neither 238. Drop 4/500 (0.8 pp). Newcombe paired 95 %: [−3.84, 5.44] pp. McNemar exact p = 0.800.
+- Floor: 30 % (190/500 = 38.0 %), met.
+- Verdict: **INCONCLUSIVE**. The upper bound 5.44 pp is above the 5 pp margin, and the lower bound is not above it.
+- Under the registration ("INCONCLUSIVE at n = 500 stays INCONCLUSIVE. Nothing runs past 500"), this is the final verdict for the tied Q6_K conversation endpoint under option C. No further look, batch or re-score is registered.
+- The look file is `results/qr/qwen3-0.6b/tied-q6_k/own/optionc_look500.json`, with `code_sha256` `fce8d6cb…396548`.
+- Per-item records and server logs stay gitignored. The per-model batch summaries are kept locally and not committed.
+
 **Q7. R02 kill test** (backlog rule, unchanged; behind R01; only if Q1(e) does not close it). If it would end R02, report to the owner first.
 
 **Q8. R08 / R16 tool calling** (backlog rules unchanged; scoring per both reviews). Score call / no-call, tool name and exact arguments separately, on E00 and E01, including the no-call items (eval v2 has 30 of 200). Report call-expected and no-call items separately and count end-to-end time. For R16's one-pass pick, offer "no call" as one of the candidate options beside the tool names (Fable §7, R16: "Score 'no call' as one of the options").
