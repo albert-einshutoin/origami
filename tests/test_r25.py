@@ -9,13 +9,19 @@ import pytest
 
 from origami import r25
 
+# Synthetic schemas: only the tool and parameter names follow the validator's format table; the structure,
+# types, enums, required sets and descriptions are made up for these tests.
 LIBRARY = {
-    "get_weather": {"type": "function", "function": {"name": "get_weather", "parameters": {
-        "type": "object", "required": ["city"],
-        "properties": {"city": {"type": "string"}, "date": {"type": "string"}}}}},
-    "control_light": {"type": "function", "function": {"name": "control_light", "parameters": {
-        "type": "object", "required": ["room", "power"],
-        "properties": {"room": {"type": "string"}, "power": {"type": "string", "enum": ["on", "off"]}}}}},
+    "get_weather": {"type": "function", "function": {
+        "name": "get_weather", "description": "Synthetic fixture tool.",
+        "parameters": {"type": "object", "required": ["city"], "properties": {
+            "city": {"type": "string", "description": "Synthetic label.", "maxLength": 40},
+            "date": {"description": "Synthetic free-form field (untyped)."}}}}},
+    "control_light": {"type": "function", "function": {
+        "name": "control_light", "description": "Synthetic fixture tool.",
+        "parameters": {"type": "object", "required": ["power"], "properties": {
+            "room": {"description": "Synthetic free-form field (untyped)."},
+            "power": {"type": "string", "description": "Synthetic level.", "enum": ["full", "half", "zero"]}}}}},
 }
 SCHEMA = {"name": "氏名", "age": "年齢（整数）", "date": "日付（YYYY-MM-DD）"}
 ITEMS = {
