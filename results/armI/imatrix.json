@@ -1,0 +1,25 @@
+{
+  "base": {
+    "path": "artifacts/q2/qwen3-0.6b-tied-bf16.gguf",
+    "bytes": 1198182272,
+    "sha256": "42b83edd4adace85ed0f6a5f20d4e6f6cbce3a952daa1d3df36ed19af5b7a962"
+  },
+  "text": {
+    "path": ".cache/ls1/mix_v3/ls1_fit.txt",
+    "bytes": 958384,
+    "sha256": "d1aeb392246f2d5d478f0a64a44f7570339cfd3086f99f903c9ba3091863316f"
+  },
+  "process_output": false,
+  "command": {
+    "cmd": ".cache/llama.cpp/build/bin/llama-imatrix -m artifacts/q2/qwen3-0.6b-tied-bf16.gguf -f .cache/ls1/mix_v3/ls1_fit.txt -o .cache/armI/ls1_fit.imatrix.gguf -c 512 -ngl 99 -t 4",
+    "exit": 0,
+    "wall_s": 171.3180749999883,
+    "stdout_tail": "Final estimate: PPL = 23.1947 +/- 0.22956\n\n\n",
+    "stderr_tail": "0.00.273.350 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.380.457 I cmn          init: llama threadpool init, n_threads = 4\n0.00.380.492 I \n0.00.380.522 I system_info: n_threads = 4 (n_threads_batch = 4) / 10 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | SME2 = 1 | ACCELERATE = 1 | REPACK = 1 | \n0.00.380.523 I compute_imatrix: tokenizing the input ..\n0.00.508.771 I compute_imatrix: tokenization took 128.243 ms\n0.00.508.871 I compute_imatrix: computing over 447 chunks, n_ctx=512, batch_size=2048, n_seq=4\n0.01.971.475 I compute_imatrix: 1.46 seconds per pass - ETA "
+  },
+  "imatrix": {
+    "path": ".cache/armI/ls1_fit.imatrix.gguf",
+    "bytes": 2360032,
+    "sha256": "e086db86223f13ff3c6531c8be51d1e331d3de157b62e52164ba32f783c4f7ae"
+  }
+}

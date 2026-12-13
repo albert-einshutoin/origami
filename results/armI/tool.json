@@ -1,0 +1,59 @@
+{
+  "status": "ok",
+  "llama_cpp": {
+    "tag": "b13151",
+    "commit": "f7c9e791ea1695e3c3ae5912e387d707d37284d3"
+  },
+  "build": {
+    "cmd": "cmake --build .cache/llama.cpp/build -j 8 --target llama-imatrix",
+    "exit": 0,
+    "wall_s": 4.163075416989159,
+    "stdout_tail": "-- llama.cpp version: 1.1.1-dev\n-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF\n-- CMAKE_SYSTEM_PROCESSOR: arm64\n-- GGML_SYSTEM_ARCH: ARM\n-- Could NOT find OpenMP_C (missing: OpenMP_C_FLAGS OpenMP_C_LIB_NAMES) \n-- Could NOT find OpenMP_CXX (missing: OpenMP_CXX_FLAGS OpenMP_CXX_LIB_NAMES) \n-- Could NOT find OpenMP (missing: OpenMP_C_FOUND OpenMP_CXX_FOUND) \n-- Including CPU backend\n-- Accelerate framework found\n-- ARM detected\n-- Checking for ARM features using flags:\n--   -U__ARM_FEATURE_SVE\n--   -mcpu=native+dotprod+i8mm+nosve+sme\n-- Adding CPU backend variant ggml-cpu: -U__ARM_FEATURE_SVE;-mcpu=native+dotprod+i8mm+nosve+sme \n-- BLAS found, Libraries: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Accelerate.framework\n-- BLAS found, Includes: \n-- Including BLAS backend\n-- Metal framework found\n-- Including METAL backend\n-- ggml version: 1.2.0\n-- ggml commit:  f7c9e79\n-- OpenSSL found: 4.0.3\n-- UI: shallow clone, prebuilt UI version: b13151\n-- Generating embedded license file for target: llama-app\n-- Configuring done (0.6s)\n-- Generating done (0.6s)\n-- Build files have been written to: .cache/llama.cpp/build\n[  1%] Built target llama-common-base\n[  1%] Built target cpp-httplib\n[  5%] Built target ggml-base\n[  6%] Built target ggml-blas\n[ 45%] Built target ggml-metal\n[ 52%] Built target ggml-cpu\n[ 54%] Built target ggml\n[ 72%] Built target llama\n[100%] Built target llama-common\n[100%] Building CXX object tools/imatrix/CMakeFiles/llama-imatrix.dir/imatrix.cpp.o\n[100%] Linking CXX executable ../../bin/llama-imatrix\n[100%] Built target llama-imatrix\n",
+    "stderr_tail": "CMAKE_BUILD_TYPE=Release\nCMake Warning at ggml/src/CMakeLists.txt:347 (message):\n  OpenMP not found\n\n\nCMake Warning at ggml/src/ggml-cpu/CMakeLists.txt:155 (message):\n  ARM -march/-mcpu not found, -mcpu=native will be used\nCall Stack (most recent call first):\n  ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)\n\n\n"
+  },
+  "changed_existing": [],
+  "added": [
+    "llama-imatrix"
+  ],
+  "before": {
+    "libggml-base.1.2.0.dylib": "f7f12e9c42b18ba3d8ed50a26dec14a07df498c159a0115d9b67d2ac014a7ed0",
+    "libggml-blas.1.2.0.dylib": "b62930492e19e0a512dcfdf58926e0bae9925c74ec5645d55f2b9966f4f3ba65",
+    "libggml-cpu.1.2.0.dylib": "d6621dd386b106bba632d59cc9514e5e7a789c4d3f232288275ef95e91b988ab",
+    "libggml-metal.1.2.0.dylib": "53e6f2dbbec0f26f82763b9a176cd4467efa1ddd6d6c9e6bc318ee752abdd33f",
+    "libggml.1.2.0.dylib": "0de1d35023fd35ca98bcb46deb5ec50e7730ecf82d7183cb1d03bed7e7b970c1",
+    "libllama-bench-impl.dylib": "c1ab5b24b4ef4a095db5e3deda5dc6c8a98c855e1ccadd4962e71edf2e8e9018",
+    "libllama-common.1.1.1.dylib": "daf5ca5f701b526d5d41566cf88da2620fe956b1ff10f0f0da00c365788f4eb9",
+    "libllama-perplexity-impl.dylib": "97a3e7ff393285b123b6d4c8b24c3f5c483239a0d7e7d3418468ccf6d7174641",
+    "libllama-quantize-impl.dylib": "6b6ac8adb0c8eccf7bb3ac8d2c3d1fffb67fd281d8f6f42e6702dc566f57cf36",
+    "libllama-server-impl.dylib": "9ef5f528259108253f51611d2702d29831b7c3175ee169c25c22bc1a9340e458",
+    "libllama.1.1.1.dylib": "249897c4ef1da8a46fe073a2ee69bf3fd5239babdd51f836322701e2d9d07adb",
+    "libmtmd.1.1.1.dylib": "f23d9a91e85175847a503a13ddf7df7f6e6d4b701e21a5a24e250be32f3729e3",
+    "llama-bench": "d978f85bf17e871f272e53498041340f12f56d744967ff965f6b4c813a83082b",
+    "llama-perplexity": "48608b23ea37de00a31807d7c59c0f9b774e03c32941ecdaa186c721f967f0ff",
+    "llama-quantize": "6b08f3149d29c35f8b2a8b1becb560dc8f1d954d9e89cf780bf7134afa4a69a8",
+    "llama-score": "0cac637668a052467f58a3af17812f1b4e2e626647d1e19f7167470522bf79d5",
+    "llama-server": "21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9",
+    "llama-tok": "994d3f8ed46a32a00ee07efd4da1bdefde57dfb9acf0a5c59787ab7488219587"
+  },
+  "after": {
+    "libggml-base.1.2.0.dylib": "f7f12e9c42b18ba3d8ed50a26dec14a07df498c159a0115d9b67d2ac014a7ed0",
+    "libggml-blas.1.2.0.dylib": "b62930492e19e0a512dcfdf58926e0bae9925c74ec5645d55f2b9966f4f3ba65",
+    "libggml-cpu.1.2.0.dylib": "d6621dd386b106bba632d59cc9514e5e7a789c4d3f232288275ef95e91b988ab",
+    "libggml-metal.1.2.0.dylib": "53e6f2dbbec0f26f82763b9a176cd4467efa1ddd6d6c9e6bc318ee752abdd33f",
+    "libggml.1.2.0.dylib": "0de1d35023fd35ca98bcb46deb5ec50e7730ecf82d7183cb1d03bed7e7b970c1",
+    "libllama-bench-impl.dylib": "c1ab5b24b4ef4a095db5e3deda5dc6c8a98c855e1ccadd4962e71edf2e8e9018",
+    "libllama-common.1.1.1.dylib": "daf5ca5f701b526d5d41566cf88da2620fe956b1ff10f0f0da00c365788f4eb9",
+    "libllama-perplexity-impl.dylib": "97a3e7ff393285b123b6d4c8b24c3f5c483239a0d7e7d3418468ccf6d7174641",
+    "libllama-quantize-impl.dylib": "6b6ac8adb0c8eccf7bb3ac8d2c3d1fffb67fd281d8f6f42e6702dc566f57cf36",
+    "libllama-server-impl.dylib": "9ef5f528259108253f51611d2702d29831b7c3175ee169c25c22bc1a9340e458",
+    "libllama.1.1.1.dylib": "249897c4ef1da8a46fe073a2ee69bf3fd5239babdd51f836322701e2d9d07adb",
+    "libmtmd.1.1.1.dylib": "f23d9a91e85175847a503a13ddf7df7f6e6d4b701e21a5a24e250be32f3729e3",
+    "llama-bench": "d978f85bf17e871f272e53498041340f12f56d744967ff965f6b4c813a83082b",
+    "llama-imatrix": "af79499e132244c49751b9d6095e3a84bb2e28876b54b49109fb08f3d7d18246",
+    "llama-perplexity": "48608b23ea37de00a31807d7c59c0f9b774e03c32941ecdaa186c721f967f0ff",
+    "llama-quantize": "6b08f3149d29c35f8b2a8b1becb560dc8f1d954d9e89cf780bf7134afa4a69a8",
+    "llama-score": "0cac637668a052467f58a3af17812f1b4e2e626647d1e19f7167470522bf79d5",
+    "llama-server": "21666bf25837de71d86d8603940d702fa7b141211af974747d8a55a3b2b9deb9",
+    "llama-tok": "994d3f8ed46a32a00ee07efd4da1bdefde57dfb9acf0a5c59787ab7488219587"
+  }
+}

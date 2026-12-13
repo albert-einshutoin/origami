@@ -1,0 +1,39 @@
+{
+  "arm_C": {
+    "ppl": 20.32107514167966,
+    "own": 44,
+    "tool_calls": {
+      "call_expected_n": 24,
+      "calls_made_on_call_expected": 18,
+      "no_call_n": 4,
+      "no_call_decision_wrong": 0
+    }
+  },
+  "ridge": 0.0001,
+  "ratios": {
+    "12": 1.0551536496009595,
+    "13": 1.0400904374199855,
+    "14": 1.0417378173054923,
+    "15": 1.0566231191046034
+  },
+  "verdict": "INCONCLUSIVE",
+  "rule": {
+    "pass": "ppl <= 20.762 and own >= 45 and every ratio <= 1.2",
+    "fail": "ppl > 20.97 or own < 42"
+  },
+  "arm_A_rescore": {
+    "ppl": 20.76196367696757,
+    "own": 35,
+    "tool_calls": {
+      "call_expected_n": 24,
+      "calls_made_on_call_expected": 11,
+      "no_call_n": 4,
+      "no_call_decision_wrong": 0
+    },
+    "record": {
+      "ppl": 20.76196367696757,
+      "own": 35
+    },
+    "descriptive_only": true
+  }
+}

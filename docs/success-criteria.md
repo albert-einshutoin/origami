@@ -128,11 +128,21 @@ future tests only; see item 5.)
   category, enlarged when the bounds overlap the margin. The floor values are **frozen** (2026-12-11):
   30 / 60 / 35 % (conversation / extraction / tool calls).
 
+**Decided 2026-12-14 (forward-only; no finished verdict is re-scored, no margin changes):** the per-task rule
+(item 3, "a per-task lower bound counts only on tasks that qualify") gets a multiple-comparison correction. Owner
+pick, verbatim: 「補正を入れる (Recommended)」. A task FAILs on its own only when its drop is significantly above
+2.0 pts after a Holm-Bonferroni step-down over the six public tasks of one verdict, at the same one-sided 2.5 %
+error as the nominal 95 % interval. All six tasks stay in the Holm ranking, but the overall verdict uses only the
+tasks that qualify today (stage B, half-width below 2.0 pts); a Holm rejection on a non-qualifying task is a flag
+and does not enter the overall verdict. This keeps the current PASS rule unchanged. Full rule, arithmetic
+and family: [`experiment-log.md`](experiment-log.md#gate-2-per-task-multiple-comparison-correction-owner-decision-2026-12-14).
+
 **Open owner questions** (not adopted; listed so they are decided before new scores are seen). The own-eval floor values were decided and frozen on 2026-12-11 (above).
 - Own-eval items past 200 per category: where the new items come from (local generation as in eval v2, or another
   source). Needed only when a category stays INCONCLUSIVE at 200.
 - Multiplicity: Astra asks for simultaneous coverage across endpoints. Until decided, each endpoint uses a nominal
-  95 % interval.
+  95 % interval. Decided 2026-12-14 for the six public per-task tests only (Holm, above); across endpoints (public
+  mean, per-task family, PPL, own-eval categories) it stays open.
 - Screen subset: a seeded, stratified random sample instead of the first 200 items. Decided for JMMLU on 2026-12-11
   (56-subject stratified sample, seed 20261211; experiment-log, "Owner decisions on Q1"); open for the other tasks.
 - R16: a second pass condition on the no-call items (Fable), since "always call" already meets the current bar.

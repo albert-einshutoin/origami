@@ -1,0 +1,176 @@
+{
+  "source": {
+    "path": "artifacts/e01/qwen3-0.6b-q4_k_m.gguf",
+    "bytes": 484219840,
+    "sha256": "5a66c1be5dc3196aa33dc1bed397aaee85042362d46298bc56ec7c2c4c1e3f75"
+  },
+  "zstd": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***",
+  "size_primary": {
+    "flags": [
+      "-19",
+      "-T1"
+    ],
+    "bytes": 468834264,
+    "sha256": "2e821bb230e83be423759002a421421d66dffb45616279cb01b9190c69b0782d",
+    "saved": 0.031773947965453075,
+    "passes_10pct": false,
+    "compress_s": 65.65039320901269,
+    "roundtrip_ok": true
+  },
+  "size_descriptive_long27": {
+    "flags": [
+      "-19",
+      "--long=27",
+      "-T1"
+    ],
+    "bytes": 468892385,
+    "sha256": "b6ac0cb76529bf310c59e58e707daf566ac7f6ba24cc753b10faba945eb12c1e",
+    "saved": 0.031653917774207674,
+    "passes_10pct": false,
+    "compress_s": 93.55968391703209,
+    "roundtrip_ok": true
+  },
+  "timing_warm": {
+    "machine_before": {
+      "uptime": "21:10  up 3 days, 20:20, 1 user, load averages: 5.74 4.30 3.74",
+      "top": [
+        "90.8 mds_stores",
+        "46.9 mds",
+        "36.7 node",
+        "17.7 WindowServer",
+        "17.3 mdworker_shared",
+        "16.6 mdworker_shared",
+        "15.0 mdworker_shared",
+        "14.2 mdworker_shared"
+      ]
+    },
+    "gate": {
+      "under_load": false,
+      "waited_s": 5.034057855606079,
+      "checks": [
+        {
+          "time": "2026-12-13T21:10:20+0900",
+          "load_avg": [
+            5.76123046875,
+            4.32373046875,
+            3.75390625
+          ],
+          "heavy": [],
+          "top": [
+            {
+              "pid": 62443,
+              "name": "Codex (Aperitif)",
+              "cpu": 12.2,
+              "system": false
+            },
+            {
+              "pid": 6556,
+              "name": "com.apple.Virtualization.VirtualMachine",
+              "cpu": 9.5,
+              "system": true
+            },
+            {
+              "pid": 64050,
+              "name": "Codex (Aperitif Renderer)",
+              "cpu": 8.3,
+              "system": false
+            },
+            {
+              "pid": 1705,
+              "name": "Brave Browser Helper (Aperitif)",
+              "cpu": 6.9,
+              "system": false
+            },
+            {
+              "pid": 30083,
+              "name": "Brave Browser Helper (Aperitif Renderer)",
+              "cpu": 5.9,
+              "system": false
+            }
+          ]
+        }
+      ]
+    },
+    "monitor": {
+      "samples": 2,
+      "max_load_1m": 5.6201171875,
+      "busiest_other": {
+        "workerd": 16.9,
+        "Google Chrome": 12.8,
+        "com.apple.Virtualization.VirtualMachine": 11.3,
+        "Codex (Aperitif)": 11.2,
+        "node": 10.3
+      }
+    },
+    "a_s": [
+      0.19317379198037088,
+      0.16228362498804927,
+      0.1631604169961065,
+      0.25636862503597513,
+      0.17151662503601983,
+      0.17353999998886138,
+      0.16469779197359458,
+      0.1585340829915367,
+      0.15995354199549183,
+      0.20056416699662805,
+      0.16643766697961837
+    ],
+    "b_s": [
+      0.7170082069933414,
+      0.7178496660199016,
+      0.6845849169767462,
+      0.7218826659955084,
+      0.6420013750321232,
+      0.6402062499546446,
+      0.6397415829706006,
+      0.6749772910261527,
+      0.703335165977478,
+      0.769079166057054,
+      0.6679598750197329
+    ],
+    "added": {
+      "diffs_s": [
+        0.5238344150129706,
+        0.5555660410318524,
+        0.5214244999806397,
+        0.4655140409595333,
+        0.47048474999610335,
+        0.4666662499657832,
+        0.475043790997006,
+        0.516443208034616,
+        0.5433816239819862,
+        0.5685149990604259,
+        0.5015222080401145
+      ],
+      "median_s": 0.516443208034616,
+      "min_s": 0.4655140409595333,
+      "max_s": 0.5685149990604259,
+      "iqr_s": [
+        0.4727642704965547,
+        0.5336080194974784
+      ],
+      "passes": true,
+      "near_the_line": false
+    },
+    "decompress_only_s": [
+      0.38838341599330306,
+      0.39265283301938325,
+      0.40387054096208885,
+      0.38053250004304573,
+      0.3951948329922743,
+      0.4351647919975221,
+      0.45443758298642933,
+      0.400438042008318,
+      0.38479220896260813,
+      0.3904494160087779,
+      0.4010560839669779
+    ],
+    "decompress_only_median_s": 0.3951948329922743
+  },
+  "clauses": {
+    "A_size": false,
+    "B_added_load_warm": true,
+    "C_cold_start_measured_problem": false
+  },
+  "verdict": "FAIL"
+}

@@ -69,18 +69,23 @@ def window_nll(model, ids: torch.Tensor, w: Window) -> tuple[float, int]:
     return float(nll), int(targets.numel() - first)
 
 
-def evaluate(model, tokenizer, context: int, stride: int, max_windows: int = 0) -> dict:
+def evaluate(model, tokenizer, context: int, stride: int, max_windows: int = 0, per_window: bool = False) -> dict:
+    """PPL over the windows; ``per_window`` also returns each window's summed NLL (paired intervals)."""
     ids = tokenizer(load_text(), return_tensors="pt", add_special_tokens=False).input_ids[0]
     ws = windows(len(ids), context, stride)
     if max_windows:
         ws = ws[:max_windows]
-    total, scored = 0.0, 0
+    total, scored, rows = 0.0, 0, []
     for w in ws:
         nll, n = window_nll(model, ids, w)
         total += nll
         scored += n
-    return {
+        rows.append({"begin": w.begin, "end": w.end, "nll": nll, "n": n})
+    out = {
         "dataset": DATASET, "config": CONFIG, "split": SPLIT, "revision": revision(DATASET),
         "files": datafiles.manifest(DATASET, CONFIG)["files"], "joiner": JOINER, "context": context, "stride": stride, "n_tokens": len(ids),
         "n_windows": len(ws), "n_scored": scored, "total_nll": total, "ppl": perplexity(total, scored),
     }
+    if per_window:
+        out["windows"] = rows
+    return out

@@ -24,7 +24,7 @@ import torch
 from origami import envinfo, memory
 from origami.evals import runner
 from origami.ffn import calib, gguf_weights
-from origami.ffn.variants import Variant, apply_ffn, param_counts
+from origami.ffn.variants import Variant, apply_ffn, apply_maps, param_counts
 from origami.modeling import DTYPES, Loaded, load, seed_all, sync
 from origami.perf import bench_case
 from origami.public import wikitext
@@ -44,6 +44,12 @@ def build(spec: str, device: str, dtype: str, layers: list[int], gram_dir: Path,
         del grams
     elif variant.kind == "gguf":
         facts["gguf"] = gguf_weights.load_into(base.model, Path(variant.path))
+    elif variant.kind == "maps":
+        from safetensors.torch import load_file
+
+        facts["layers"] = layers
+        facts["maps_sha256"] = envinfo.sha256_file(Path(variant.path))
+        facts["per_layer"] = apply_maps(base.model, layers, load_file(variant.path))
     facts["params"] = param_counts(base.model, layers)
     model = base.model.to(device=device, dtype=DTYPES[dtype])
     model.eval()

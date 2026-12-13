@@ -1,0 +1,23 @@
+{
+  "model": {
+    "path": "artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf",
+    "bytes": 396704864,
+    "sha256": "46f59cd2a4510bad72d78e2a435666b5e825e29b39bf6a5d2b62ed7b7036f4a8"
+  },
+  "profile": {
+    "device": "mps",
+    "dtype": "fp32",
+    "seed": 0,
+    "prompt_tokens": [
+      128,
+      512
+    ],
+    "output_tokens": 128,
+    "warmup": 2,
+    "repeats": 5,
+    "eval_limit": 0
+  },
+  "wall_s": 390.192344125011,
+  "serve_json": "results/armI/own.serve.json",
+  "records": "results/armI/own.eval_outputs.jsonl"
+}

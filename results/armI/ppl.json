@@ -1,0 +1,21 @@
+{
+  "model": {
+    "path": "artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf",
+    "bytes": 396704864,
+    "sha256": "46f59cd2a4510bad72d78e2a435666b5e825e29b39bf6a5d2b62ed7b7036f4a8"
+  },
+  "text": {
+    "path": ".cache/e01_wikitext2_test.txt",
+    "bytes": 1296370,
+    "sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83"
+  },
+  "command": {
+    "cmd": ".cache/llama.cpp/build/bin/llama-perplexity -m artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf -f .cache/e01_wikitext2_test.txt -c 2048 --chunks 40 -ngl 99",
+    "exit": 0,
+    "wall_s": 44.28384862499661,
+    "stdout_tail": "0.67 minutes\n\n",
+    "stderr_tail": "0.00.166.401 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.228.629 I cmn          init: llama threadpool init, n_threads = 4\n0.00.241.072 I \n0.00.241.096 I system_info: n_threads = 4 (n_threads_batch = 4) / 10 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | SME2 = 1 | ACCELERATE = 1 | REPACK = 1 | \n0.00.241.112 I perplexity: tokenizing the input ..\n0.00.398.154 I perplexity: tokenization took 157.038 ms\n0.00.398.193 I perplexity: calculating perplexity over 40 chunks, n_ctx=2048, batch_size=2048, n_seq=1\n0.01.406.008 I perplexity: 1.01 seconds per pass - ETA 0.44.235.606 I Final estimate: PPL = 17.8569 +/- 0.28973\n"
+  },
+  "ppl": 17.8569,
+  "ppl_stderr": 0.28973
+}

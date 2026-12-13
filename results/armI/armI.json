@@ -1,0 +1,23 @@
+{
+  "model": {
+    "path": "artifacts/armI/qwen3-0.6b-tied-imatrix-q4_k_m.gguf",
+    "bytes": 396704864,
+    "sha256": "46f59cd2a4510bad72d78e2a435666b5e825e29b39bf6a5d2b62ed7b7036f4a8"
+  },
+  "own": 33,
+  "own_n": 78,
+  "ppl": 17.8569,
+  "ppl_stderr": 0.28973,
+  "rule": {
+    "pass": "own >= 41 and ppl <= 18.62",
+    "fail": "own <= 36"
+  },
+  "tool_calls": {
+    "call_expected_n": 24,
+    "calls_made_on_call_expected": 10,
+    "no_call_n": 4,
+    "no_call_decision_wrong": 0
+  },
+  "verdict": "FAIL",
+  "next": null
+}
