@@ -29,8 +29,11 @@ Hardware target (v0.7 §2–3):
   A dedicated GPU is not required for inference. Dedicated-GPU VRAM is counted apart from system memory.
 - **Extra research:** Nano (1–4 GB) and Edge (4–8 GB). **Future extension:** Extended (≥ 64 GB).
 - The development machine is a Mac mini M4 with 32 GB of unified memory. Resources for conversion and training
-  are reported apart from those for inference. v0.7 does not prohibit external GPUs or cloud for offline work,
-  but the project's standing rule is still no paid cloud, and DeepSeek needs the owner's approval.
+  are reported apart from those for inference. v0.7 does not prohibit external GPUs or cloud for offline work.
+  Owner decision 2026-12-14: Google Colab on the owner's existing Google AI Pro plan (no extra purchases) may be
+  used for training/distillation and quality evals only; speed and memory stay on the Mac mini M4, and Colab
+  numbers are never mixed with Mac numbers (`docs/success-criteria.md`, "Compute location"). Any other cloud or
+  purchase needs the owner, and DeepSeek needs the owner's approval.
 - Model scale is not limited to small models: 30–120B models are in scope for compression research (v0.7 §5).
 
 *Note (2026-12-11):* Main target changed on 2026-12-11 to 12–32 GB PCs and Apple Silicon Macs (Personal /

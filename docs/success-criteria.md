@@ -185,3 +185,22 @@ Every research area (R01–R32) has exactly one state, with its reason, in
 
 States decide which areas get work. They do not change any gate or threshold above. A kill test's pass only earns an
 area experiment time; passing the gates is still required for any claim.
+
+## Compute location (owner decision 2026-12-14)
+
+The owner chose 「学習と品質評価だけ使う」 ("use it for training and quality evals only"). It narrows the earlier
+no-paid-cloud rule:
+- **Allowed:** Google Colab, on the owner's existing Google AI Pro plan only. No extra purchases: no extra compute
+  units and no other paid cloud.
+- **Scope:** training/distillation and quality evals (PPL, NLL per byte, benchmarks) only. Speed and memory
+  measurements stay on the Mac mini M4.
+- **Separate numbers:** Colab results are recorded separately and are never mixed with Mac results in the same
+  comparison or table column.
+- **Who runs it:** the owner runs the notebooks in Colab.
+- **Defaults until the owner says otherwise:** `evals/eval_v2` and unpublished code stay on the Mac; they are never
+  uploaded to Colab or Drive. Colab jobs do not count toward the Mac's "one memory/timing-heavy job at a time" rule.
+- **Still needs the owner:** other clouds, any purchase, speed or memory measured on cloud, and `eval_v2` off the Mac.
+- **Pre-registration:** a Colab result must be pre-registered with the GPU type, the CUDA and torch versions and the
+  determinism settings, and its baseline must be measured in the same Colab environment.
+
+This is forward-only: no finished result is re-scored, and no gate or threshold above changes.
