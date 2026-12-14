@@ -3,6 +3,7 @@ synthetic Qwen3 (no pretrained weights, no downloads)."""
 
 from __future__ import annotations
 
+import ast
 import json
 import math
 import re
@@ -758,6 +759,14 @@ def test_own_facts_without_rows_recover(finished, tmp_path):
     assert _resume(out, _env(), {}, load=lambda: tiny(seed=5)) == json.loads((finished / "stats.json").read_text())
     assert (out / "rows" / "l0.jsonl").read_bytes() == (finished / "rows" / "l0.jsonl").read_bytes()
 
+
+def test_an_existing_empty_folder_is_a_new_run(finished, tmp_path):
+    out = tmp_path / "run1"
+    out.mkdir()  # the notebook makes the Drive folder before installing; a failed install leaves it empty
+    assert _resume(out, _env(), {}, load=lambda: tiny(seed=5)) == json.loads((finished / "stats.json").read_text())
+    lines = [json.loads(x) for x in (out / "sessions.jsonl").read_text().splitlines()]
+    assert [x["resume"] for x in lines] == [False]
+
 # ---- the notebook --------------------------------------------------------------------------------------------
 
 def _cells():
@@ -779,3 +788,24 @@ def test_notebook_sets_determinism_before_torch_and_uses_public_data_only():
     src = "\n".join(cells)
     assert "eval_v2" not in src and "evals/" not in src
     assert not re.search(r"/Users/|/Volumes/|@\w+\.(com|org)", src)
+
+
+def test_notebook_runs_from_the_checkout_and_shows_failing_output():
+    cells = _cells()
+    src = "\n".join(cells)
+    assert "-e" not in re.findall(r'"(-e)"', src), "no editable install: pyproject.toml pins the Mac's Python"
+    assert "--quiet" not in next(c for c in cells if '"pip", "install"' in c)
+    assert '"PYTHONPATH"' in src and '"/content/origami/src"' in src
+    assert "check=True" not in src
+    # Every subprocess call sits in a helper that prints the command's stdout and stderr before raising.
+    tree = ast.parse(src)
+    helpers = {f.name: f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
+    for f in helpers.values():
+        body = ast.unparse(f)
+        if "subprocess." in body:
+            assert "print(" in body and "raise subprocess.CalledProcessError" in body, f.name
+            assert "subprocess.STDOUT" in body or ("r.stdout" in body and "r.stderr" in body), f.name
+    inside = {id(n) for f in helpers.values() for n in ast.walk(f)}
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+             and isinstance(n.func.value, ast.Name) and n.func.value.id == "subprocess" and n.func.attr != "CalledProcessError"]
+    assert calls and all(id(n) in inside for n in calls), "a subprocess call outside sh()/out() hides its output"
